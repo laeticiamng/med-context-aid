@@ -1,12 +1,6 @@
 import { db, MedFiche } from './db';
 import type { FicheSDD } from './ecos-types';
-
-const STOP_WORDS = new Set([
-  'le', 'la', 'les', 'de', 'du', 'des', 'un', 'une', 'et', 'en', 'à', 'au', 'aux',
-  'par', 'pour', 'sur', 'dans', 'avec', 'chez', 'qui', 'que', 'son', 'ses', 'est',
-  'sont', 'ou', 'ce', 'sa', 'se', 'si', 'ne', 'pas', 'plus', 'peut', 'être', 'avoir',
-  'fait', 'faire', 'dit', 'comme', 'tout', 'tous', 'mais', 'car', 'donc', 'ni',
-]);
+import { stemFr, STOP_WORDS_FR } from './stem-fr';
 
 function tokenize(text: string): string[] {
   return text
@@ -14,7 +8,8 @@ function tokenize(text: string): string[] {
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter(w => w.length >= 2 && !STOP_WORDS.has(w));
+    .filter(w => w.length >= 2 && !STOP_WORDS_FR.has(w))
+    .map(stemFr);
 }
 
 export async function rebuildIndexForFiche(fiche: MedFiche): Promise<void> {
