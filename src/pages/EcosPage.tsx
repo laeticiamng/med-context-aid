@@ -5,6 +5,7 @@ import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS, getFamilleColor, getTombabiliteL
 import { buildEcosSeedData } from '@/lib/ecos-seed-data';
 import { buildAdditionalSddData } from '@/lib/ecos-seed-data-extra';
 import { rebuildIndexForSDD } from '@/lib/indexing';
+import { CLINICAL_PATTERNS } from '@/lib/ecos-clinical-patterns';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,9 +31,11 @@ export default function EcosPage() {
   useEffect(() => {
     db.fichesSDD.count().then(count => {
       if (count === 0) {
-        const seed = [...buildEcosSeedData(), ...buildAdditionalSddData()];
+        const seed = [...buildEcosSeedData(), ...buildAdditionalSddData()].map(s => ({
+          ...s,
+          presentationsTypiques: [...(s.presentationsTypiques || []), ...(CLINICAL_PATTERNS[s.numero] || [])],
+        }));
         db.fichesSDD.bulkAdd(seed).then(async () => {
-          // Index SDD fiches for matching
           const all = await db.fichesSDD.toArray();
           for (const sdd of all) await rebuildIndexForSDD(sdd);
           setLoaded(true);

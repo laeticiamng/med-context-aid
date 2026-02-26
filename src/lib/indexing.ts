@@ -57,11 +57,25 @@ export async function rebuildIndexForSDD(fiche: FicheSDD): Promise<void> {
   for (const word of tokenize(fiche.titre)) {
     if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 2, source: 'sdd' }); }
   }
+  // Clinical presentation patterns — weight 2.5 (high weight for contextual matching)
+  if (fiche.presentationsTypiques) {
+    for (const phrase of fiche.presentationsTypiques) {
+      for (const word of tokenize(phrase)) {
+        if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 2.5, source: 'sdd' }); }
+      }
+    }
+  }
   // Content — weight 1
   const content = [fiche.resumeRapide, fiche.definition, fiche.etiologiesPrincipales, fiche.signesGravite,
     fiche.interrogatoireCible, fiche.examenCliniqueCible, fiche.principesTraitement].join(' ');
   for (const word of tokenize(content)) {
     if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 1, source: 'sdd' }); }
+  }
+  // Réflexes ECOS + phrases clés — weight 1.5
+  for (const phrase of [...fiche.reflexesECOS, ...fiche.phrasesCles, ...fiche.aNeJamaisOublier]) {
+    for (const word of tokenize(phrase)) {
+      if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 1.5, source: 'sdd' }); }
+    }
   }
 
   if (entries.length > 0) await db.invertedIndex.bulkAdd(entries);

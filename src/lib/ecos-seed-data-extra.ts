@@ -17,6 +17,7 @@ function sdd(overrides: Partial<FicheSDD> & { numero: number; titre: string }): 
     interrogatoireCible: '', examenCliniqueCible: '', bilanPremiereIntention: '',
     strategieDiagnostique: '', principesTraitement: '', surveillance: '', educationPatient: '',
     reflexesECOS: [], piegesFrequents: [], phrasesCles: [], aNeJamaisOublier: [],
+    presentationsTypiques: [],
     domainesECOS: [], specialites: [], itemsR2C: [],
     difficulte: 3, tombabilite: 'moyenne',
     scenariosExemples: [],
