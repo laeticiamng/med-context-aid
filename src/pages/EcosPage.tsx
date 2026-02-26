@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS, getFamilleColor, getTombabiliteLabel } from '@/lib/ecos-types';
 import { buildEcosSeedData } from '@/lib/ecos-seed-data';
 import { buildAdditionalSddData } from '@/lib/ecos-seed-data-extra';
+import { buildSddBatch1 } from '@/lib/sdd-batch-1';
 import { rebuildIndexForSDD } from '@/lib/indexing';
 import { CLINICAL_PATTERNS } from '@/lib/ecos-clinical-patterns';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -31,7 +32,7 @@ export default function EcosPage() {
   useEffect(() => {
     db.fichesSDD.count().then(count => {
       if (count === 0) {
-        const seed = [...buildEcosSeedData(), ...buildAdditionalSddData()].map(s => ({
+        const seed = [...buildEcosSeedData(), ...buildAdditionalSddData(), ...buildSddBatch1()].map(s => ({
           ...s,
           presentationsTypiques: [...(s.presentationsTypiques || []), ...(CLINICAL_PATTERNS[s.numero] || [])],
         }));
