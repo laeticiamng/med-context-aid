@@ -42,6 +42,10 @@ export interface FicheSDD {
   annonce?: string;
   communicationInterpro?: string;
 
+  // Cas cliniques typiques pour le matching contextuel
+  // Phrases/mots-clés qui apparaissent typiquement dans les vignettes ECOS
+  presentationsTypiques: string[];
+
   // Métadonnées
   domainesECOS: string[];
   specialites: string[];
@@ -91,10 +95,36 @@ export interface ScenarioECOS {
 export interface CritereGrille {
   description: string;
   points: number;
-  section: 'aptitudes_cliniques' | 'communication' | 'performance';
+  section: 'aptitudes_cliniques' | 'communication';
   obligatoire: boolean;
   conseil?: string;
+  // Pour communication : évaluation sur 5 niveaux (insuffisant à remarquable)
+  // Pour aptitudes_cliniques : binaire (observé = 1, non observé = 0)
 }
+
+// 13 compétences relationnelles officielles ECOS
+export const COMPETENCES_RELATIONNELLES = [
+  'Aptitude à écouter le patient / le pair',
+  'Aptitude à questionner',
+  'Aptitude à fournir les renseignements au patient / aux aidants',
+  'Aptitude à structurer/mener l\'entrevue',
+  'Communication non verbale',
+  'Communication avec les pairs (clarté de communication)',
+  'Aptitude à coopérer avec les pairs',
+  'Aptitude à faire la synthèse des données',
+  'Aptitude à structurer l\'examen clinique',
+  'Aptitude à mener l\'examen clinique',
+  'Aptitude à planifier les soins (approche centrée patient)',
+  'Aptitude à proposer une prise en charge (situations aiguës/chroniques)',
+  'Aptitude à réaliser le geste technique / procédure',
+] as const;
+
+// Types de stations officiels
+export const TYPES_STATION = [
+  { id: 'avec_PS' as const, label: 'Avec Patient Standardisé (PS)', description: 'Interaction avec un patient/parent/proche issu de la société civile. Langage vulgarisé, pas de contact physique.' },
+  { id: 'avec_PSS' as const, label: 'Avec Professionnel de Santé Standardisé (PSS)', description: 'Interaction avec un professionnel de santé. Termes médicaux et techniques.' },
+  { id: 'sans_PS_PSS' as const, label: 'Sans PS ni PSS', description: 'Raisonnement à voix haute. Termes médicaux et techniques. Possible mannequin de simulation.' },
+] as const;
 
 // ====== SESSION D'ENTRAÎNEMENT ======
 export interface TrainingSession {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { FicheSDD, ScenarioECOS, CritereGrille, FAMILLES_SDD, DOMAINES_ECOS, getFamilleColor } from '@/lib/ecos-types';
+import { FicheSDD, ScenarioECOS, CritereGrille, FAMILLES_SDD, DOMAINES_ECOS, TYPES_STATION, getFamilleColor } from '@/lib/ecos-types';
 import { db } from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,7 +22,7 @@ interface ActiveStation {
   sdd: FicheSDD;
   phase: StationPhase;
   notes: string;
-  criteresEvalues: { fait: 'oui' | 'non' | 'partiel' }[];
+  criteresEvalues: { fait: 'oui' | 'non' | 'partiel'; niveau?: number }[];
   startTime?: number;
   timeElapsed: number;
 }
@@ -37,7 +37,7 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
   const [mode, setMode] = useState<TrainingMode>('select');
   const [activeStation, setActiveStation] = useState<ActiveStation | null>(null);
   const [circuit, setCircuit] = useState<CircuitState | null>(null);
-  const [porteCountdown, setPorteCountdown] = useState(30);
+  const [porteCountdown, setPorteCountdown] = useState(60); // Official: ~1 minute for vignette reading
   const [stationTime, setStationTime] = useState(0);
   const [timerPaused, setTimerPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -62,7 +62,7 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
 
   // ─── Timer logic ───
   const startPorteTimer = useCallback(() => {
-    setPorteCountdown(30);
+    setPorteCountdown(60); // Official: vignettes are calibrated for ~1 minute reading
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setPorteCountdown(prev => {
@@ -119,16 +119,29 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
   }, [activeStation]);
 
   const computeScore = useCallback(() => {
-    if (!activeStation) return { score: 0, max: 0 };
-    let score = 0;
-    let max = 0;
+    if (!activeStation) return { score: 0, max: 0, scoreClinique: 0, maxClinique: 0, scoreComm: 0, maxComm: 0 };
+    let scoreClinique = 0, maxClinique = 0, scoreComm = 0, maxComm = 0;
     activeStation.scenario.grilleEvaluation.forEach((critere, i) => {
-      max += critere.points;
       const eval_ = activeStation.criteresEvalues[i];
-      if (eval_.fait === 'oui') score += critere.points;
-      else if (eval_.fait === 'partiel') score += Math.round(critere.points * 0.5);
+      if (critere.section === 'communication') {
+        maxComm += critere.points;
+        // Communication: 5 niveaux → 0, 0.25, 0.5, 0.75, 1 × points
+        const niveau = eval_.niveau ?? (eval_.fait === 'oui' ? 4 : eval_.fait === 'partiel' ? 2 : 0);
+        scoreComm += critere.points * (niveau / 4);
+      } else {
+        maxClinique += critere.points;
+        // Aptitudes cliniques: binaire (observé=1, non observé=0)
+        if (eval_.fait === 'oui') scoreClinique += critere.points;
+      }
     });
-    return { score, max };
+    return {
+      score: Math.round(scoreClinique + scoreComm),
+      max: maxClinique + maxComm,
+      scoreClinique: Math.round(scoreClinique),
+      maxClinique,
+      scoreComm: Math.round(scoreComm * 10) / 10,
+      maxComm,
+    };
   }, [activeStation]);
 
   const saveAndExit = useCallback(() => {
@@ -187,11 +200,32 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
 
   const toggleCritere = (index: number) => {
     if (!activeStation) return;
-    const current = activeStation.criteresEvalues[index].fait;
-    const next = current === 'non' ? 'oui' : current === 'oui' ? 'partiel' : 'non';
+    const critere = activeStation.scenario.grilleEvaluation[index];
     const updated = [...activeStation.criteresEvalues];
-    updated[index] = { fait: next };
+    
+    if (critere.section === 'communication') {
+      // Communication: cycle through 5 levels (0=insuffisant, 1=insuffisant+, 2=satisfaisant, 3=satisfaisant+, 4=remarquable)
+      const currentNiveau = updated[index].niveau ?? 0;
+      const nextNiveau = (currentNiveau + 1) % 5;
+      updated[index] = { fait: nextNiveau >= 2 ? 'oui' : nextNiveau === 1 ? 'partiel' : 'non', niveau: nextNiveau };
+    } else {
+      // Aptitudes cliniques: binary (observé / non observé)
+      const current = updated[index].fait;
+      updated[index] = { fait: current === 'non' ? 'oui' : 'non' };
+    }
+    
     setActiveStation(prev => prev ? { ...prev, criteresEvalues: updated } : null);
+  };
+  
+  const getNiveauLabel = (niveau: number) => {
+    switch(niveau) {
+      case 0: return 'Insuffisant';
+      case 1: return 'Insuffisant+';
+      case 2: return 'Satisfaisant';
+      case 3: return 'Satisfaisant+';
+      case 4: return 'Remarquable';
+      default: return '';
+    }
   };
 
   // ─── Timer formatting ───
@@ -242,13 +276,18 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
           <ScrollArea className="flex-1">
             <div className="p-4 space-y-4">
               <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">📋 Consigne étudiant</CardTitle>
-                </CardHeader>
-                <CardContent>
+                <CardContent className="pt-3">
                   <p className="text-sm leading-relaxed">{scenario.consigneEtudiant}</p>
                 </CardContent>
               </Card>
+              {/* Anonymity & rules reminder */}
+              <div className="rounded-md bg-secondary/50 p-3 border border-border space-y-1">
+                <p className="text-xs font-bold">📋 Rappels officiels</p>
+                <p className="text-[11px] text-muted-foreground">• Identité anonyme : présentez-vous comme <strong>"[Jour] [MOIS]"</strong> (ex: "Mercredi MAI")</p>
+                <p className="text-[11px] text-muted-foreground">• Station {scenario.typeStation === 'avec_PS' ? 'AVEC Patient Standardisé (PS) — langage vulgarisé' : scenario.typeStation === 'avec_PSS' ? 'AVEC Professionnel de Santé Standardisé (PSS) — termes médicaux' : 'SANS PS ni PSS — raisonnement à voix haute, termes médicaux'}</p>
+                <p className="text-[11px] text-muted-foreground">• Aucune interaction avec les examinateurs</p>
+                <p className="text-[11px] text-muted-foreground">• Pas de notes avant d'entrer en station</p>
+              </div>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <Badge variant="outline">{scenario.specialite}</Badge>
                 <Badge variant="outline">{scenario.domainePrincipal}</Badge>
@@ -319,7 +358,7 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
 
     // ─── Correction ───
     if (phase === 'correction') {
-      const { score, max } = computeScore();
+      const { score, max, scoreClinique, maxClinique, scoreComm, maxComm } = computeScore();
       const pct = max > 0 ? Math.round((score / max) * 100) : 0;
 
       return (
@@ -338,11 +377,15 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
                     <p className="text-4xl font-bold">{score}/{max}</p>
                     <div className="h-2 bg-secondary rounded-full overflow-hidden">
                       <div
-                        className={cn("h-full rounded-full transition-all", pct >= 50 ? 'bg-green-500' : 'bg-destructive')}
+                        className={cn("h-full rounded-full transition-all", pct >= 50 ? 'bg-primary' : 'bg-destructive')}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
                     <p className="text-sm text-muted-foreground">{pct}% — {pct >= 50 ? '✅ Validé' : '❌ Non validé'}</p>
+                    <div className="flex gap-4 justify-center text-xs text-muted-foreground pt-1">
+                      <span>🩺 Clinique : {scoreClinique}/{maxClinique}</span>
+                      <span>💬 Communication : {scoreComm}/{maxComm}</span>
+                    </div>
                     <p className="text-xs text-muted-foreground">Durée : {formatTime(activeStation.timeElapsed)}</p>
                   </div>
                 </CardContent>
@@ -359,20 +402,23 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
                         key={i}
                         className={cn(
                           "flex items-center gap-2 px-2 py-1.5 rounded border cursor-pointer transition-colors",
-                          eval_.fait === 'oui' ? 'border-green-500/50 bg-green-500/10' :
-                          eval_.fait === 'partiel' ? 'border-orange-500/50 bg-orange-500/10' :
+                          eval_.fait === 'oui' ? 'border-primary/50 bg-primary/10' :
+                          eval_.fait === 'partiel' ? 'border-accent/50 bg-accent/10' :
                           'border-border'
                         )}
                         onClick={() => toggleCritere(i)}
                       >
                         <div className="shrink-0">
-                          {eval_.fait === 'oui' ? <Check className="h-4 w-4 text-green-500" /> :
-                           eval_.fait === 'partiel' ? <Minus className="h-4 w-4 text-orange-500" /> :
+                          {eval_.fait === 'oui' ? <Check className="h-4 w-4 text-primary" /> :
+                           eval_.fait === 'partiel' ? <Minus className="h-4 w-4 text-muted-foreground" /> :
                            <X className="h-4 w-4 text-muted-foreground" />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs leading-tight">{critere.description}</p>
-                          {critere.obligatoire && <span className="text-[10px] text-destructive">Obligatoire</span>}
+                          <div className="flex gap-1 items-center">
+                            {critere.section === 'communication' && <span className="text-[10px] text-muted-foreground">💬 {getNiveauLabel(eval_.niveau ?? 0)}</span>}
+                            {critere.obligatoire && <span className="text-[10px] text-destructive">Obligatoire</span>}
+                          </div>
                         </div>
                         <span className="text-xs font-mono text-muted-foreground shrink-0">{critere.points}pts</span>
                       </div>
