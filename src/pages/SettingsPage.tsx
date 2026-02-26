@@ -1,7 +1,274 @@
+import { useState, useEffect, useRef } from 'react';
+import { db, getSetting, setSetting } from '@/lib/db';
+import { rebuildAllIndices } from '@/lib/indexing';
+import { THEMES, ThemeName, applyTheme } from '@/lib/themes';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
 export default function SettingsPage() {
+  const [theme, setTheme] = useState<ThemeName>('glasses');
+  const [lang, setLang] = useState('fr-FR');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [ficheCount, setFicheCount] = useState(0);
+  const [sessionCount, setSessionCount] = useState(0);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    getSetting('theme').then(t => { if (t) setTheme(t as ThemeName); });
+    getSetting('lang').then(l => { if (l) setLang(l); });
+    db.fiches.count().then(setFicheCount);
+    db.sessions.count().then(setSessionCount);
+  }, []);
+
+  const changeTheme = async (t: ThemeName) => {
+    setTheme(t);
+    applyTheme(t);
+    await setSetting('theme', t);
+  };
+
+  const changeLang = async (l: string) => {
+    setLang(l);
+    await setSetting('lang', l);
+  };
+
+  // Export everything
+  const exportAll = async () => {
+    const data = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      fiches: await db.fiches.toArray(),
+      sessions: await db.sessions.toArray(),
+      settings: await db.settings.toArray(),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `medcontext-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Backup exporté');
+  };
+
+  // Import everything
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!data.version || !data.fiches) throw new Error('Format invalide');
+
+      // Import fiches
+      if (Array.isArray(data.fiches)) {
+        const now = new Date();
+        for (const f of data.fiches) {
+          if (!f.titre || !f.contenu) continue;
+          await db.fiches.add({
+            titre: f.titre,
+            categorie: f.categorie || 'Importé',
+            tags: f.tags || [],
+            contenu: f.contenu,
+            resumeRapide: f.resumeRapide,
+            priorite: f.priorite || 3,
+            hits: f.hits || 0,
+            createdAt: f.createdAt ? new Date(f.createdAt) : now,
+            updatedAt: now,
+          });
+        }
+      }
+
+      // Import sessions
+      if (Array.isArray(data.sessions)) {
+        for (const s of data.sessions) {
+          await db.sessions.add({
+            startedAt: new Date(s.startedAt),
+            endedAt: s.endedAt ? new Date(s.endedAt) : undefined,
+            transcription: s.transcription || '',
+            fichesDisplayed: s.fichesDisplayed || [],
+            duration: s.duration,
+          });
+        }
+      }
+
+      // Rebuild indices
+      await rebuildAllIndices();
+
+      // Refresh counts
+      setFicheCount(await db.fiches.count());
+      setSessionCount(await db.sessions.count());
+
+      toast.success('Données importées avec succès');
+    } catch (err) {
+      toast.error('Erreur d\'import : format invalide');
+    }
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  // Reset
+  const handleReset = async () => {
+    await db.fiches.clear();
+    await db.invertedIndex.clear();
+    await db.sessions.clear();
+    await db.settings.clear();
+    setFicheCount(0);
+    setSessionCount(0);
+    setResetOpen(false);
+    applyTheme('glasses');
+    setTheme('glasses');
+    toast.success('Application réinitialisée');
+    // Re-show disclaimer on next reload
+    window.location.reload();
+  };
+
   return (
-    <div className="flex flex-1 items-center justify-center p-4">
-      <p className="text-lg text-muted-foreground">Module Paramètres — Phase 5</p>
+    <div className="flex flex-col flex-1 min-h-0">
+      <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
+        <h1 className="text-lg font-bold">Paramètres</h1>
+      </div>
+
+      <ScrollArea className="flex-1">
+        <div className="p-4 space-y-4">
+          {/* Theme */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Palette className="h-4 w-4" /> Thème visuel
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {THEMES.map(t => (
+                <button
+                  key={t.id}
+                  className={`w-full text-left px-3 py-2 rounded-md border text-sm transition-colors ${
+                    theme === t.id ? 'border-primary bg-primary/10' : 'border-border hover:bg-accent'
+                  }`}
+                  onClick={() => changeTheme(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Language */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Languages className="h-4 w-4" /> Langue de reconnaissance
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <select
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                value={lang}
+                onChange={e => changeLang(e.target.value)}
+              >
+                <option value="fr-FR">Français</option>
+                <option value="en-US">English</option>
+              </select>
+            </CardContent>
+          </Card>
+
+          {/* Database info */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Database className="h-4 w-4" /> Base de données
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Fiches médicales</span>
+                <span className="font-medium">{ficheCount}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Sessions d'écoute</span>
+                <span className="font-medium">{sessionCount}</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Export/Import */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Download className="h-4 w-4" /> Sauvegarde
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button variant="outline" className="w-full gap-2" onClick={exportAll}>
+                <Download className="h-4 w-4" /> Exporter tout (JSON)
+              </Button>
+              <Button variant="outline" className="w-full gap-2" onClick={() => fileRef.current?.click()}>
+                <Upload className="h-4 w-4" /> Importer un backup
+              </Button>
+              <input ref={fileRef} type="file" className="hidden" accept=".json" onChange={handleImport} />
+            </CardContent>
+          </Card>
+
+          {/* Reset */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2 text-destructive">
+                <RotateCcw className="h-4 w-4" /> Réinitialiser
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Button variant="destructive" className="w-full" onClick={() => setResetOpen(true)}>
+                Tout effacer et réinitialiser
+              </Button>
+              <p className="text-xs text-muted-foreground mt-2">
+                Supprime toutes les fiches, sessions et paramètres.
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* About */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Info className="h-4 w-4" /> À propos
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm text-muted-foreground space-y-1">
+              <p><strong className="text-foreground">MedContext</strong> v1.0</p>
+              <p>Assistant médical contextuel et plateforme d'entraînement ECOS.</p>
+              <p className="text-xs mt-2">
+                Outil d'aide-mémoire — ne remplace pas le jugement clinique.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </ScrollArea>
+
+      {/* Reset confirmation */}
+      <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Réinitialiser l'application ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Toutes vos fiches, sessions d'écoute et paramètres seront supprimés définitivement. Cette action est irréversible.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleReset} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Tout supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
