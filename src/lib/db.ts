@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { FicheSDD, TrainingSession } from './ecos-types';
 
 export interface MedFiche {
   id?: number;
@@ -17,7 +18,7 @@ export interface InvertedIndexEntry {
   id?: number;
   word: string;
   ficheId: number;
-  weight: number; // 1 for content, 3 for tags
+  weight: number;
 }
 
 export interface ListeningSession {
@@ -40,6 +41,8 @@ class MedContextDB extends Dexie {
   invertedIndex!: Table<InvertedIndexEntry>;
   sessions!: Table<ListeningSession>;
   settings!: Table<AppSettings>;
+  fichesSDD!: Table<FicheSDD>;
+  trainingSessions!: Table<TrainingSession>;
 
   constructor() {
     super('MedContextDB');
@@ -48,6 +51,14 @@ class MedContextDB extends Dexie {
       invertedIndex: '++id, word, ficheId',
       sessions: '++id, startedAt',
       settings: '++id, &key',
+    });
+    this.version(2).stores({
+      fiches: '++id, titre, categorie, *tags',
+      invertedIndex: '++id, word, ficheId',
+      sessions: '++id, startedAt',
+      settings: '++id, &key',
+      fichesSDD: '++id, numero, titre, famille, *tags, *specialites, difficulte, tombabilite, statutRevision',
+      trainingSessions: '++id, date',
     });
   }
 }
