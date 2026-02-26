@@ -79,7 +79,7 @@ export default function ListenPage() {
   });
 
   // ─── Matching logic ─────────────────
-  const runMatching = useCallback(async (textOverride?: string) => {
+  const runMatching = useCallback(async (textOverride?: string, skipAntiFlicker = false) => {
     if (pinned) return;
 
     const text = textOverride || sentences.slice(-bufferSize).join(' ') + ' ' + interimTranscript;
@@ -88,7 +88,7 @@ export default function ListenPage() {
     const results = await matchText(text, matchSource);
     if (results.length === 0) {
       // Only clear if no flicker protection
-      if (Date.now() - lastChangeRef.current > antiFlicker * 1000) {
+      if (skipAntiFlicker || Date.now() - lastChangeRef.current > antiFlicker * 1000) {
         setCurrentMatch(null);
         lastMatchIdRef.current = null;
       }
@@ -97,7 +97,7 @@ export default function ListenPage() {
 
     const best = results[0];
     if (best.confidence < threshold) {
-      if (Date.now() - lastChangeRef.current > antiFlicker * 1000) {
+      if (skipAntiFlicker || Date.now() - lastChangeRef.current > antiFlicker * 1000) {
         setCurrentMatch(null);
         lastMatchIdRef.current = null;
       }
@@ -106,7 +106,7 @@ export default function ListenPage() {
 
     // Anti-flickering: only change if different fiche AND enough time passed
     if (best.fiche.id !== lastMatchIdRef.current) {
-      if (Date.now() - lastChangeRef.current < antiFlicker * 1000) {
+      if (!skipAntiFlicker && Date.now() - lastChangeRef.current < antiFlicker * 1000) {
         return; // Don't change yet
       }
       lastChangeRef.current = Date.now();
@@ -169,7 +169,7 @@ export default function ListenPage() {
   // Manual mode matching
   const handleManualSearch = useCallback(() => {
     if (manualInput.trim()) {
-      runMatching(manualInput);
+      runMatching(manualInput, true);
     }
   }, [manualInput, runMatching]);
 
