@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS, getFamilleColor, getTombabiliteLabel } from '@/lib/ecos-types';
 import { buildEcosSeedData } from '@/lib/ecos-seed-data';
 import { buildAdditionalSddData } from '@/lib/ecos-seed-data-extra';
+import { rebuildIndexForSDD } from '@/lib/indexing';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,7 +31,10 @@ export default function EcosPage() {
     db.fichesSDD.count().then(count => {
       if (count === 0) {
         const seed = [...buildEcosSeedData(), ...buildAdditionalSddData()];
-        db.fichesSDD.bulkAdd(seed).then(() => {
+        db.fichesSDD.bulkAdd(seed).then(async () => {
+          // Index SDD fiches for matching
+          const all = await db.fichesSDD.toArray();
+          for (const sdd of all) await rebuildIndexForSDD(sdd);
           setLoaded(true);
           toast.success(`${seed.length} fiches SDD chargées`);
         });

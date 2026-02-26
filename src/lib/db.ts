@@ -19,7 +19,10 @@ export interface InvertedIndexEntry {
   word: string;
   ficheId: number;
   weight: number;
+  source: 'fiche' | 'sdd';
 }
+
+export type MatchSource = 'fiches' | 'ecos' | 'both';
 
 export interface ListeningSession {
   id?: number;
@@ -55,6 +58,14 @@ class MedContextDB extends Dexie {
     this.version(2).stores({
       fiches: '++id, titre, categorie, *tags',
       invertedIndex: '++id, word, ficheId',
+      sessions: '++id, startedAt',
+      settings: '++id, &key',
+      fichesSDD: '++id, numero, titre, famille, *tags, *specialites, difficulte, tombabilite, statutRevision',
+      trainingSessions: '++id, date',
+    });
+    this.version(3).stores({
+      fiches: '++id, titre, categorie, *tags',
+      invertedIndex: '++id, word, ficheId, source',
       sessions: '++id, startedAt',
       settings: '++id, &key',
       fichesSDD: '++id, numero, titre, famille, *tags, *specialites, difficulte, tombabilite, statutRevision',

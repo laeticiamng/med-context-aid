@@ -1,4 +1,5 @@
 import { db, MedFiche } from './db';
+import type { FicheSDD } from './ecos-types';
 
 const STOP_WORDS = new Set([
   'le', 'la', 'les', 'de', 'du', 'des', 'un', 'une', 'et', 'en', 'à', 'au', 'aux',
@@ -18,51 +19,58 @@ function tokenize(text: string): string[] {
 
 export async function rebuildIndexForFiche(fiche: MedFiche): Promise<void> {
   if (!fiche.id) return;
-  // Remove old entries
-  await db.invertedIndex.where('ficheId').equals(fiche.id).delete();
+  await db.invertedIndex.where('ficheId').equals(fiche.id).and(e => e.source === 'fiche').delete();
 
-  const entries: { word: string; ficheId: number; weight: number }[] = [];
+  const entries: { word: string; ficheId: number; weight: number; source: 'fiche' | 'sdd' }[] = [];
   const seen = new Set<string>();
 
-  // Tags — weight 3
   for (const tag of fiche.tags) {
     for (const word of tokenize(tag)) {
-      const key = `${word}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        entries.push({ word, ficheId: fiche.id, weight: 3 });
-      }
+      if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 3, source: 'fiche' }); }
     }
   }
-
-  // Title — weight 2
   for (const word of tokenize(fiche.titre)) {
-    const key = `${word}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      entries.push({ word, ficheId: fiche.id, weight: 2 });
-    }
+    if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 2, source: 'fiche' }); }
   }
-
-  // Content + resumeRapide — weight 1
   const fullText = `${fiche.contenu} ${fiche.resumeRapide || ''}`;
   for (const word of tokenize(fullText)) {
-    const key = `${word}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      entries.push({ word, ficheId: fiche.id, weight: 1 });
-    }
+    if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 1, source: 'fiche' }); }
   }
 
-  if (entries.length > 0) {
-    await db.invertedIndex.bulkAdd(entries);
+  if (entries.length > 0) await db.invertedIndex.bulkAdd(entries);
+}
+
+export async function rebuildIndexForSDD(fiche: FicheSDD): Promise<void> {
+  if (!fiche.id) return;
+  await db.invertedIndex.where('ficheId').equals(fiche.id).and(e => e.source === 'sdd').delete();
+
+  const entries: { word: string; ficheId: number; weight: number; source: 'fiche' | 'sdd' }[] = [];
+  const seen = new Set<string>();
+
+  // Tags + synonymes + termes associés — weight 3
+  for (const tag of [...fiche.tags, ...fiche.synonymes, ...fiche.termesAssocies, ...fiche.abreviations]) {
+    for (const word of tokenize(tag)) {
+      if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 3, source: 'sdd' }); }
+    }
   }
+  // Titre — weight 2
+  for (const word of tokenize(fiche.titre)) {
+    if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 2, source: 'sdd' }); }
+  }
+  // Content — weight 1
+  const content = [fiche.resumeRapide, fiche.definition, fiche.etiologiesPrincipales, fiche.signesGravite,
+    fiche.interrogatoireCible, fiche.examenCliniqueCible, fiche.principesTraitement].join(' ');
+  for (const word of tokenize(content)) {
+    if (!seen.has(word)) { seen.add(word); entries.push({ word, ficheId: fiche.id, weight: 1, source: 'sdd' }); }
+  }
+
+  if (entries.length > 0) await db.invertedIndex.bulkAdd(entries);
 }
 
 export async function rebuildAllIndices(): Promise<void> {
   await db.invertedIndex.clear();
   const allFiches = await db.fiches.toArray();
-  for (const fiche of allFiches) {
-    await rebuildIndexForFiche(fiche);
-  }
+  for (const fiche of allFiches) await rebuildIndexForFiche(fiche);
+  const allSDD = await db.fichesSDD.toArray();
+  for (const sdd of allSDD) await rebuildIndexForSDD(sdd);
 }
