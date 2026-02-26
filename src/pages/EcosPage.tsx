@@ -9,6 +9,7 @@ import { buildSddBatch2 } from '@/lib/sdd-batch-2';
 import { buildSddBatch3 } from '@/lib/sdd-batch-3';
 import { buildSddBatch4 } from '@/lib/sdd-batch-4';
 import { buildSddBatch5 } from '@/lib/sdd-batch-5';
+import { buildSddStubsEnriched } from '@/lib/sdd-stubs-enriched';
 import { rebuildIndexForSDD } from '@/lib/indexing';
 import { CLINICAL_PATTERNS } from '@/lib/ecos-clinical-patterns';
 import { deduplicateAndAudit, generateMissingSdd } from '@/lib/sdd-audit';
@@ -38,7 +39,7 @@ export default function EcosPage() {
     db.fichesSDD.count().then(async count => {
       if (count === 0) {
         // Build all seed data
-        const raw = [...buildEcosSeedData(), ...buildAdditionalSddData(), ...buildSddBatch1(), ...buildSddBatch2(), ...buildSddBatch3(), ...buildSddBatch4(), ...buildSddBatch5()].map(s => ({
+        const raw = [...buildEcosSeedData(), ...buildAdditionalSddData(), ...buildSddBatch1(), ...buildSddBatch2(), ...buildSddBatch3(), ...buildSddBatch4(), ...buildSddBatch5(), ...buildSddStubsEnriched()].map(s => ({
           ...s,
           presentationsTypiques: [...(s.presentationsTypiques || []), ...(CLINICAL_PATTERNS[s.numero] || [])],
         }));
