@@ -12,19 +12,22 @@ import {
 } from '@/components/ui/dialog';
 import {
   Play, Pause, Mic, MicOff, Maximize, Minimize, Search,
-  ChevronLeft, Settings, Type, Gauge, X,
+  ChevronLeft, Settings, Type, Gauge, X, Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
+import EcosFlashReview from '@/components/ecos/EcosFlashReview';
 
+type PageMode = 'teleprompter' | 'flash';
 type ScrollMode = 'manual' | 'auto' | 'vocal';
 
 export default function TeleprompterPage() {
+  const [pageMode, setPageMode] = useState<PageMode>('teleprompter');
   const fiches = useLiveQuery(() => db.fiches.orderBy('titre').toArray()) ?? [];
   const [selectedFiche, setSelectedFiche] = useState<MedFiche | null>(null);
   const [scrollMode, setScrollMode] = useState<ScrollMode>('manual');
-  const [speed, setSpeed] = useState(140); // words per minute
-  const [fontSize, setFontSize] = useState(24); // px
+  const [speed, setSpeed] = useState(140);
+  const [fontSize, setFontSize] = useState(24);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [search, setSearch] = useState('');
@@ -53,14 +56,8 @@ export default function TeleprompterPage() {
     if (!lastTimeRef.current) lastTimeRef.current = timestamp;
     const delta = timestamp - lastTimeRef.current;
     lastTimeRef.current = timestamp;
-
-    // speed is in words/min → approximate px/ms
-    // Average: ~5 chars/word, ~8px per char at fontSize, ~80 chars per line
-    // So roughly: speed words/min = speed/60 words/sec
-    // Each "word" scrolls ~fontSize*0.3 px
     const pxPerMs = (speed / 60 / 1000) * fontSize * 0.35;
     contentRef.current.scrollTop += pxPerMs * delta;
-
     scrollAnimRef.current = requestAnimationFrame(scrollStep);
   }, [isPlaying, speed, fontSize]);
 
@@ -74,7 +71,6 @@ export default function TeleprompterPage() {
     };
   }, [scrollMode, isPlaying, scrollStep]);
 
-  // Vocal mode: scroll to match spoken words
   useEffect(() => {
     if (scrollMode !== 'vocal' || !isListening || !contentRef.current || !selectedFiche) return;
     const words = transcript.toLowerCase().split(/\s+/).filter(w => w.length > 3);
@@ -83,13 +79,11 @@ export default function TeleprompterPage() {
     const content = selectedFiche.contenu.toLowerCase();
     const idx = content.indexOf(lastWord);
     if (idx > -1) {
-      // Rough approximation: scroll proportionally
       const ratio = idx / content.length;
       contentRef.current.scrollTop = ratio * contentRef.current.scrollHeight;
     }
   }, [transcript, scrollMode, isListening, selectedFiche]);
 
-  // Fullscreen
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
@@ -119,6 +113,11 @@ export default function TeleprompterPage() {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   };
 
+  // ─── Flash mode ───
+  if (pageMode === 'flash') {
+    return <EcosFlashReview onBack={() => setPageMode('teleprompter')} />;
+  }
+
   // ─── Fiche selection view ───
   if (!selectedFiche) {
     return (
@@ -134,6 +133,14 @@ export default function TeleprompterPage() {
               </button>
             )}
           </div>
+          <Button
+            variant="outline"
+            className="w-full gap-2 border-primary/30 text-primary hover:bg-primary/5"
+            onClick={() => setPageMode('flash')}
+          >
+            <Zap className="h-4 w-4" />
+            Révision Flash ECOS
+          </Button>
         </div>
         <ScrollArea className="flex-1">
           <div className="p-4 space-y-2">
