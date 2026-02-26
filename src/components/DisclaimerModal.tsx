@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { getSetting, setSetting } from '@/lib/db';
+import { db, getSetting, setSetting } from '@/lib/db';
+import { buildSeedFiches } from '@/lib/seed-data';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -21,6 +22,12 @@ export function DisclaimerModal() {
 
   const accept = async () => {
     await setSetting('disclaimerAccepted', 'true');
+    // Seed demo fiches if DB is empty
+    const count = await db.fiches.count();
+    if (count === 0) {
+      const fiches = buildSeedFiches();
+      await db.fiches.bulkAdd(fiches);
+    }
     setOpen(false);
   };
 
