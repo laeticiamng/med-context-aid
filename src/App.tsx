@@ -11,6 +11,7 @@ import { getSetting } from './lib/db';
 import ListenPage from './pages/ListenPage';
 import FichesPage from './pages/FichesPage';
 import TeleprompterPage from './pages/TeleprompterPage';
+import EcosPage from './pages/EcosPage';
 import HistoryPage from './pages/HistoryPage';
 import SettingsPage from './pages/SettingsPage';
 import NotFound from "./pages/NotFound";
@@ -34,6 +35,7 @@ const App = () => {
               <Route path="/" element={<ListenPage />} />
               <Route path="/fiches" element={<FichesPage />} />
               <Route path="/teleprompter" element={<TeleprompterPage />} />
+              <Route path="/ecos" element={<EcosPage />} />
               <Route path="/historique" element={<HistoryPage />} />
               <Route path="/parametres" element={<SettingsPage />} />
               <Route path="*" element={<NotFound />} />

@@ -1,12 +1,12 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Mic, FileText, Monitor, Clock, Settings } from 'lucide-react';
+import { Mic, FileText, Monitor, GraduationCap, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const tabs = [
   { to: '/', label: 'Écoute', icon: Mic },
   { to: '/fiches', label: 'Fiches', icon: FileText },
   { to: '/teleprompter', label: 'Téléprompteur', icon: Monitor },
-  { to: '/historique', label: 'Historique', icon: Clock },
+  { to: '/ecos', label: 'ECOS', icon: GraduationCap },
   { to: '/parametres', label: 'Paramètres', icon: Settings },
 ] as const;
 
