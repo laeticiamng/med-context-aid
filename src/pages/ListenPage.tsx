@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, MedFiche } from '@/lib/db';
+import { db, MedFiche, MatchSource } from '@/lib/db';
 import { matchText, MatchResult } from '@/lib/matching';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 // ─── Settings defaults ─────────────────
 const DEFAULTS = {
@@ -32,6 +33,7 @@ export default function ListenPage() {
   const [antiFlicker, setAntiFlicker] = useState(DEFAULTS.antiFlicker);
   const [lang, setLang] = useState(DEFAULTS.lang);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [matchSource, setMatchSource] = useState<MatchSource>('both');
 
   // Matching state
   const [currentMatch, setCurrentMatch] = useState<MatchResult | null>(null);
@@ -83,7 +85,7 @@ export default function ListenPage() {
     const text = textOverride || sentences.slice(-bufferSize).join(' ') + ' ' + interimTranscript;
     if (!text.trim()) return;
 
-    const results = await matchText(text);
+    const results = await matchText(text, matchSource);
     if (results.length === 0) {
       // Only clear if no flicker protection
       if (Date.now() - lastChangeRef.current > antiFlicker * 1000) {
@@ -122,7 +124,7 @@ export default function ListenPage() {
     }
 
     setCurrentMatch(best);
-  }, [pinned, sentences, interimTranscript, bufferSize, threshold, antiFlicker]);
+  }, [pinned, sentences, interimTranscript, bufferSize, threshold, antiFlicker, matchSource]);
 
   // Periodic matching
   useEffect(() => {
@@ -197,7 +199,13 @@ export default function ListenPage() {
       isListening && "border-2 animate-border-pulse rounded-lg"
     )}>
       {/* ─── Zone 1: Sujet détecté (top) ─── */}
-      <div className="shrink-0 px-4 py-3 border-b border-border min-h-[15vh] flex flex-col justify-center">
+      <div className="shrink-0 px-4 py-3 border-b border-border min-h-[15vh] flex flex-col justify-center gap-2">
+        {/* Source toggle */}
+        <ToggleGroup type="single" value={matchSource} onValueChange={v => v && setMatchSource(v as MatchSource)} className="self-center">
+          <ToggleGroupItem value="fiches" className="text-xs px-3 h-7">Fiches</ToggleGroupItem>
+          <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">ECOS</ToggleGroupItem>
+          <ToggleGroupItem value="both" className="text-xs px-3 h-7">Les deux</ToggleGroupItem>
+        </ToggleGroup>
         {currentMatch ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
@@ -216,6 +224,7 @@ export default function ListenPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs rounded-full bg-secondary px-2 py-0.5">{currentMatch.fiche.categorie}</span>
+              {currentMatch.sourceType === 'sdd' && <span className="text-xs rounded-full bg-primary/15 text-primary px-2 py-0.5">ECOS</span>}
               <div className="flex-1 h-1.5 rounded-full bg-secondary overflow-hidden">
                 <div className={cn("h-full rounded-full transition-all duration-500", confidenceColor)} style={{ width: `${currentMatch.confidence}%` }} />
               </div>
