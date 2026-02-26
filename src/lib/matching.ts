@@ -1,15 +1,6 @@
 import { db, MedFiche, InvertedIndexEntry, MatchSource } from './db';
 import type { FicheSDD } from './ecos-types';
-
-const STOP_WORDS = new Set([
-  'le', 'la', 'les', 'de', 'du', 'des', 'un', 'une', 'et', 'en', 'a', 'au', 'aux',
-  'par', 'pour', 'sur', 'dans', 'avec', 'chez', 'qui', 'que', 'son', 'ses', 'est',
-  'sont', 'ou', 'ce', 'sa', 'se', 'si', 'ne', 'pas', 'plus', 'peut', 'etre', 'avoir',
-  'fait', 'faire', 'dit', 'comme', 'tout', 'tous', 'mais', 'car', 'donc', 'ni',
-  'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles', 'je', 'tu', 'me', 'te',
-  'lui', 'leur', 'mon', 'ma', 'mes', 'ton', 'ta', 'tes', 'notre', 'votre',
-  'ces', 'cette', 'cet', 'dont', 'ya', 'bien', 'tres', 'aussi',
-]);
+import { stemFr, STOP_WORDS_FR } from './stem-fr';
 
 function tokenize(text: string): string[] {
   return text
@@ -17,7 +8,8 @@ function tokenize(text: string): string[] {
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter(w => w.length >= 2 && !STOP_WORDS.has(w));
+    .filter(w => w.length >= 2 && !STOP_WORDS_FR.has(w))
+    .map(stemFr);
 }
 
 export interface MatchResult {
