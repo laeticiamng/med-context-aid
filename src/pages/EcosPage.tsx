@@ -11,6 +11,7 @@ import { buildSddBatch4 } from '@/lib/sdd-batch-4';
 import { buildSddBatch5 } from '@/lib/sdd-batch-5';
 import { rebuildIndexForSDD } from '@/lib/indexing';
 import { CLINICAL_PATTERNS } from '@/lib/ecos-clinical-patterns';
+import { deduplicateAndAudit, generateMissingSdd } from '@/lib/sdd-audit';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,19 +35,49 @@ export default function EcosPage() {
 
   // Seed ECOS data if empty
   useEffect(() => {
-    db.fichesSDD.count().then(count => {
+    db.fichesSDD.count().then(async count => {
       if (count === 0) {
-        const seed = [...buildEcosSeedData(), ...buildAdditionalSddData(), ...buildSddBatch1(), ...buildSddBatch2(), ...buildSddBatch3(), ...buildSddBatch4(), ...buildSddBatch5()].map(s => ({
+        // Build all seed data
+        const raw = [...buildEcosSeedData(), ...buildAdditionalSddData(), ...buildSddBatch1(), ...buildSddBatch2(), ...buildSddBatch3(), ...buildSddBatch4(), ...buildSddBatch5()].map(s => ({
           ...s,
           presentationsTypiques: [...(s.presentationsTypiques || []), ...(CLINICAL_PATTERNS[s.numero] || [])],
         }));
-        db.fichesSDD.bulkAdd(seed).then(async () => {
-          const all = await db.fichesSDD.toArray();
-          for (const sdd of all) await rebuildIndexForSDD(sdd);
-          setLoaded(true);
-          toast.success(`${seed.length} fiches SDD chargées`);
-        });
+
+        // Audit: deduplicate, fix titles, detect gaps
+        const { cleaned, report } = deduplicateAndAudit(raw);
+
+        // Generate stubs for missing SDDs
+        const stubs = generateMissingSdd(report.missing);
+        const allSdd = [...cleaned, ...stubs].sort((a, b) => a.numero - b.numero);
+
+        await db.fichesSDD.bulkAdd(allSdd);
+        const all = await db.fichesSDD.toArray();
+        for (const sdd of all) await rebuildIndexForSDD(sdd);
+        setLoaded(true);
+
+        // Show audit report
+        const parts: string[] = [`✅ ${allSdd.length}/356 SDD chargées`];
+        if (report.duplicates.length > 0)
+          parts.push(`🔄 ${report.duplicates.length} doublons fusionnés`);
+        if (report.titlesUpdated > 0)
+          parts.push(`📝 ${report.titlesUpdated} titres corrigés (réf. officielle)`);
+        if (stubs.length > 0)
+          parts.push(`⚠️ ${stubs.length} SDD créées comme fiches minimales`);
+        if (report.missing.length === 0 && report.duplicates.length === 0)
+          parts.push('🎯 Base complète, aucun trou ni doublon');
+        toast.success(parts.join('\n'), { duration: 8000 });
       } else {
+        // Run audit on existing data
+        const existing = await db.fichesSDD.toArray();
+        const { report } = deduplicateAndAudit(existing);
+        if (report.missing.length > 0 || report.duplicates.length > 0) {
+          const msg = [
+            report.missing.length > 0 ? `⚠️ ${report.missing.length} SDD manquantes` : '',
+            report.duplicates.length > 0 ? `🔄 ${report.duplicates.length} doublons détectés` : '',
+            'Réinitialisez la base dans Paramètres pour corriger.',
+          ].filter(Boolean).join('\n');
+          toast.warning(msg, { duration: 6000 });
+        }
         setLoaded(true);
       }
     });
