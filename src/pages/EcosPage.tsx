@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS, getFamilleColor, getTombabiliteLabel } from '@/lib/ecos-types';
 import { buildEcosSeedData } from '@/lib/ecos-seed-data';
+import { buildAdditionalSddData } from '@/lib/ecos-seed-data-extra';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,7 +29,7 @@ export default function EcosPage() {
   useEffect(() => {
     db.fichesSDD.count().then(count => {
       if (count === 0) {
-        const seed = buildEcosSeedData();
+        const seed = [...buildEcosSeedData(), ...buildAdditionalSddData()];
         db.fichesSDD.bulkAdd(seed).then(() => {
           setLoaded(true);
           toast.success(`${seed.length} fiches SDD chargées`);
