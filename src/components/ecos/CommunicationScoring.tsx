@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Mic, MicOff, Brain, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { CommunicationHistory } from './CommunicationHistory';
 
 interface CommunicationScore {
   clarte: { score: number; commentaire: string };
@@ -107,7 +108,30 @@ export function CommunicationScoring({ sddNumero, sddTitre, typeStation, dureeMi
       if (data?.error) throw new Error(data.error);
 
       setScoring(data);
+
+      // Save to database
+      try {
+        await supabase.from('communication_scores').insert({
+          sdd_numero: sddNumero,
+          sdd_titre: sddTitre,
+          type_station: typeStation,
+          clarte_score: data.clarte.score,
+          clarte_commentaire: data.clarte.commentaire,
+          structure_score: data.structure.score,
+          structure_commentaire: data.structure.commentaire,
+          empathie_score: data.empathie.score,
+          empathie_commentaire: data.empathie.commentaire,
+          total_score: data.clarte.score + data.structure.score + data.empathie.score,
+          commentaire_global: data.commentaireGlobal,
+          suggestions: data.suggestions,
+          transcription: transcription.trim(),
+        });
+      } catch (saveErr) {
+        console.error('Failed to save score:', saveErr);
+      }
+
       toast.success('Analyse terminée !');
+
     } catch (err: any) {
       console.error('Analysis error:', err);
       toast.error(err.message || 'Erreur lors de l\'analyse IA');
@@ -193,6 +217,9 @@ export function CommunicationScoring({ sddNumero, sddTitre, typeStation, dureeMi
             </CardContent>
           </Card>
 
+          {/* History */}
+          <CommunicationHistory sddNumero={sddNumero} sddTitre={sddTitre} />
+
           {/* Transcription */}
           <Card>
             <CardHeader className="pb-2">
@@ -260,6 +287,8 @@ export function CommunicationScoring({ sddNumero, sddTitre, typeStation, dureeMi
           </CardContent>
         </Card>
       )}
+      {/* Previous scores history */}
+      <CommunicationHistory sddNumero={sddNumero} sddTitre={sddTitre} />
 
       {/* Action buttons */}
       <div className="flex gap-2 mt-auto">
