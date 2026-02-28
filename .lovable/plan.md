@@ -1,63 +1,88 @@
 
 
-# MedContext — Assistant Médical Contextuel en Temps Réel
+# Plan : ECOS Excellence -- Les 5 fonctionnalites prioritaires pour 20/20
 
-## Vue d'ensemble
-Application web PWA mobile-first qui écoute les conversations médicales via le microphone, identifie automatiquement le sujet médical, et affiche instantanément la fiche correspondante depuis une base locale. Fonctionne entièrement hors-ligne (sauf la reconnaissance vocale Chrome).
-
----
-
-## Phase 1 — Fondations & Thème Smart Glasses
-
-- Mise en place du thème "Smart Glasses" (vert #00ff41 sur noir #0a0a0a) + thèmes "Clinique" et "Standard"
-- Navigation par barre de tabs en bas : Écoute | Fiches | Téléprompteur | Historique | Paramètres
-- Configuration PWA (manifest.json, icône, installabilité)
-- Mise en place d'IndexedDB avec Dexie.js pour le stockage local des fiches, historique et paramètres
-- Disclaimer au premier lancement
-
-## Phase 2 — Module Fiches Médicales (Base de connaissances)
-
-- Formulaire de création/édition de fiche (titre, catégorie, tags, contenu markdown, résumé rapide, priorité 1-5)
-- Import en lot (JSON, .txt, .md)
-- Export de la base complète en JSON
-- Recherche et filtrage par titre, catégorie, tags
-- Suppression avec confirmation
-- Statistiques (nombre de fiches, répartition par catégorie, fiches les plus consultées)
-- Pré-indexation automatique : index inversé mot → fiches avec poids 3x pour les tags
-- **Pré-chargement des 10 fiches médicales de démonstration** (EP, SCA, AVC, Choc Septique, ICA, Hyperkaliémie, ACD, Anaphylaxie, Pneumothorax, État de Mal Épileptique) avec contenu médical détaillé en français
-
-## Phase 3 — Module Écoute Contextuelle (Cœur de l'app)
-
-- Intégration Web Speech API (webkitSpeechRecognition, mode continu, français)
-- Interface en 3 zones verticales :
-  - **Haut (20%)** : Sujet détecté avec fond coloré par catégorie
-  - **Milieu (50%)** : Résumé rapide + contenu complet scrollable de la fiche matchée, indicateur de confiance (%, barre colorée), bouton épingler
-  - **Bas (30%)** : Transcription live avec mots-clés médicaux surlignés
-- Gros bouton FAB vert START/STOP, bordure pulsante verte quand le micro est actif
-- Algorithme de matching TF-IDF léger côté client avec buffer glissant, anti-flickering (3s), seuil de confiance (30%)
-- Paramètres réglables : seuil de confiance, fréquence de rafraîchissement, taille du buffer, anti-flickering, langue
-- Fallback "mode offline" avec saisie manuelle de mots-clés quand la Speech API n'est pas disponible
-
-## Phase 4 — Module Téléprompteur
-
-- Sélection d'une fiche depuis la base
-- Affichage plein écran, fond sombre, texte vert
-- 3 modes de défilement : manuel, automatique (vitesse réglable 50-300 mots/min), vocal (synchronisation avec la lecture à voix haute)
-- Taille du texte réglable, mode plein écran
-
-## Phase 5 — Historique & Paramètres
-
-- Enregistrement automatique de chaque session d'écoute (horodatage, transcription, fiches affichées avec timestamps, durée)
-- Consultation et revue des sessions passées
-- Résumé structuré de session (thèmes, fiches, timeline)
-- Page Paramètres : sélection micro, langue, thème visuel, export/import global, réinitialisation, à propos
+Ce plan cible les 5 actions a plus fort impact direct sur ta note ECOS, dans l'ordre de priorite que tu as defini.
 
 ---
 
-## Contraintes techniques respectées
-- **100% client-side**, aucun backend, aucune API externe
-- **Offline-first** via IndexedDB (Dexie.js)
-- **Performance** : matching < 100ms avec Web Workers si nécessaire
-- **Batterie** : pas de polling inutile, micro coupé en pause
-- **Mobile-first** : texte min 16px, contraste élevé, utilisable à une main
+## 1. Repetition espacee intelligente (Spaced Repetition)
+
+**Objectif** : Les SDD mal maitrisees reviennent automatiquement plus souvent en revision flash.
+
+- Ajouter les champs `easeFactor`, `interval`, `nextReviewDate` au type `FicheSDD` et a la DB (version 4 de Dexie)
+- Implementer l'algorithme SM-2 (SuperMemo) dans un nouveau fichier `src/lib/spaced-repetition.ts`
+- Modifier `EcosFlashReview.tsx` pour ajouter un mode "Repetition espacee" : filtre automatiquement les cartes dont `nextReviewDate <= aujourd'hui`, triees par urgence
+- Apres chaque evaluation (maitrisee / en cours / non vue), recalculer `interval` et `nextReviewDate`
+- Afficher dans le dashboard le nombre de cartes "a revoir aujourd'hui"
+
+## 2. Tableau de progression par competence officielle (10 domaines ECOS)
+
+**Objectif** : Voir tes forces et faiblesses par domaine d'evaluation officiel.
+
+- Enrichir `EcosDashboard.tsx` avec une section "Progression par domaine"
+- Pour chaque domaine ECOS (les 11 definis dans `DOMAINES_ECOS`), calculer :
+  - Nombre de SDD concernees (via `domainesECOS` de chaque fiche)
+  - Pourcentage maitrisees vs total
+  - Score moyen des stations d'entrainement liees
+- Afficher sous forme de barres horizontales avec code couleur (rouge/orange/vert)
+- Ajouter une section "Top 5 SDD les moins revisees" pour cibler les lacunes
+
+## 3. Mode station 8 minutes realiste avec timer sonore
+
+**Objectif** : Simuler le stress reel de l'examen avec feedback audio.
+
+- Modifier `EcosTraining.tsx` :
+  - Ajouter un son d'alerte a 2 minutes restantes (beep simple via `AudioContext` Web API, pas de fichier externe)
+  - Ajouter un son de fin de station a 0:00
+  - Timer visible en grand format avec changement de couleur progressif (vert > orange > rouge) -- deja partiellement implemente
+  - Vibration du telephone a 1 minute restante (via `navigator.vibrate` si disponible)
+- Ajouter un toggle "Mode examen realiste" dans le selecteur de mode qui active : son + vibration + interdiction de pause
+
+## 4. Export PDF "Je dis / Je fais / Je conclus"
+
+**Objectif** : Generer une fiche de revision papier optimisee pour l'oralisation.
+
+- Creer `src/lib/pdf-export.ts` utilisant la generation HTML-to-print (via `window.print()` avec CSS `@media print`)
+- Pour chaque SDD, generer un format structure :
+  - En-tete : numero, titre, famille, tombabilite
+  - "JE DIS" : phrases cles + annonce + communication
+  - "JE FAIS" : interrogatoire + examen + bilan + gestes
+  - "JE CONCLUS" : strategie diagnostique + traitement + surveillance + education
+  - Encadre : reflexes ECOS + pieges frequents
+- Ajouter un bouton "Exporter PDF" dans `SddDetailView.tsx`
+- Ajouter un bouton "Exporter tout le paquet" dans le dashboard pour impression batch
+
+## 5. Badge "Valide College" vs "Enrichi IA" par fiche
+
+**Objectif** : Transparence sur la source du contenu pour renforcer la confiance.
+
+- Ajouter un champ `sourceValidation: 'college' | 'ia_enrichi' | 'stub'` au type `FicheSDD`
+- Dans `sdd-audit.ts`, marquer les fiches issues des batches principaux comme `'college'` et les stubs comme `'stub'`
+- Afficher un badge visuel dans `SddDetailView.tsx` et dans les cartes de l'explorateur :
+  - Vert "Ref. College" pour les fiches validees
+  - Jaune "Enrichi IA" pour les contenus generes
+  - Gris "Minimal" pour les stubs
+- Ajouter un filtre par source dans l'explorateur SDD
+
+---
+
+## Details techniques
+
+### Fichiers crees
+- `src/lib/spaced-repetition.ts` -- algorithme SM-2
+- `src/lib/pdf-export.ts` -- generation impression
+
+### Fichiers modifies
+- `src/lib/ecos-types.ts` -- nouveaux champs (`easeFactor`, `interval`, `nextReviewDate`, `sourceValidation`)
+- `src/lib/db.ts` -- migration DB version 4 avec nouveaux index
+- `src/lib/sdd-audit.ts` -- attribution du champ `sourceValidation`
+- `src/components/ecos/EcosFlashReview.tsx` -- mode repetition espacee
+- `src/components/ecos/EcosDashboard.tsx` -- progression par domaine + cartes a revoir aujourd'hui
+- `src/components/ecos/EcosTraining.tsx` -- timer sonore + mode examen realiste
+- `src/components/ecos/SddDetailView.tsx` -- badge source + bouton export PDF
+- `src/pages/EcosPage.tsx` -- seeding avec `sourceValidation`
+
+### Dependances
+Aucune nouvelle dependance npm requise. Tout est realise avec les API web natives (AudioContext, navigator.vibrate, window.print, CSS @media print).
 
