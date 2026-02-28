@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FicheSDD, getFamilleColor, getTombabiliteLabel, FAMILLES_SDD } from '@/lib/ecos-types';
+import { printSddSheet } from '@/lib/pdf-export';
 import { db } from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -7,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   ChevronLeft, Star, BookOpen, AlertTriangle, Stethoscope, FlaskConical,
   Brain, Pill, Megaphone, Users, GraduationCap, Zap, MessageSquare,
-  Lightbulb, Ban, Gem, Clipboard, Eye, Siren, Image, Wrench,
+  Lightbulb, Ban, Gem, Clipboard, Eye, Siren, Image, Wrench, Printer,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -100,6 +101,16 @@ export function SddDetailView({ sdd, onBack }: Props) {
           <span className="text-xs font-semibold" style={{ color: tombabilite.color }}>
             🎯 Tombabilité : {tombabilite.label}
           </span>
+          {/* Source validation badge */}
+          {sdd.sourceValidation === 'college' && (
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-green-500/15 text-green-600">✓ Réf. Collège</span>
+          )}
+          {sdd.sourceValidation === 'ia_enrichi' && (
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-600">⚡ Enrichi IA</span>
+          )}
+          {sdd.sourceValidation === 'stub' && (
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">◌ Minimal</span>
+          )}
           {sdd.specialites.slice(0, 3).map(s => (
             <span key={s} className="text-[10px] rounded-full bg-secondary px-1.5 py-0.5">{s}</span>
           ))}
@@ -202,6 +213,14 @@ export function SddDetailView({ sdd, onBack }: Props) {
             {sdd.domainesECOS.length > 0 && (
               <p>🎯 Domaines ECOS : {sdd.domainesECOS.join(', ')}</p>
             )}
+          </div>
+
+          {/* Export PDF */}
+          <div className="pt-2">
+            <Button variant="outline" size="sm" className="w-full gap-2" onClick={() => printSddSheet([sdd])}>
+              <Printer className="h-4 w-4" />
+              Exporter PDF "Je dis / Je fais / Je conclus"
+            </Button>
           </div>
 
           {/* Notes personnelles */}

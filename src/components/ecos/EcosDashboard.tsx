@@ -1,7 +1,11 @@
 import { useMemo } from 'react';
-import { FicheSDD, FAMILLES_SDD } from '@/lib/ecos-types';
+import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS } from '@/lib/ecos-types';
+import { countDueToday } from '@/lib/spaced-repetition';
+import { printSddSheet } from '@/lib/pdf-export';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/components/ui/button';
+import { Clock, Printer } from 'lucide-react';
 
 export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
   const stats = useMemo(() => {
@@ -9,6 +13,7 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
     const vues = fichesSDD.filter(f => f.statutRevision !== 'non_vue').length;
     const maitrisees = fichesSDD.filter(f => f.statutRevision === 'maitrisee').length;
     const enCours = fichesSDD.filter(f => f.statutRevision === 'en_cours').length;
+    const dueToday = countDueToday(fichesSDD);
 
     const parFamille = FAMILLES_SDD.map(fam => {
       const fiches = fichesSDD.filter(f => f.famille === fam.id);
@@ -20,12 +25,48 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
       };
     });
 
-    return { total, vues, maitrisees, enCours, parFamille };
+    // Progression par domaine ECOS
+    const parDomaine = DOMAINES_ECOS.map(domaine => {
+      const fiches = fichesSDD.filter(f => f.domainesECOS?.includes(domaine));
+      const total = fiches.length;
+      const maitrisees = fiches.filter(f => f.statutRevision === 'maitrisee').length;
+      const enCours = fiches.filter(f => f.statutRevision === 'en_cours').length;
+      const pct = total > 0 ? Math.round((maitrisees / total) * 100) : 0;
+      return { domaine, total, maitrisees, enCours, pct };
+    }).filter(d => d.total > 0);
+
+    // Top 5 SDD les moins révisées (non maitrisées, triées par nb de révisions)
+    const lacunes = [...fichesSDD]
+      .filter(f => f.statutRevision !== 'maitrisee')
+      .sort((a, b) => (a.datesDernieresRevisions?.length ?? 0) - (b.datesDernieresRevisions?.length ?? 0))
+      .slice(0, 5);
+
+    // Source validation stats
+    const sourceStats = {
+      college: fichesSDD.filter(f => f.sourceValidation === 'college').length,
+      ia: fichesSDD.filter(f => f.sourceValidation === 'ia_enrichi').length,
+      stub: fichesSDD.filter(f => f.sourceValidation === 'stub').length,
+    };
+
+    return { total, vues, maitrisees, enCours, dueToday, parFamille, parDomaine, lacunes, sourceStats };
   }, [fichesSDD]);
 
   return (
     <ScrollArea className="flex-1">
       <div className="p-4 space-y-4">
+        {/* Due today */}
+        {stats.dueToday > 0 && (
+          <Card className="border-primary/30 bg-primary/5">
+            <CardContent className="pt-4 flex items-center gap-3">
+              <Clock className="h-6 w-6 text-primary shrink-0" />
+              <div>
+                <p className="text-lg font-bold text-primary">{stats.dueToday}</p>
+                <p className="text-xs text-muted-foreground">cartes à revoir aujourd'hui</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Overview */}
         <Card>
           <CardHeader className="pb-3">
@@ -56,6 +97,50 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
           </CardContent>
         </Card>
 
+        {/* Progression par domaine ECOS */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">Progression par domaine ECOS</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {stats.parDomaine.map(d => (
+              <div key={d.domaine} className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs truncate flex-1 mr-2">{d.domaine}</span>
+                  <span className="text-xs text-muted-foreground shrink-0">{d.maitrisees}/{d.total} ({d.pct}%)</span>
+                </div>
+                <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{
+                      width: `${d.pct}%`,
+                      backgroundColor: d.pct >= 70 ? '#22c55e' : d.pct >= 40 ? '#f59e0b' : '#ef4444',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Top 5 lacunes */}
+        {stats.lacunes.length > 0 && (
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm">🎯 Top 5 — SDD les moins révisées</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1.5">
+              {stats.lacunes.map(f => (
+                <div key={f.numero} className="flex items-center gap-2 text-sm">
+                  <span className="text-xs font-bold text-muted-foreground w-8">{f.numero}</span>
+                  <span className="flex-1 truncate">{f.titre}</span>
+                  <span className="text-[10px] text-muted-foreground">{f.datesDernieresRevisions?.length ?? 0} rév.</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
         {/* Par famille */}
         <Card>
           <CardHeader className="pb-3">
@@ -78,6 +163,35 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
             ))}
           </CardContent>
         </Card>
+
+        {/* Source validation stats */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">Qualité des sources</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-green-500/10 p-2">
+                <p className="text-lg font-bold text-green-600">{stats.sourceStats.college}</p>
+                <p className="text-[10px] text-muted-foreground">Réf. Collège</p>
+              </div>
+              <div className="rounded-lg bg-yellow-500/10 p-2">
+                <p className="text-lg font-bold text-yellow-600">{stats.sourceStats.ia}</p>
+                <p className="text-[10px] text-muted-foreground">Enrichi IA</p>
+              </div>
+              <div className="rounded-lg bg-secondary p-2">
+                <p className="text-lg font-bold text-muted-foreground">{stats.sourceStats.stub}</p>
+                <p className="text-[10px] text-muted-foreground">Minimal</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Export batch */}
+        <Button variant="outline" className="w-full gap-2" onClick={() => printSddSheet(fichesSDD)}>
+          <Printer className="h-4 w-4" />
+          Exporter tout le paquet (PDF)
+        </Button>
 
         {/* Favoris */}
         {fichesSDD.filter(f => f.favori).length > 0 && (

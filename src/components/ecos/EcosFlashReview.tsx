@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { FicheSDD, FAMILLES_SDD, getTombabiliteLabel } from '@/lib/ecos-types';
+import { sm2, mapStatusToQuality, getDueCards, countDueToday } from '@/lib/spaced-repetition';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -11,13 +12,13 @@ import {
 } from '@/components/ui/select';
 import {
   CheckCircle2, AlertTriangle, Eye, RotateCcw, Shuffle, ChevronLeft,
-  Star, BookOpen, Filter,
+  Star, BookOpen, Filter, Clock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 type RevisionStatus = 'maitrisee' | 'en_cours' | 'non_vue';
-type FilterMode = 'all' | 'non_vue' | 'en_cours' | 'maitrisee' | 'favori';
+type FilterMode = 'all' | 'non_vue' | 'en_cours' | 'maitrisee' | 'favori' | 'spaced';
 
 export default function EcosFlashReview({ onBack }: { onBack: () => void }) {
   const allSdd = useLiveQuery(() => db.fichesSDD.orderBy('numero').toArray()) ?? [];
@@ -45,13 +46,17 @@ export default function EcosFlashReview({ onBack }: { onBack: () => void }) {
     }
     if (filterStatus === 'favori') {
       filtered = filtered.filter(s => s.favori);
+    } else if (filterStatus === 'spaced') {
+      filtered = getDueCards(filtered);
     } else if (filterStatus !== 'all') {
       filtered = filtered.filter(s => s.statutRevision === filterStatus);
     }
-    // Shuffle
-    for (let i = filtered.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+    // Shuffle (except spaced mode which is already sorted by urgency)
+    if (filterStatus !== 'spaced') {
+      for (let i = filtered.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+      }
     }
     setDeck(filtered);
     setCurrentIndex(0);
@@ -63,9 +68,17 @@ export default function EcosFlashReview({ onBack }: { onBack: () => void }) {
   const progress = deck.length > 0 ? ((currentIndex) / deck.length) * 100 : 0;
   const isFinished = started && deck.length > 0 && currentIndex >= deck.length;
 
-  // Update SDD revision status in DB
+  // Update SDD revision status in DB + spaced repetition
   const markCard = useCallback(async (status: RevisionStatus) => {
     if (!currentCard?.id) return;
+
+    const quality = mapStatusToQuality(status);
+    const result = sm2(
+      quality,
+      currentCard.easeFactor ?? 2.5,
+      currentCard.interval ?? 0,
+      currentCard.datesDernieresRevisions?.length ?? 0,
+    );
 
     await db.fichesSDD.update(currentCard.id, {
       statutRevision: status,
@@ -73,6 +86,9 @@ export default function EcosFlashReview({ onBack }: { onBack: () => void }) {
         ...(currentCard.datesDernieresRevisions || []),
         new Date().toISOString(),
       ],
+      easeFactor: result.easeFactor,
+      interval: result.interval,
+      nextReviewDate: result.nextReviewDate,
     });
 
     setSessionStats(prev => ({ ...prev, [status]: prev[status] + 1 }));
@@ -120,6 +136,7 @@ export default function EcosFlashReview({ onBack }: { onBack: () => void }) {
 
   // ─── Setup screen ───
   if (!started) {
+    const dueCount = countDueToday(allSdd);
     const counts = {
       total: allSdd.length,
       non_vue: allSdd.filter(s => s.statutRevision === 'non_vue').length,
@@ -138,6 +155,20 @@ export default function EcosFlashReview({ onBack }: { onBack: () => void }) {
 
         <ScrollArea className="flex-1">
           <div className="p-4 space-y-6">
+            {/* Stats overview */}
+            {dueCount > 0 && (
+              <div className="rounded-lg bg-primary/10 border border-primary/20 p-3 flex items-center gap-3">
+                <Clock className="h-5 w-5 text-primary shrink-0" />
+                <div>
+                  <p className="text-sm font-bold text-primary">{dueCount} carte(s) à revoir aujourd'hui</p>
+                  <p className="text-xs text-muted-foreground">Mode répétition espacée</p>
+                </div>
+                <Button size="sm" className="ml-auto shrink-0" onClick={() => { setFilterStatus('spaced'); buildDeck(); setStarted(true); }}>
+                  Lancer
+                </Button>
+              </div>
+            )}
+
             {/* Stats overview */}
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-lg bg-secondary p-3 text-center">
@@ -185,6 +216,7 @@ export default function EcosFlashReview({ onBack }: { onBack: () => void }) {
                     <SelectItem value="en_cours">À revoir uniquement</SelectItem>
                     <SelectItem value="maitrisee">Maîtrisées uniquement</SelectItem>
                     <SelectItem value="favori">⭐ Favoris uniquement</SelectItem>
+                    <SelectItem value="spaced">🔁 Répétition espacée (dues)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

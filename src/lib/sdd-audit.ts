@@ -29,6 +29,16 @@ function completenessScore(sdd: FicheSDD): number {
 }
 
 /**
+ * Determine source validation based on content richness
+ */
+export function inferSourceValidation(sdd: FicheSDD): 'college' | 'ia_enrichi' | 'stub' {
+  const score = completenessScore(sdd);
+  if (score >= 10) return 'college';
+  if (score >= 3) return 'ia_enrichi';
+  return 'stub';
+}
+
+/**
  * Déduplique les fiches SDD : garde la plus complète pour chaque numéro.
  * Corrige aussi le titre officiel et la famille.
  */

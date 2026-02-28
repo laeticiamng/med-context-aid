@@ -12,7 +12,7 @@ import { buildSddBatch5 } from '@/lib/sdd-batch-5';
 import { buildSddStubsEnriched } from '@/lib/sdd-stubs-enriched';
 import { rebuildIndexForSDD } from '@/lib/indexing';
 import { CLINICAL_PATTERNS } from '@/lib/ecos-clinical-patterns';
-import { deduplicateAndAudit, generateMissingSdd } from '@/lib/sdd-audit';
+import { deduplicateAndAudit, generateMissingSdd, inferSourceValidation } from '@/lib/sdd-audit';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,7 +49,9 @@ export default function EcosPage() {
 
         // Generate stubs for missing SDDs
         const stubs = generateMissingSdd(report.missing);
-        const allSdd = [...cleaned, ...stubs].sort((a, b) => a.numero - b.numero);
+        const allSdd = [...cleaned, ...stubs]
+          .map(s => ({ ...s, sourceValidation: s.sourceValidation || inferSourceValidation(s) }))
+          .sort((a, b) => a.numero - b.numero);
 
         await db.fichesSDD.bulkAdd(allSdd);
         const all = await db.fichesSDD.toArray();
@@ -243,6 +245,9 @@ function SddExplorer({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
                           🎯 {getTombabiliteLabel(sdd.tombabilite).label}
                         </span>
                         <span className="text-[10px] text-muted-foreground">{'⭐'.repeat(sdd.difficulte)}</span>
+                        {sdd.sourceValidation === 'college' && <span className="text-[9px] font-bold px-1 rounded bg-green-500/15 text-green-600">Collège</span>}
+                        {sdd.sourceValidation === 'ia_enrichi' && <span className="text-[9px] font-bold px-1 rounded bg-yellow-500/15 text-yellow-600">IA</span>}
+                        {sdd.sourceValidation === 'stub' && <span className="text-[9px] font-bold px-1 rounded bg-secondary text-muted-foreground">Min.</span>}
                       </div>
                     </div>
                     {sdd.favori && <Star className="h-3.5 w-3.5 text-yellow-500 fill-yellow-500 shrink-0" />}
