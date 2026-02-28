@@ -37,10 +37,13 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
   const [mode, setMode] = useState<TrainingMode>('select');
   const [activeStation, setActiveStation] = useState<ActiveStation | null>(null);
   const [circuit, setCircuit] = useState<CircuitState | null>(null);
-  const [porteCountdown, setPorteCountdown] = useState(60); // Official: ~1 minute for vignette reading
+  const [porteCountdown, setPorteCountdown] = useState(60);
   const [stationTime, setStationTime] = useState(0);
   const [timerPaused, setTimerPaused] = useState(false);
+  const [realisticMode, setRealisticMode] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const alertedRef = useRef<{ twoMin: boolean; oneMin: boolean; end: boolean }>({ twoMin: false, oneMin: false, end: false });
   const [showConsigne, setShowConsigne] = useState(false);
   const [completedStations, setCompletedStations] = useState<{ sddTitre: string; score: number; max: number }[]>([]);
 
@@ -55,10 +58,40 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
     return result;
   }, [fichesSDD]);
 
-  // Cleanup timer
+  // Cleanup timer + audio
   useEffect(() => {
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (audioCtxRef.current) audioCtxRef.current.close();
+    };
   }, []);
+
+  // Audio beep helper
+  const playBeep = useCallback((frequency: number, duration: number, count: number = 1) => {
+    if (!realisticMode) return;
+    try {
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioContext();
+      const ctx = audioCtxRef.current;
+      for (let i = 0; i < count; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = frequency;
+        osc.type = 'sine';
+        gain.gain.value = 0.3;
+        const startTime = ctx.currentTime + i * (duration / 1000 + 0.15);
+        osc.start(startTime);
+        osc.stop(startTime + duration / 1000);
+      }
+    } catch { /* AudioContext not available */ }
+  }, [realisticMode]);
+
+  // Vibrate helper
+  const vibrate = useCallback((pattern: number | number[]) => {
+    if (!realisticMode) return;
+    try { navigator.vibrate?.(pattern); } catch { /* not supported */ }
+  }, [realisticMode]);
 
   // ─── Timer logic ───
   const startPorteTimer = useCallback(() => {
@@ -78,6 +111,7 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
   const startStationTimer = useCallback((durationMin: number) => {
     setStationTime(durationMin * 60);
     setTimerPaused(false);
+    alertedRef.current = { twoMin: false, oneMin: false, end: false };
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setStationTime(prev => {
@@ -227,6 +261,25 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
       default: return '';
     }
   };
+
+  // Timer alert effects
+  useEffect(() => {
+    if (!activeStation || activeStation.phase !== 'en_station') return;
+    if (stationTime === 120 && !alertedRef.current.twoMin) {
+      alertedRef.current.twoMin = true;
+      playBeep(880, 200, 2);
+    }
+    if (stationTime === 60 && !alertedRef.current.oneMin) {
+      alertedRef.current.oneMin = true;
+      vibrate([200, 100, 200, 100, 200]);
+      playBeep(1000, 150, 3);
+    }
+    if (stationTime === 0 && !alertedRef.current.end) {
+      alertedRef.current.end = true;
+      playBeep(440, 500, 2);
+      vibrate([500, 200, 500]);
+    }
+  }, [stationTime, activeStation, playBeep, vibrate]);
 
   // ─── Timer formatting ───
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
@@ -514,6 +567,31 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
                   <p className="font-medium text-sm">Mode aléatoire</p>
                   <p className="text-xs text-muted-foreground">Une station au hasard</p>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Toggle mode réaliste */}
+            <Card className={cn("border", realisticMode ? "border-primary bg-primary/5" : "border-border")}>
+              <CardContent className="pt-4 flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-destructive/10 flex items-center justify-center shrink-0">
+                  <Timer className="h-5 w-5 text-destructive" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-sm">Mode examen réaliste</p>
+                  <p className="text-xs text-muted-foreground">Son + vibration + pas de pause</p>
+                </div>
+                <button
+                  className={cn(
+                    "w-12 h-6 rounded-full transition-colors relative",
+                    realisticMode ? "bg-primary" : "bg-secondary"
+                  )}
+                  onClick={() => setRealisticMode(!realisticMode)}
+                >
+                  <div className={cn(
+                    "w-5 h-5 rounded-full bg-white shadow absolute top-0.5 transition-transform",
+                    realisticMode ? "translate-x-6" : "translate-x-0.5"
+                  )} />
+                </button>
               </CardContent>
             </Card>
 

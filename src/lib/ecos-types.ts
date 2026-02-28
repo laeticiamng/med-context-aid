@@ -62,6 +62,14 @@ export interface FicheSDD {
   notesPersonnelles: string;
   scoresMoyens: number[];
   favori: boolean;
+
+  // Spaced repetition (SM-2)
+  easeFactor?: number;
+  interval?: number;
+  nextReviewDate?: string;
+
+  // Source validation
+  sourceValidation?: 'college' | 'ia_enrichi' | 'stub';
 }
 
 // ====== MODÈLE SCÉNARIO ======
