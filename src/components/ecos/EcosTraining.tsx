@@ -9,10 +9,11 @@ import { Badge } from '@/components/ui/badge';
 import {
   Play, Pause, RotateCcw, ChevronLeft, ChevronRight,
   Timer, Shuffle, Target, ListOrdered, Check, X, Minus,
-  BookOpen, Zap,
+  BookOpen, Zap, Mic,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { CommunicationScoring } from './CommunicationScoring';
 
 type TrainingMode = 'select' | 'cible' | 'aleatoire' | 'circuit';
 type StationPhase = 'devant_porte' | 'en_station' | 'correction';
@@ -525,6 +526,19 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
                   </CardContent>
                 </Card>
               )}
+
+              {/* Communication Scoring IA */}
+              <Card className="border-primary/30 bg-primary/5">
+                <CardContent className="pt-4">
+                  <CommunicationScoring
+                    sddNumero={sdd.numero}
+                    sddTitre={sdd.titre}
+                    typeStation={scenario.typeStation}
+                    dureeMinutes={scenario.dureeMinutes}
+                    onClose={() => {}}
+                  />
+                </CardContent>
+              </Card>
 
               <Button className="w-full" onClick={saveAndExit}>
                 {circuit ? '➡️ Station suivante' : '✅ Sauvegarder et quitter'}

@@ -1,0 +1,4 @@
+project_id = "sjsojiwoopezmxnmbvno"
+
+[functions.score-communication]
+verify_jwt = false
