@@ -14,7 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      communication_scores: {
+        Row: {
+          clarte_commentaire: string
+          clarte_score: number
+          commentaire_global: string
+          created_at: string
+          empathie_commentaire: string
+          empathie_score: number
+          id: string
+          sdd_numero: number
+          sdd_titre: string
+          structure_commentaire: string
+          structure_score: number
+          suggestions: string[]
+          total_score: number
+          transcription: string | null
+          type_station: string
+        }
+        Insert: {
+          clarte_commentaire: string
+          clarte_score: number
+          commentaire_global: string
+          created_at?: string
+          empathie_commentaire: string
+          empathie_score: number
+          id?: string
+          sdd_numero: number
+          sdd_titre: string
+          structure_commentaire: string
+          structure_score: number
+          suggestions?: string[]
+          total_score: number
+          transcription?: string | null
+          type_station: string
+        }
+        Update: {
+          clarte_commentaire?: string
+          clarte_score?: number
+          commentaire_global?: string
+          created_at?: string
+          empathie_commentaire?: string
+          empathie_score?: number
+          id?: string
+          sdd_numero?: number
+          sdd_titre?: string
+          structure_commentaire?: string
+          structure_score?: number
+          suggestions?: string[]
+          total_score?: number
+          transcription?: string | null
+          type_station?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
