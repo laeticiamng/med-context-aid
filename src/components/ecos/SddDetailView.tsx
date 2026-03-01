@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FicheSDD, getFamilleColor, getTombabiliteLabel, FAMILLES_SDD } from '@/lib/ecos-types';
 import { printSddSheet } from '@/lib/pdf-export';
 import { db } from '@/lib/db';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
@@ -10,6 +11,7 @@ import {
   ChevronLeft, Star, BookOpen, AlertTriangle, Stethoscope, FlaskConical,
   Brain, Pill, Megaphone, Users, GraduationCap, Zap, MessageSquare,
   Lightbulb, Ban, Gem, Clipboard, Eye, Siren, Image, Wrench, Printer, Monitor,
+  Sparkles, Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -31,6 +33,30 @@ export function SddDetailView({ sdd, onBack }: Props) {
   const navigate = useNavigate();
   const [notes, setNotes] = useState(sdd.notesPersonnelles || '');
   const [notesOpen, setNotesOpen] = useState(false);
+  const [enriching, setEnriching] = useState(false);
+
+  const enrichWithAI = async () => {
+    if (!sdd.id) return;
+    setEnriching(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('enrich-sdd', {
+        body: { sddNumero: sdd.numero, sddTitre: sdd.titre, famille: sdd.famille, specialites: sdd.specialites },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      // Update local DB
+      await db.fichesSDD.update(sdd.id, {
+        ...data,
+        sourceValidation: 'ia_enrichi',
+      });
+      toast.success(`SDD ${sdd.numero} enrichie avec succès ! Rechargez pour voir les changements.`);
+    } catch (e: any) {
+      toast.error(e.message || 'Erreur lors de l\'enrichissement');
+    } finally {
+      setEnriching(false);
+    }
+  };
 
   const toggleFavori = async () => {
     if (!sdd.id) return;
@@ -219,6 +245,19 @@ export function SddDetailView({ sdd, onBack }: Props) {
 
           {/* Actions croisées */}
           <div className="pt-2 space-y-2">
+            {/* Enrich with AI */}
+            {(sdd.sourceValidation === 'stub' || !sdd.definition || !sdd.interrogatoireCible) && (
+              <Button
+                variant="default"
+                size="sm"
+                className="w-full gap-2"
+                onClick={enrichWithAI}
+                disabled={enriching}
+              >
+                {enriching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {enriching ? 'Enrichissement IA en cours...' : 'Enrichir cette SDD avec l\'IA'}
+              </Button>
+            )}
             <Button variant="outline" size="sm" className="w-full gap-2" onClick={() => navigate(`/teleprompter?sdd=${sdd.numero}`)}>
               <Monitor className="h-4 w-4" />
               Lire au Téléprompteur
