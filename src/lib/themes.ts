@@ -1,16 +1,17 @@
-export type ThemeName = 'glasses' | 'clinique' | 'standard' | 'auto';
+export type ThemeName = 'glasses' | 'clinique' | 'standard' | 'auto' | 'dark';
 
 export const THEMES: { id: ThemeName; label: string; className: string }[] = [
   { id: 'auto', label: 'Auto (système)', className: '' },
+  { id: 'standard', label: 'Standard', className: '' },
+  { id: 'dark', label: 'Sombre Pro', className: 'theme-dark' },
   { id: 'glasses', label: 'Smart Glasses', className: 'theme-glasses' },
   { id: 'clinique', label: 'Clinique', className: 'theme-clinique' },
-  { id: 'standard', label: 'Standard', className: '' },
 ];
 
 /** Resolve 'auto' to an actual theme based on system preference */
 function resolveTheme(theme: ThemeName): ThemeName {
   if (theme !== 'auto') return theme;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'glasses' : 'standard';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'standard';
 }
 
 export function applyTheme(theme: ThemeName) {
