@@ -1,18 +1,21 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useSearchParams } from 'react-router-dom';
 import { db, MedFiche } from '@/lib/db';
+import { FicheSDD, getFamilleColor } from '@/lib/ecos-types';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import {
   Play, Pause, Mic, MicOff, Maximize, Minimize, Search,
-  ChevronLeft, Settings, Type, Gauge, X, Zap,
+  ChevronLeft, Settings, Type, Gauge, X, Zap, GraduationCap, FileText,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
@@ -21,10 +24,42 @@ import EcosFlashReview from '@/components/ecos/EcosFlashReview';
 type PageMode = 'teleprompter' | 'flash';
 type ScrollMode = 'manual' | 'auto' | 'vocal';
 
+interface TeleprompterContent {
+  titre: string;
+  contenu: string;
+  resumeRapide?: string;
+  source: 'fiche' | 'sdd';
+}
+
+function sddToContent(sdd: FicheSDD): TeleprompterContent {
+  const sections = [
+    sdd.resumeRapide && `📋 RÉSUMÉ\n${sdd.resumeRapide}`,
+    sdd.definition && `📖 DÉFINITION\n${sdd.definition}`,
+    sdd.interrogatoireCible && `💬 SI ON ME DEMANDE D'INTERROGER...\n${sdd.interrogatoireCible}`,
+    sdd.examenCliniqueCible && `🩺 SI ON ME DEMANDE D'EXAMINER...\n${sdd.examenCliniqueCible}`,
+    sdd.bilanPremiereIntention && `🔬 SI ON ME DEMANDE UN BILAN...\n${sdd.bilanPremiereIntention}`,
+    sdd.strategieDiagnostique && `🧠 SI ON ME DEMANDE UN DIAGNOSTIC...\n${sdd.strategieDiagnostique}`,
+    sdd.principesTraitement && `💊 SI ON ME DEMANDE DE TRAITER...\n${sdd.principesTraitement}`,
+    sdd.urgenceVitale && `⚡ URGENCE VITALE\n${sdd.urgenceVitale}`,
+    sdd.reflexesECOS?.length > 0 && `⚡ RÉFLEXES ECOS\n${sdd.reflexesECOS.map(r => `✓ ${r}`).join('\n')}`,
+    sdd.phrasesCles?.length > 0 && `💎 PHRASES CLÉS\n${sdd.phrasesCles.map(p => `• ${p}`).join('\n')}`,
+    sdd.piegesFrequents?.length > 0 && `⚠️ PIÈGES\n${sdd.piegesFrequents.map(p => `✗ ${p}`).join('\n')}`,
+  ].filter(Boolean).join('\n\n');
+
+  return {
+    titre: `SDD ${sdd.numero} — ${sdd.titre}`,
+    contenu: sections,
+    resumeRapide: sdd.resumeRapide,
+    source: 'sdd',
+  };
+}
+
 export default function TeleprompterPage() {
+  const [searchParams] = useSearchParams();
   const [pageMode, setPageMode] = useState<PageMode>('teleprompter');
   const fiches = useLiveQuery(() => db.fiches.orderBy('titre').toArray()) ?? [];
-  const [selectedFiche, setSelectedFiche] = useState<MedFiche | null>(null);
+  const fichesSDD = useLiveQuery(() => db.fichesSDD.orderBy('numero').toArray()) ?? [];
+  const [selectedContent, setSelectedContent] = useState<TeleprompterContent | null>(null);
   const [scrollMode, setScrollMode] = useState<ScrollMode>('manual');
   const [speed, setSpeed] = useState(140);
   const [fontSize, setFontSize] = useState(24);
@@ -32,22 +67,43 @@ export default function TeleprompterPage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [search, setSearch] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [contentSource, setContentSource] = useState<'fiches' | 'sdd'>('fiches');
 
   const contentRef = useRef<HTMLDivElement>(null);
   const scrollAnimRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number>(0);
+
+  // Handle URL param ?sdd=NUM
+  useEffect(() => {
+    const sddNum = searchParams.get('sdd');
+    if (sddNum && fichesSDD.length > 0) {
+      const sdd = fichesSDD.find(f => f.numero === Number(sddNum));
+      if (sdd) {
+        setSelectedContent(sddToContent(sdd));
+        setContentSource('sdd');
+      }
+    }
+  }, [searchParams, fichesSDD]);
 
   // Vocal sync
   const { isListening, start: startMic, stop: stopMic, transcript } = useSpeechRecognition({
     lang: 'fr-FR',
   });
 
-  // Filter fiches
-  const filtered = fiches.filter(f => {
+  // Filter content
+  const filteredFiches = fiches.filter(f => {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return f.titre.toLowerCase().includes(q) || f.categorie.toLowerCase().includes(q) ||
       f.tags.some(t => t.toLowerCase().includes(q));
+  });
+
+  const filteredSDD = fichesSDD.filter(f => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return f.numero.toString().includes(q) ||
+      f.titre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q) ||
+      f.specialites.some(s => s.toLowerCase().includes(q));
   });
 
   // Auto-scroll logic
@@ -72,17 +128,17 @@ export default function TeleprompterPage() {
   }, [scrollMode, isPlaying, scrollStep]);
 
   useEffect(() => {
-    if (scrollMode !== 'vocal' || !isListening || !contentRef.current || !selectedFiche) return;
+    if (scrollMode !== 'vocal' || !isListening || !contentRef.current || !selectedContent) return;
     const words = transcript.toLowerCase().split(/\s+/).filter(w => w.length > 3);
     if (words.length === 0) return;
     const lastWord = words[words.length - 1];
-    const content = selectedFiche.contenu.toLowerCase();
+    const content = selectedContent.contenu.toLowerCase();
     const idx = content.indexOf(lastWord);
     if (idx > -1) {
       const ratio = idx / content.length;
       contentRef.current.scrollTop = ratio * contentRef.current.scrollHeight;
     }
-  }, [transcript, scrollMode, isListening, selectedFiche]);
+  }, [transcript, scrollMode, isListening, selectedContent]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -108,8 +164,18 @@ export default function TeleprompterPage() {
   };
 
   const selectFiche = (f: MedFiche) => {
-    setSelectedFiche(f);
+    setSelectedContent({
+      titre: f.titre,
+      contenu: f.contenu,
+      resumeRapide: f.resumeRapide,
+      source: 'fiche',
+    });
     db.fiches.update(f.id!, { hits: f.hits + 1 });
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  };
+
+  const selectSDD = (sdd: FicheSDD) => {
+    setSelectedContent(sddToContent(sdd));
     if (contentRef.current) contentRef.current.scrollTop = 0;
   };
 
@@ -118,20 +184,41 @@ export default function TeleprompterPage() {
     return <EcosFlashReview onBack={() => setPageMode('teleprompter')} />;
   }
 
-  // ─── Fiche selection view ───
-  if (!selectedFiche) {
+  // ─── Content selection view ───
+  if (!selectedContent) {
     return (
       <div className="flex flex-col flex-1 min-h-0">
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3 space-y-3">
           <h1 className="text-lg font-bold">Téléprompteur</h1>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Rechercher une fiche..." value={search} onChange={e => setSearch(e.target.value)} />
+            <Input className="pl-9" placeholder="Rechercher..." value={search} onChange={e => setSearch(e.target.value)} />
             {search && (
               <button className="absolute right-3 top-1/2 -translate-y-1/2" onClick={() => setSearch('')}>
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
             )}
+          </div>
+          {/* Source tabs */}
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant={contentSource === 'fiches' ? 'default' : 'outline'}
+              className="gap-1 flex-1"
+              onClick={() => setContentSource('fiches')}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Fiches ({filteredFiches.length})
+            </Button>
+            <Button
+              size="sm"
+              variant={contentSource === 'sdd' ? 'default' : 'outline'}
+              className="gap-1 flex-1"
+              onClick={() => setContentSource('sdd')}
+            >
+              <GraduationCap className="h-3.5 w-3.5" />
+              SDD ({filteredSDD.length})
+            </Button>
           </div>
           <Button
             variant="outline"
@@ -144,17 +231,45 @@ export default function TeleprompterPage() {
         </div>
         <ScrollArea className="flex-1">
           <div className="p-4 space-y-2">
-            {filtered.length === 0 && (
-              <p className="text-center text-muted-foreground py-8">Aucune fiche trouvée</p>
+            {contentSource === 'fiches' ? (
+              <>
+                {filteredFiches.length === 0 && (
+                  <p className="text-center text-muted-foreground py-8">Aucune fiche trouvée</p>
+                )}
+                {filteredFiches.map(f => (
+                  <Card key={f.id} className="overflow-hidden cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => selectFiche(f)}>
+                    <div className="p-3">
+                      <p className="font-medium text-sm leading-tight">{f.titre}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{f.categorie}</p>
+                    </div>
+                  </Card>
+                ))}
+              </>
+            ) : (
+              <>
+                {filteredSDD.length === 0 && (
+                  <p className="text-center text-muted-foreground py-8">Aucune SDD trouvée</p>
+                )}
+                {filteredSDD.map(sdd => (
+                  <Card key={sdd.numero} className="overflow-hidden cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => selectSDD(sdd)}>
+                    <div className="p-3 flex items-start gap-2">
+                      <span
+                        className="shrink-0 text-xs font-bold px-1.5 py-0.5 rounded text-white"
+                        style={{ backgroundColor: getFamilleColor(sdd.famille) }}
+                      >
+                        {sdd.numero}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm leading-tight">{sdd.titre}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {sdd.specialites.slice(0, 2).join(', ')}
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </>
             )}
-            {filtered.map(f => (
-              <Card key={f.id} className="overflow-hidden cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => selectFiche(f)}>
-                <div className="p-3">
-                  <p className="font-medium text-sm leading-tight">{f.titre}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{f.categorie}</p>
-                </div>
-              </Card>
-            ))}
           </div>
         </ScrollArea>
       </div>
@@ -169,10 +284,13 @@ export default function TeleprompterPage() {
     )}>
       {/* Top bar */}
       <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-border bg-background/95">
-        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setSelectedFiche(null); setIsPlaying(false); stopMic(); }}>
+        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setSelectedContent(null); setIsPlaying(false); stopMic(); }}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <h2 className="text-sm font-semibold flex-1 truncate">{selectedFiche.titre}</h2>
+        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          {selectedContent.source === 'sdd' && <GraduationCap className="h-3.5 w-3.5 text-primary shrink-0" />}
+          <h2 className="text-sm font-semibold flex-1 truncate">{selectedContent.titre}</h2>
+        </div>
         <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setSettingsOpen(true)}>
           <Settings className="h-4 w-4" />
         </Button>
@@ -187,19 +305,18 @@ export default function TeleprompterPage() {
         className="flex-1 overflow-y-auto px-6 py-8"
         style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}
       >
-        {selectedFiche.resumeRapide && (
+        {selectedContent.resumeRapide && (
           <div className="mb-6 pb-4 border-b border-border">
             <p className="text-[0.85em] font-medium text-muted-foreground mb-1">Résumé</p>
-            <p>{selectedFiche.resumeRapide}</p>
+            <p>{selectedContent.resumeRapide}</p>
           </div>
         )}
-        <div className="whitespace-pre-wrap">{selectedFiche.contenu}</div>
+        <div className="whitespace-pre-wrap">{selectedContent.contenu}</div>
       </div>
 
       {/* Bottom controls */}
       <div className="shrink-0 border-t border-border bg-background/95 px-4 py-2">
         <div className="flex items-center gap-3">
-          {/* Scroll mode selector */}
           <div className="flex gap-1 bg-secondary rounded-md p-0.5">
             {([
               { mode: 'manual' as ScrollMode, label: 'Manuel' },
@@ -223,7 +340,6 @@ export default function TeleprompterPage() {
             ))}
           </div>
 
-          {/* Play/pause for auto and vocal modes */}
           {scrollMode !== 'manual' && (
             <Button size="icon" variant="outline" className="h-8 w-8" onClick={handlePlay}>
               {scrollMode === 'vocal' ? (
@@ -234,7 +350,6 @@ export default function TeleprompterPage() {
             </Button>
           )}
 
-          {/* Speed slider for auto mode */}
           {scrollMode === 'auto' && (
             <div className="flex items-center gap-2 flex-1">
               <Gauge className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
@@ -248,7 +363,6 @@ export default function TeleprompterPage() {
             </div>
           )}
 
-          {/* Vocal indicator */}
           {scrollMode === 'vocal' && isListening && (
             <div className="flex items-center gap-2 flex-1">
               <span className="h-2 w-2 rounded-full bg-destructive animate-pulse" />

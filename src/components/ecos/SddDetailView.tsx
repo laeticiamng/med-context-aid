@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FicheSDD, getFamilleColor, getTombabiliteLabel, FAMILLES_SDD } from '@/lib/ecos-types';
 import { printSddSheet } from '@/lib/pdf-export';
 import { db } from '@/lib/db';
@@ -8,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   ChevronLeft, Star, BookOpen, AlertTriangle, Stethoscope, FlaskConical,
   Brain, Pill, Megaphone, Users, GraduationCap, Zap, MessageSquare,
-  Lightbulb, Ban, Gem, Clipboard, Eye, Siren, Image, Wrench, Printer,
+  Lightbulb, Ban, Gem, Clipboard, Eye, Siren, Image, Wrench, Printer, Monitor,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -27,6 +28,7 @@ interface SectionDef {
 }
 
 export function SddDetailView({ sdd, onBack }: Props) {
+  const navigate = useNavigate();
   const [notes, setNotes] = useState(sdd.notesPersonnelles || '');
   const [notesOpen, setNotesOpen] = useState(false);
 
@@ -215,8 +217,12 @@ export function SddDetailView({ sdd, onBack }: Props) {
             )}
           </div>
 
-          {/* Export PDF */}
-          <div className="pt-2">
+          {/* Actions croisées */}
+          <div className="pt-2 space-y-2">
+            <Button variant="outline" size="sm" className="w-full gap-2" onClick={() => navigate(`/teleprompter?sdd=${sdd.numero}`)}>
+              <Monitor className="h-4 w-4" />
+              Lire au Téléprompteur
+            </Button>
             <Button variant="outline" size="sm" className="w-full gap-2" onClick={() => printSddSheet([sdd])}>
               <Printer className="h-4 w-4" />
               Exporter PDF "Je dis / Je fais / Je conclus"
