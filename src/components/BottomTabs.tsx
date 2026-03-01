@@ -12,13 +12,13 @@ import {
 
 const tabs = [
   { to: '/ecoute', label: 'Écoute', icon: Mic },
-  { to: '/fiches', label: 'Fiches', icon: FileText },
+  { to: '/teleprompter', label: 'Téléprompt.', icon: Monitor },
   { to: '/ecos', label: 'ECOS', icon: GraduationCap },
   { to: '/historique', label: 'Historique', icon: History },
 ] as const;
 
 const moreItems = [
-  { to: '/teleprompter', label: 'Téléprompteur', icon: Monitor },
+  { to: '/fiches', label: 'Fiches', icon: FileText },
   { to: '/parametres', label: 'Paramètres', icon: Settings },
 ] as const;
 
