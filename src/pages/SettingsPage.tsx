@@ -263,49 +263,45 @@ export default function SettingsPage() {
                 <Palette className="h-4 w-4" /> Thème visuel
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-2">
+            <CardContent className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
               {THEMES.map(t => {
                 const colors = THEME_PREVIEW_COLORS[t.id];
                 return (
                   <button
                     key={t.id}
-                    className={`relative rounded-lg border-2 overflow-hidden transition-all ${
+                    className={`relative flex-shrink-0 w-[4.25rem] rounded-lg border-2 overflow-hidden transition-all ${
                       theme === t.id ? 'border-primary ring-2 ring-primary/30' : 'border-border hover:border-muted-foreground/40'
                     }`}
                     onClick={() => changeTheme(t.id)}
                   >
                     {/* Mini preview */}
                     <div
-                      className="p-2 space-y-1.5"
+                      className="p-1.5 space-y-1"
                       style={{ backgroundColor: colors.bg }}
                     >
-                      {/* Header bar */}
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: colors.primary }} />
-                        <div className="h-1.5 rounded-full flex-1" style={{ backgroundColor: colors.fg, opacity: 0.7 }} />
+                      <div className="flex items-center gap-1">
+                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: colors.primary }} />
+                        <div className="h-1 rounded-full flex-1" style={{ backgroundColor: colors.fg, opacity: 0.6 }} />
                       </div>
-                      {/* Card mock */}
                       <div
-                        className="rounded p-1.5 space-y-1"
+                        className="rounded p-1 space-y-0.5"
                         style={{ backgroundColor: colors.card, border: `1px solid ${colors.border}` }}
                       >
-                        <div className="h-1.5 w-3/4 rounded-full" style={{ backgroundColor: colors.fg, opacity: 0.5 }} />
-                        <div className="h-1 w-1/2 rounded-full" style={{ backgroundColor: colors.muted }} />
+                        <div className="h-1 w-3/4 rounded-full" style={{ backgroundColor: colors.fg, opacity: 0.4 }} />
+                        <div className="h-0.5 w-1/2 rounded-full" style={{ backgroundColor: colors.muted }} />
                       </div>
-                      {/* Button mock */}
                       <div
-                        className="h-4 rounded flex items-center justify-center"
+                        className="h-3 rounded flex items-center justify-center"
                         style={{ backgroundColor: colors.primary }}
                       >
-                        <div className="h-1 w-6 rounded-full" style={{ backgroundColor: colors.primaryFg }} />
+                        <div className="h-0.5 w-4 rounded-full" style={{ backgroundColor: colors.primaryFg }} />
                       </div>
                     </div>
                     {/* Label */}
-                    <div className={`text-xs font-medium py-1.5 text-center ${
+                    <div className={`text-[10px] leading-tight font-medium py-1 text-center truncate px-0.5 ${
                       theme === t.id ? 'text-primary' : 'text-muted-foreground'
                     }`}>
-                      {t.id === 'auto' && <Monitor className="inline h-3 w-3 mr-1 -mt-0.5" />}
-                      {t.label}
+                      {t.id === 'auto' ? '🖥 Auto' : t.label}
                     </div>
                   </button>
                 );
