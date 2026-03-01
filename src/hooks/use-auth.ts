@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode, createElement, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { syncAll, SyncStatus } from '@/lib/sync';
+import { syncAll, SyncStatus, SyncProgress } from '@/lib/sync';
 import type { User, Session } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 
@@ -9,6 +9,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   syncStatus: SyncStatus;
+  syncProgress: SyncProgress | null;
   lastSyncedAt: Date | null;
   signOut: () => Promise<void>;
   triggerSync: () => Promise<void>;
@@ -19,6 +20,7 @@ const AuthContext = createContext<AuthContextType>({
   session: null,
   loading: true,
   syncStatus: 'idle',
+  syncProgress: null,
   lastSyncedAt: null,
   signOut: async () => {},
   triggerSync: async () => {},
@@ -33,18 +35,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [syncProgress, setSyncProgress] = useState<SyncProgress | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   const hasSyncedRef = useRef(false);
 
   const doSync = useCallback(async (userId: string) => {
     setSyncStatus('syncing');
+    setSyncProgress(null);
     try {
-      await syncAll(userId);
+      await syncAll(userId, (progress) => setSyncProgress(progress));
       setSyncStatus('success');
+      setSyncProgress(null);
       setLastSyncedAt(new Date());
     } catch (err) {
       console.error('Sync error:', err);
       setSyncStatus('error');
+      setSyncProgress(null);
     }
   }, []);
 
@@ -54,7 +60,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ?? null);
       setLoading(false);
 
-      // Auto-sync on sign in
       if (event === 'SIGNED_IN' && session?.user && !hasSyncedRef.current) {
         hasSyncedRef.current = true;
         doSync(session.user.id);
@@ -71,7 +76,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [doSync]);
 
   const signOut = useCallback(async () => {
-    // Sync before sign out
     if (user) {
       try { await syncAll(user.id); } catch {}
     }
@@ -80,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     hasSyncedRef.current = false;
     setSyncStatus('idle');
+    setSyncProgress(null);
   }, [user]);
 
   const triggerSync = useCallback(async () => {
@@ -89,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return createElement(
     AuthContext.Provider,
-    { value: { user, session, loading, syncStatus, lastSyncedAt, signOut, triggerSync } },
+    { value: { user, session, loading, syncStatus, syncProgress, lastSyncedAt, signOut, triggerSync } },
     children
   );
 }

@@ -288,9 +288,27 @@ async function syncTrainingSessions(userId: string) {
 
 export type SyncStatus = 'idle' | 'syncing' | 'success' | 'error';
 
-export async function syncAll(userId: string): Promise<void> {
-  await syncFiches(userId);
-  await syncSessions(userId);
-  await syncSddProgress(userId);
-  await syncTrainingSessions(userId);
+export interface SyncProgress {
+  step: number;    // 0-based current step
+  totalSteps: number;
+  label: string;
+}
+
+const SYNC_STEPS = [
+  { fn: syncFiches, label: 'Fiches médicales' },
+  { fn: syncSessions, label: 'Sessions d\'écoute' },
+  { fn: syncSddProgress, label: 'Progression SDD' },
+  { fn: syncTrainingSessions, label: 'Entraînements ECOS' },
+];
+
+export async function syncAll(
+  userId: string,
+  onProgress?: (progress: SyncProgress) => void,
+): Promise<void> {
+  const totalSteps = SYNC_STEPS.length;
+  for (let i = 0; i < SYNC_STEPS.length; i++) {
+    onProgress?.({ step: i, totalSteps, label: SYNC_STEPS[i].label });
+    await SYNC_STEPS[i].fn(userId);
+  }
+  onProgress?.({ step: totalSteps, totalSteps, label: 'Terminé' });
 }
