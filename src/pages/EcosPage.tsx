@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { SddDetailView } from '@/components/ecos/SddDetailView';
 import { EcosTraining } from '@/components/ecos/EcosTraining';
 import { EcosDashboard } from '@/components/ecos/EcosDashboard';
+import { CommunicationHistoryGlobal } from '@/components/ecos/CommunicationHistoryGlobal';
 import {
   Search, X, List, LayoutGrid, Star, Filter,
 } from 'lucide-react';
@@ -48,8 +49,9 @@ export default function EcosPage() {
           <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
           <TabsList className="w-full">
             <TabsTrigger value="base" className="flex-1 text-xs">Base SDD</TabsTrigger>
-            <TabsTrigger value="entrainement" className="flex-1 text-xs">Entraînement</TabsTrigger>
-            <TabsTrigger value="dashboard" className="flex-1 text-xs">Tableau de bord</TabsTrigger>
+            <TabsTrigger value="entrainement" className="flex-1 text-xs">Entraîn.</TabsTrigger>
+            <TabsTrigger value="dashboard" className="flex-1 text-xs">Dashboard</TabsTrigger>
+            <TabsTrigger value="historique" className="flex-1 text-xs">Historique</TabsTrigger>
           </TabsList>
         </div>
 
@@ -63,6 +65,10 @@ export default function EcosPage() {
 
         <TabsContent value="dashboard" className="flex-1 min-h-0 mt-0">
           <EcosDashboard fichesSDD={fichesSDD} onDomainClick={handleDomainClick} />
+        </TabsContent>
+
+        <TabsContent value="historique" className="flex-1 min-h-0 mt-0">
+          <CommunicationHistoryGlobal />
         </TabsContent>
       </Tabs>
     </div>
