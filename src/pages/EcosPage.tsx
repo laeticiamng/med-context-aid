@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSearchParams } from 'react-router-dom';
 import { db } from '@/lib/db';
@@ -25,6 +25,8 @@ export default function EcosPage() {
   const sddReady = useSddSeed();
   const fichesSDD = useLiveQuery(() => db.fichesSDD.orderBy('numero').toArray()) ?? [];
   const [deepLinkSdd, setDeepLinkSdd] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState('base');
+  const [domainFilter, setDomainFilter] = useState<string | null>(null);
 
   // Handle deep link ?sdd=NUM
   useEffect(() => {
@@ -34,9 +36,14 @@ export default function EcosPage() {
     }
   }, [searchParams, fichesSDD]);
 
+  const handleDomainClick = useCallback((domain: string) => {
+    setDomainFilter(domain);
+    setActiveTab('base');
+  }, []);
+
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <Tabs defaultValue="base" className="flex flex-col flex-1 min-h-0">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col flex-1 min-h-0">
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 pt-3">
           <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
           <TabsList className="w-full">
@@ -47,7 +54,7 @@ export default function EcosPage() {
         </div>
 
         <TabsContent value="base" className="flex-1 min-h-0 mt-0">
-          <SddExplorer fichesSDD={fichesSDD} initialSddNumero={deepLinkSdd} />
+          <SddExplorer fichesSDD={fichesSDD} initialSddNumero={deepLinkSdd} domainFilter={domainFilter} onClearDomainFilter={() => setDomainFilter(null)} />
         </TabsContent>
 
         <TabsContent value="entrainement" className="flex-1 min-h-0 mt-0">
@@ -55,7 +62,7 @@ export default function EcosPage() {
         </TabsContent>
 
         <TabsContent value="dashboard" className="flex-1 min-h-0 mt-0">
-          <EcosDashboard fichesSDD={fichesSDD} />
+          <EcosDashboard fichesSDD={fichesSDD} onDomainClick={handleDomainClick} />
         </TabsContent>
       </Tabs>
     </div>
@@ -63,7 +70,7 @@ export default function EcosPage() {
 }
 
 // ─── SDD Explorer ───
-function SddExplorer({ fichesSDD, initialSddNumero }: { fichesSDD: FicheSDD[]; initialSddNumero?: number | null }) {
+function SddExplorer({ fichesSDD, initialSddNumero, domainFilter, onClearDomainFilter }: { fichesSDD: FicheSDD[]; initialSddNumero?: number | null; domainFilter?: string | null; onClearDomainFilter?: () => void }) {
   const [search, setSearch] = useState('');
   const [filterFamilles, setFilterFamilles] = useState<string[]>([]);
   const [filterStatut, setFilterStatut] = useState<string>('');
@@ -83,6 +90,7 @@ function SddExplorer({ fichesSDD, initialSddNumero }: { fichesSDD: FicheSDD[]; i
     let result = fichesSDD;
     if (filterFamilles.length > 0) result = result.filter(f => filterFamilles.includes(f.famille));
     if (filterStatut) result = result.filter(f => f.statutRevision === filterStatut);
+    if (domainFilter) result = result.filter(f => f.domainesECOS?.includes(domainFilter));
     if (search.trim()) {
       const q = search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       result = result.filter(f => {
@@ -95,7 +103,7 @@ function SddExplorer({ fichesSDD, initialSddNumero }: { fichesSDD: FicheSDD[]; i
       });
     }
     return result;
-  }, [fichesSDD, search, filterFamilles, filterStatut]);
+  }, [fichesSDD, search, filterFamilles, filterStatut, domainFilter]);
 
   const toggleFamille = (fam: string) => {
     setFilterFamilles(prev => prev.includes(fam) ? prev.filter(f => f !== fam) : [...prev, fam]);
@@ -170,6 +178,18 @@ function SddExplorer({ fichesSDD, initialSddNumero }: { fichesSDD: FicheSDD[]; i
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Domain filter badge */}
+        {domainFilter && (
+          <div className="flex items-center gap-2">
+            <Badge variant="default" className="text-xs gap-1">
+              🎯 {domainFilter}
+              <button onClick={onClearDomainFilter} className="ml-1 hover:opacity-70">
+                <X className="h-3 w-3" />
+              </button>
+            </Badge>
           </div>
         )}
 
