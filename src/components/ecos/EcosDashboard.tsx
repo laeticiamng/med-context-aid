@@ -10,7 +10,7 @@ import { Clock, Printer } from 'lucide-react';
 import { CommunicationDashboard } from './CommunicationDashboard';
 import { EcosRulesReference } from './EcosRulesReference';
 
-export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
+export function EcosDashboard({ fichesSDD, onDomainClick }: { fichesSDD: FicheSDD[]; onDomainClick?: (domain: string) => void }) {
   const stats = useMemo(() => {
     const total = fichesSDD.length;
     const vues = fichesSDD.filter(f => f.statutRevision !== 'non_vue').length;
@@ -274,7 +274,7 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
         )}
 
         {/* ECOS Rules Reference */}
-        <EcosRulesReference />
+        <EcosRulesReference onDomainClick={onDomainClick} />
       </div>
     </ScrollArea>
   );

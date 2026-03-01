@@ -8,13 +8,14 @@ import {
   BookOpen, Clock, Target, Mic, Shield, Stethoscope,
   AlertTriangle, MessageCircle, Users, GraduationCap,
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface EcosRule {
   key: string;
   value: any;
 }
 
-export function EcosRulesReference() {
+export function EcosRulesReference({ onDomainClick }: { onDomainClick?: (domain: string) => void }) {
   const [rules, setRules] = useState<EcosRule[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -123,7 +124,15 @@ export function EcosRulesReference() {
             </AccordionTrigger>
             <AccordionContent className="text-xs space-y-2 pb-3">
               {domaines.domaines?.map((d: any) => (
-                <div key={d.id} className="flex gap-2">
+                <button
+                  key={d.id}
+                  className={cn(
+                    "flex gap-2 w-full text-left rounded-md p-1.5 transition-colors",
+                    onDomainClick ? "hover:bg-primary/10 cursor-pointer" : ""
+                  )}
+                  onClick={() => onDomainClick?.(d.label)}
+                  disabled={!onDomainClick}
+                >
                   <Badge variant="outline" className="shrink-0 text-[10px] w-6 h-6 flex items-center justify-center p-0">
                     {d.id}
                   </Badge>
@@ -131,7 +140,7 @@ export function EcosRulesReference() {
                     <p className="font-medium">{d.label}</p>
                     <p className="text-muted-foreground">{d.description}</p>
                   </div>
-                </div>
+                </button>
               ))}
             </AccordionContent>
           </AccordionItem>
