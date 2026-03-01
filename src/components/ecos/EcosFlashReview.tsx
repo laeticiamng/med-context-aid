@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { FicheSDD, FAMILLES_SDD, getTombabiliteLabel } from '@/lib/ecos-types';
 import { sm2, mapStatusToQuality, getDueCards, countDueToday } from '@/lib/spaced-repetition';
+import { recordActivity } from '@/lib/gamification';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -90,6 +91,13 @@ export default function EcosFlashReview({ onBack }: { onBack: () => void }) {
       interval: result.interval,
       nextReviewDate: result.nextReviewDate,
     });
+
+    // Record gamification activity
+    const updatedSdd = await db.fichesSDD.orderBy('numero').toArray();
+    const { newBadges } = await recordActivity(updatedSdd);
+    for (const b of newBadges) {
+      toast.success(`${b.icon} Badge débloqué : ${b.label}`);
+    }
 
     setSessionStats(prev => ({ ...prev, [status]: prev[status] + 1 }));
     setSwipeDirection(status === 'maitrisee' ? 'right' : status === 'en_cours' ? 'left' : 'up');
