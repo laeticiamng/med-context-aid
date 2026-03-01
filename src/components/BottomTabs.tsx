@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const tabs = [
-  { to: '/', label: 'Écoute', icon: Mic },
+  { to: '/ecoute', label: 'Écoute', icon: Mic },
   { to: '/fiches', label: 'Fiches', icon: FileText },
   { to: '/ecos', label: 'ECOS', icon: GraduationCap },
   { to: '/historique', label: 'Historique', icon: History },

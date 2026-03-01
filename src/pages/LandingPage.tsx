@@ -1,0 +1,200 @@
+import { useNavigate } from 'react-router-dom';
+import { GraduationCap, Mic, Brain, Trophy, ArrowRight, Stethoscope, BookOpen, BarChart3 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { motion } from 'framer-motion';
+
+const features = [
+  {
+    icon: GraduationCap,
+    title: '356 SDD complètes',
+    description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.',
+  },
+  {
+    icon: Mic,
+    title: 'Écoute contextuelle',
+    description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce au TF-IDF.',
+  },
+  {
+    icon: Brain,
+    title: 'Scoring IA',
+    description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.',
+  },
+  {
+    icon: Trophy,
+    title: 'Répétition espacée',
+    description: 'Algorithme SM-2 pour optimiser vos révisions et mémoriser durablement.',
+  },
+];
+
+const stats = [
+  { value: '356', label: 'Situations de départ' },
+  { value: '11', label: 'Domaines ECOS' },
+  { value: '5', label: 'Familles R2C' },
+  { value: '∞', label: 'Entraînements' },
+];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 24 },
+  visible: (i: number) => ({
+    opacity: 1, y: 0,
+    transition: { delay: i * 0.1, duration: 0.5, ease: 'easeOut' as const },
+  }),
+};
+
+export default function LandingPage() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+      {/* Hero */}
+      <header className="relative flex flex-col items-center justify-center px-6 pt-20 pb-16 text-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6 }}
+          className="mb-6"
+        >
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 mb-4">
+            <Stethoscope className="h-8 w-8 text-primary" />
+          </div>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Med<span className="text-primary">Context</span>
+          </h1>
+          <p className="mt-2 text-lg font-medium text-muted-foreground">
+            La plateforme de préparation aux ECOS
+          </p>
+        </motion.div>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3, duration: 0.5 }}
+          className="max-w-xl text-base text-muted-foreground leading-relaxed"
+        >
+          Révisez les <strong className="text-foreground">356 situations de départ</strong> du référentiel R2C.
+          Entraînez-vous à la communication médicale avec un{' '}
+          <strong className="text-foreground">scoring par IA</strong>. Progressez avec la{' '}
+          <strong className="text-foreground">répétition espacée</strong>.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.4 }}
+          className="mt-8 flex flex-col gap-3 sm:flex-row"
+        >
+          <Button size="lg" onClick={() => navigate('/ecos')} className="gap-2 text-base px-8">
+            Explorer les 356 SDD <ArrowRight className="h-4 w-4" />
+          </Button>
+          <Button size="lg" variant="outline" onClick={() => navigate('/ecoute')} className="gap-2 text-base px-8">
+            <Mic className="h-4 w-4" /> Essayer l'écoute
+          </Button>
+        </motion.div>
+      </header>
+
+      {/* Stats */}
+      <section className="border-y border-border bg-muted/30 py-10">
+        <div className="mx-auto grid max-w-3xl grid-cols-2 gap-6 px-6 sm:grid-cols-4">
+          {stats.map((s, i) => (
+            <motion.div
+              key={s.label}
+              custom={i}
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="text-center"
+            >
+              <p className="text-3xl font-bold text-primary">{s.value}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="py-16 px-6">
+        <div className="mx-auto max-w-4xl">
+          <h2 className="text-center text-2xl font-bold mb-10">
+            Tout ce qu'il faut pour réussir les ECOS
+          </h2>
+          <div className="grid gap-8 sm:grid-cols-2">
+            {features.map((f, i) => (
+              <motion.div
+                key={f.title}
+                custom={i}
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="flex gap-4 rounded-xl border border-border bg-card p-5"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                  <f.icon className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold">{f.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{f.description}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="border-t border-border bg-muted/20 py-16 px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="text-2xl font-bold mb-8">Comment ça marche ?</h2>
+          <div className="grid gap-6 sm:grid-cols-3">
+            {[
+              { icon: BookOpen, step: '1', title: 'Explorez', desc: 'Parcourez les 356 SDD classées par famille et spécialité.' },
+              { icon: Mic, step: '2', title: 'Entraînez-vous', desc: 'Passez des stations ECOS avec timer et correction détaillée.' },
+              { icon: BarChart3, step: '3', title: 'Progressez', desc: 'Suivez votre progression avec la répétition espacée SM-2.' },
+            ].map((s, i) => (
+              <motion.div
+                key={s.step}
+                custom={i}
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="flex flex-col items-center"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-lg mb-3">
+                  {s.step}
+                </div>
+                <h3 className="font-semibold">{s.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA bottom */}
+      <section className="py-16 px-6 text-center">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <h2 className="text-2xl font-bold mb-3">Prêt à commencer ?</h2>
+          <p className="text-muted-foreground mb-6">Gratuit, sans inscription, utilisable hors-ligne.</p>
+          <Button size="lg" onClick={() => navigate('/ecos')} className="gap-2 text-base px-10">
+            Commencer maintenant <ArrowRight className="h-4 w-4" />
+          </Button>
+        </motion.div>
+      </section>
+
+      {/* Disclaimer léger */}
+      <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground">
+        <p>
+          ⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.
+          Les contenus n'ont pas été validés par un comité médical.
+        </p>
+      </footer>
+    </div>
+  );
+}
