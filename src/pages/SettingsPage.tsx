@@ -4,6 +4,7 @@ import { rebuildAllIndices } from '@/lib/indexing';
 import { THEMES, ThemeName, applyTheme } from '@/lib/themes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BatchEnrichment } from '@/components/ecos/BatchEnrichment';
 import { Label } from '@/components/ui/label';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -200,6 +201,9 @@ export default function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Batch AI Enrichment */}
+          <BatchEnrichment />
 
           {/* Export/Import */}
           <Card>
