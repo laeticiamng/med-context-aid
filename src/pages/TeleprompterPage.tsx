@@ -3,13 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useSearchParams } from 'react-router-dom';
 import { db, MedFiche } from '@/lib/db';
 import { FicheSDD, getFamilleColor } from '@/lib/ecos-types';
+import { useSddSeed } from '@/hooks/use-sdd-seed';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
@@ -54,10 +54,17 @@ function sddToContent(sdd: FicheSDD): TeleprompterContent {
   };
 }
 
+/** Extract numeric prefix from title like "1. Constipation" → 1 */
+function extractNumericPrefix(titre: string): number {
+  const match = titre.match(/^(\d+)\./);
+  return match ? parseInt(match[1], 10) : Infinity;
+}
+
 export default function TeleprompterPage() {
   const [searchParams] = useSearchParams();
+  const sddReady = useSddSeed();
   const [pageMode, setPageMode] = useState<PageMode>('teleprompter');
-  const fiches = useLiveQuery(() => db.fiches.orderBy('titre').toArray()) ?? [];
+  const fiches = useLiveQuery(() => db.fiches.toArray()) ?? [];
   const fichesSDD = useLiveQuery(() => db.fichesSDD.orderBy('numero').toArray()) ?? [];
   const [selectedContent, setSelectedContent] = useState<TeleprompterContent | null>(null);
   const [scrollMode, setScrollMode] = useState<ScrollMode>('manual');
@@ -67,7 +74,7 @@ export default function TeleprompterPage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [search, setSearch] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [contentSource, setContentSource] = useState<'fiches' | 'sdd'>('fiches');
+  const [contentSource, setContentSource] = useState<'fiches' | 'sdd'>('sdd');
 
   const contentRef = useRef<HTMLDivElement>(null);
   const scrollAnimRef = useRef<number | null>(null);
@@ -90,8 +97,18 @@ export default function TeleprompterPage() {
     lang: 'fr-FR',
   });
 
+  // Sort fiches numerically if they have number prefix, otherwise alphabetically
+  const sortedFiches = [...fiches].sort((a, b) => {
+    const na = extractNumericPrefix(a.titre);
+    const nb = extractNumericPrefix(b.titre);
+    if (na !== Infinity && nb !== Infinity) return na - nb;
+    if (na !== Infinity) return -1;
+    if (nb !== Infinity) return 1;
+    return a.titre.localeCompare(b.titre);
+  });
+
   // Filter content
-  const filteredFiches = fiches.filter(f => {
+  const filteredFiches = sortedFiches.filter(f => {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return f.titre.toLowerCase().includes(q) || f.categorie.toLowerCase().includes(q) ||
@@ -248,7 +265,9 @@ export default function TeleprompterPage() {
             ) : (
               <>
                 {filteredSDD.length === 0 && (
-                  <p className="text-center text-muted-foreground py-8">Aucune SDD trouvée</p>
+                  <p className="text-center text-muted-foreground py-8">
+                    {fichesSDD.length === 0 ? 'Chargement des SDD...' : 'Aucune SDD trouvée'}
+                  </p>
                 )}
                 {filteredSDD.map(sdd => (
                   <Card key={sdd.numero} className="overflow-hidden cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => selectSDD(sdd)}>
