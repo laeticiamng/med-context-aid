@@ -160,9 +160,9 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
       const eval_ = activeStation.criteresEvalues[i];
       if (critere.section === 'communication') {
         maxComm += critere.points;
-        // Communication: 5 niveaux → 0, 0.25, 0.5, 0.75, 1 × points
-        const niveau = eval_.niveau ?? (eval_.fait === 'oui' ? 4 : eval_.fait === 'partiel' ? 2 : 0);
-        scoreComm += critere.points * (niveau / 4);
+        // Communication: 3 niveaux → 0, 0.5, 1 × points
+        const niveau = eval_.niveau ?? (eval_.fait === 'oui' ? 2 : eval_.fait === 'partiel' ? 1 : 0);
+        scoreComm += critere.points * (niveau / 2);
       } else {
         maxClinique += critere.points;
         // Aptitudes cliniques: binaire (observé=1, non observé=0)
@@ -239,10 +239,10 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
     const updated = [...activeStation.criteresEvalues];
     
     if (critere.section === 'communication') {
-      // Communication: cycle through 5 levels (0=insuffisant, 1=insuffisant+, 2=satisfaisant, 3=satisfaisant+, 4=remarquable)
+      // Communication: cycle through 3 levels (0=insuffisant, 1=satisfaisant, 2=remarquable)
       const currentNiveau = updated[index].niveau ?? 0;
-      const nextNiveau = (currentNiveau + 1) % 5;
-      updated[index] = { fait: nextNiveau >= 2 ? 'oui' : nextNiveau === 1 ? 'partiel' : 'non', niveau: nextNiveau };
+      const nextNiveau = (currentNiveau + 1) % 3;
+      updated[index] = { fait: nextNiveau === 2 ? 'oui' : nextNiveau === 1 ? 'partiel' : 'non', niveau: nextNiveau };
     } else {
       // Aptitudes cliniques: binary (observé / non observé)
       const current = updated[index].fait;
@@ -255,10 +255,8 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
   const getNiveauLabel = (niveau: number) => {
     switch(niveau) {
       case 0: return 'Insuffisant';
-      case 1: return 'Insuffisant+';
-      case 2: return 'Satisfaisant';
-      case 3: return 'Satisfaisant+';
-      case 4: return 'Remarquable';
+      case 1: return 'Satisfaisant';
+      case 2: return 'Remarquable';
       default: return '';
     }
   };
@@ -454,6 +452,9 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
                     return (
                       <div
                         key={i}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${critere.description} — ${eval_.fait === 'oui' ? 'Observé' : eval_.fait === 'partiel' ? 'Partiel' : 'Non observé'}`}
                         className={cn(
                           "flex items-center gap-2 px-2 py-1.5 rounded border cursor-pointer transition-colors",
                           eval_.fait === 'oui' ? 'border-primary/50 bg-primary/10' :
@@ -461,6 +462,7 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
                           'border-border'
                         )}
                         onClick={() => toggleCritere(i)}
+                        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCritere(i); } }}
                       >
                         <div className="shrink-0">
                           {eval_.fait === 'oui' ? <Check className="h-4 w-4 text-primary" /> :

@@ -121,6 +121,8 @@ export default function SettingsPage() {
     await db.invertedIndex.clear();
     await db.sessions.clear();
     await db.settings.clear();
+    await db.fichesSDD.clear();
+    await db.trainingSessions.clear();
     setFicheCount(0);
     setSessionCount(0);
     setResetOpen(false);
