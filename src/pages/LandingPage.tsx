@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3 } from 'lucide-react';
+import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3, Check, X, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const features = [
   {
@@ -33,6 +34,100 @@ const stats = [
   { value: '∞', label: 'Entraînements' },
 ];
 
+const competitors = [
+  {
+    feature: '356 SDD R2C couvertes',
+    medcontext: true,
+    anki: false,
+    ecni: false,
+    prepEcos: false,
+  },
+  {
+    feature: 'Fiches structurées par SDD',
+    medcontext: true,
+    anki: false,
+    ecni: true,
+    prepEcos: false,
+  },
+  {
+    feature: 'Scoring IA communication',
+    medcontext: true,
+    anki: false,
+    ecni: false,
+    prepEcos: false,
+  },
+  {
+    feature: 'Répétition espacée SM-2',
+    medcontext: true,
+    anki: true,
+    ecni: false,
+    prepEcos: false,
+  },
+  {
+    feature: 'Entraînement ECOS simulé',
+    medcontext: true,
+    anki: false,
+    ecni: false,
+    prepEcos: true,
+  },
+  {
+    feature: 'Mode hors-ligne (PWA)',
+    medcontext: true,
+    anki: true,
+    ecni: false,
+    prepEcos: false,
+  },
+  {
+    feature: 'Gratuit & sans inscription',
+    medcontext: true,
+    anki: true,
+    ecni: false,
+    prepEcos: false,
+  },
+  {
+    feature: 'Gamification (streaks, badges)',
+    medcontext: true,
+    anki: false,
+    ecni: false,
+    prepEcos: false,
+  },
+];
+
+const faqs = [
+  {
+    q: "Qu'est-ce qu'une SDD (Situation de Départ) ?",
+    a: "Une Situation de Départ (SDD) est un motif de consultation, un symptôme ou un résultat paraclinique constituant le point de départ du raisonnement médical dans le référentiel R2C. Il en existe 356 officielles, classées en 5 familles.",
+  },
+  {
+    q: "Comment se préparer efficacement aux ECOS ?",
+    a: "La préparation aux ECOS repose sur la maîtrise des 356 SDD, l'entraînement à la communication médecin-patient et la connaissance des réflexes cliniques. MedContext propose des fiches structurées, un téléprompteur d'entraînement et un scoring IA.",
+  },
+  {
+    q: "Quels sont les 11 domaines de compétences ECOS ?",
+    a: "Ils couvrent : l'anamnèse, l'examen clinique, la démarche diagnostique, l'annonce diagnostique, la prescription thérapeutique, l'éducation thérapeutique, l'urgence, la communication interdisciplinaire, la prévention, l'éthique, et le suivi du patient.",
+  },
+  {
+    q: "Qu'est-ce que le référentiel R2C ?",
+    a: "Le R2C (Référentiel de 2e Cycle) est le programme officiel de l'externat en médecine en France. Il définit 356 SDD que les étudiants doivent maîtriser, organisées en items de connaissance de rangs A et B.",
+  },
+  {
+    q: "MedContext est-il gratuit ?",
+    a: "Oui, MedContext est entièrement gratuit, sans inscription requise. L'application fonctionne aussi hors-ligne grâce à la technologie PWA.",
+  },
+  {
+    q: "Comment fonctionne le scoring IA ?",
+    a: "Vous dictez votre réponse à une station ECOS simulée. L'IA analyse la clarté, l'empathie et la structure de votre communication, puis vous donne un score détaillé avec des suggestions d'amélioration.",
+  },
+  {
+    q: "Puis-je utiliser MedContext sur mobile ?",
+    a: "Absolument. MedContext est une Progressive Web App (PWA) optimisée pour mobile. Vous pouvez l'installer sur votre écran d'accueil et l'utiliser même sans connexion internet.",
+  },
+  {
+    q: "La répétition espacée, c'est quoi ?",
+    a: "C'est un algorithme (SM-2) qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les SDD que vous maîtrisez moins bien reviennent plus souvent, optimisant ainsi votre mémorisation à long terme.",
+  },
+];
+
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (i: number) => ({
@@ -40,6 +135,13 @@ const fadeUp = {
     transition: { delay: i * 0.1, duration: 0.5, ease: 'easeOut' as const },
   }),
 };
+
+const CellIcon = ({ value }: { value: boolean }) =>
+  value ? (
+    <Check className="h-5 w-5 text-primary mx-auto" />
+  ) : (
+    <X className="h-5 w-5 text-muted-foreground/40 mx-auto" />
+  );
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -171,6 +273,110 @@ export default function LandingPage() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Comparatif concurrents */}
+      <section className="py-16 px-6">
+        <div className="mx-auto max-w-4xl">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <h2 className="text-center text-2xl font-bold mb-3">
+              Pourquoi choisir MedContext ?
+            </h2>
+            <p className="text-center text-muted-foreground mb-10 max-w-2xl mx-auto">
+              Comparatif avec les alternatives populaires pour la préparation aux ECOS et la révision du R2C.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="overflow-x-auto rounded-xl border border-border"
+          >
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/40">
+                  <th className="text-left p-4 font-semibold text-muted-foreground">Fonctionnalité</th>
+                  <th className="p-4 font-bold text-primary text-center min-w-[100px]">
+                    MedContext
+                  </th>
+                  <th className="p-4 font-semibold text-muted-foreground text-center min-w-[80px]">Anki</th>
+                  <th className="p-4 font-semibold text-muted-foreground text-center min-w-[80px]">ECNi / Sides</th>
+                  <th className="p-4 font-semibold text-muted-foreground text-center min-w-[80px]">Prép. ECOS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {competitors.map((row, i) => (
+                  <tr
+                    key={row.feature}
+                    className={`border-b border-border last:border-0 ${i % 2 === 0 ? 'bg-card' : 'bg-muted/10'}`}
+                  >
+                    <td className="p-4 font-medium">{row.feature}</td>
+                    <td className="p-4 bg-primary/5">
+                      <CellIcon value={row.medcontext} />
+                    </td>
+                    <td className="p-4">
+                      <CellIcon value={row.anki} />
+                    </td>
+                    <td className="p-4">
+                      <CellIcon value={row.ecni} />
+                    </td>
+                    <td className="p-4">
+                      <CellIcon value={row.prepEcos} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="border-t border-border bg-muted/20 py-16 px-6" id="faq">
+        <div className="mx-auto max-w-3xl">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <h2 className="text-center text-2xl font-bold mb-3">Questions fréquentes</h2>
+            <p className="text-center text-muted-foreground mb-10">
+              Tout ce que vous devez savoir sur MedContext et la préparation aux ECOS.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <Accordion type="multiple" className="space-y-3">
+              {faqs.map((faq, i) => (
+                <AccordionItem
+                  key={i}
+                  value={`faq-${i}`}
+                  className="rounded-xl border border-border bg-card px-5 data-[state=open]:shadow-sm"
+                >
+                  <AccordionTrigger className="text-left font-medium py-4 hover:no-underline">
+                    {faq.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground pb-4 leading-relaxed">
+                    {faq.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </motion.div>
         </div>
       </section>
 
