@@ -33,7 +33,7 @@ export function useSddSeed(): boolean {
       seedPromise = initSddData().then(() => {});
     }
     // Minimum 400ms delay so the loading skeleton is always visible
-    Promise.all([seedPromise, new Promise(r => setTimeout(r, 400))]).then(() => setReady(true));
+    Promise.all([seedPromise, new Promise(r => setTimeout(r, 500))]).then(() => setReady(true));
   }, []);
 
   return ready;
