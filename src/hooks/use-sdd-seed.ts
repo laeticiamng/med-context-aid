@@ -32,7 +32,8 @@ export function useSddSeed(): boolean {
     if (!seedPromise) {
       seedPromise = initSddData().then(() => {});
     }
-    seedPromise.then(() => setReady(true));
+    // Minimum 400ms delay so the loading skeleton is always visible
+    Promise.all([seedPromise, new Promise(r => setTimeout(r, 400))]).then(() => setReady(true));
   }, []);
 
   return ready;
@@ -91,8 +92,13 @@ async function initSddData() {
     .sort((a, b) => a.numero - b.numero);
 
   await db.fichesSDD.bulkAdd(allSdd);
+  // Batch index rebuild — process 50 at a time instead of sequentially
   const all = await db.fichesSDD.toArray();
-  for (const sdd of all) await rebuildIndexForSDD(sdd);
+  const BATCH_SIZE = 50;
+  for (let i = 0; i < all.length; i += BATCH_SIZE) {
+    const batch = all.slice(i, i + BATCH_SIZE);
+    await Promise.all(batch.map(sdd => rebuildIndexForSDD(sdd)));
+  }
 
   // Show audit report
   const parts: string[] = [`✅ ${allSdd.length}/356 SDD chargées`];

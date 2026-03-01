@@ -38,9 +38,10 @@ export function SddDetailView({ sdd, onBack }: Props) {
   const [enriching, setEnriching] = useState(false);
   const [showRangB, setShowRangB] = useState(true);
 
-  const enrichWithAI = async () => {
+  const enrichWithAI = async (retryCount = 0) => {
     if (!sdd.id) return;
     setEnriching(true);
+    const MAX_RETRIES = 2;
     try {
       const { data, error } = await supabase.functions.invoke('enrich-sdd', {
         body: { sddNumero: sdd.numero, sddTitre: sdd.titre, famille: sdd.famille, specialites: sdd.specialites },
@@ -49,10 +50,14 @@ export function SddDetailView({ sdd, onBack }: Props) {
       if (data?.error) throw new Error(data.error);
       await db.fichesSDD.update(sdd.id, { ...data, sourceValidation: 'ia_enrichi' });
       toast.success(`SDD ${sdd.numero} enrichie avec succès !`);
-      // Force reload by going back and re-opening
       onBack();
     } catch (e: any) {
-      toast.error(e.message || 'Erreur lors de l\'enrichissement');
+      if (retryCount < MAX_RETRIES) {
+        toast.warning(`Tentative ${retryCount + 1}/${MAX_RETRIES} échouée, nouvelle tentative...`);
+        setEnriching(false);
+        return enrichWithAI(retryCount + 1);
+      }
+      toast.error(`Échec après ${MAX_RETRIES + 1} tentatives : ${e.message || 'Erreur inconnue'}. Vérifiez votre connexion et réessayez.`);
     } finally {
       setEnriching(false);
     }
@@ -354,7 +359,7 @@ export function SddDetailView({ sdd, onBack }: Props) {
           {/* Actions */}
           <div className="pt-2 space-y-2">
             {(sdd.sourceValidation === 'stub' || !sdd.definition || !sdd.interrogatoireCible) && (
-              <Button variant="default" size="sm" className="w-full gap-2" onClick={enrichWithAI} disabled={enriching}>
+              <Button variant="default" size="sm" className="w-full gap-2" onClick={() => enrichWithAI()} disabled={enriching}>
                 {enriching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 {enriching ? 'Enrichissement IA en cours...' : 'Enrichir cette SDD avec l\'IA'}
               </Button>
