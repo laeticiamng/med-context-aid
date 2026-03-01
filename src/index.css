@@ -141,6 +141,11 @@
     @apply bg-background text-foreground;
     font-size: 16px;
   }
+  /* Smooth theme transitions */
+  body,
+  body * {
+    transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
 }
 
 /* Pulse animation for active mic */
