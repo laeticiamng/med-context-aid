@@ -58,9 +58,13 @@ export function CommunicationScoring({ sddNumero, sddTitre, typeStation, dureeMi
     };
 
     recognition.onerror = (event: any) => {
-      if (event.error !== 'no-speech') {
-        console.error('Speech recognition error:', event.error);
-        toast.error(`Erreur micro : ${event.error}`);
+      if (event.error === 'no-speech' || event.error === 'aborted') return;
+      console.error('Speech recognition error:', event.error);
+      toast.error(`Erreur micro : ${event.error}`);
+      if (event.error === 'not-allowed') {
+        // Stop auto-restart loop
+        recognitionRef.current = null;
+        setIsRecording(false);
       }
     };
 
