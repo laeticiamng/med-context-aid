@@ -4,6 +4,7 @@ import { rebuildAllIndices } from '@/lib/indexing';
 import { THEMES, ThemeName, applyTheme, setupAutoThemeListener } from '@/lib/themes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 import { BatchEnrichment } from '@/components/ecos/BatchEnrichment';
 
 import { Label } from '@/components/ui/label';
@@ -19,7 +20,7 @@ import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function SettingsPage() {
-  const { user, signOut, syncStatus, lastSyncedAt, triggerSync } = useAuth();
+  const { user, signOut, syncStatus, syncProgress, lastSyncedAt, triggerSync } = useAuth();
   const [theme, setTheme] = useState<ThemeName>('glasses');
   const [lang, setLang] = useState('fr-FR');
   const [resetOpen, setResetOpen] = useState(false);
@@ -218,6 +219,14 @@ export default function SettingsPage() {
                   <span className="text-muted-foreground">Synchronisation automatique à la connexion</span>
                 )}
               </div>
+              {syncStatus === 'syncing' && syncProgress && (
+                <div className="space-y-1.5">
+                  <Progress value={(syncProgress.step / syncProgress.totalSteps) * 100} className="h-2" />
+                  <p className="text-xs text-muted-foreground">
+                    {syncProgress.label} ({syncProgress.step}/{syncProgress.totalSteps})
+                  </p>
+                </div>
+              )}
               {lastSyncedAt && (
                 <p className="text-xs text-muted-foreground">
                   Dernière sync : {lastSyncedAt.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })} à {lastSyncedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
