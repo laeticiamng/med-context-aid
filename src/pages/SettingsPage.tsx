@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { db, getSetting, setSetting } from '@/lib/db';
 import { rebuildAllIndices } from '@/lib/indexing';
-import { THEMES, ThemeName, applyTheme } from '@/lib/themes';
+import { THEMES, ThemeName, applyTheme, setupAutoThemeListener } from '@/lib/themes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BatchEnrichment } from '@/components/ecos/BatchEnrichment';
@@ -37,8 +37,15 @@ export default function SettingsPage() {
   const changeTheme = async (t: ThemeName) => {
     setTheme(t);
     applyTheme(t);
+    setupAutoThemeListener(t);
     await setSetting('theme', t);
   };
+
+  // Listen for system theme changes in auto mode
+  useEffect(() => {
+    setupAutoThemeListener(theme);
+    return () => setupAutoThemeListener('standard'); // cleanup
+  }, [theme]);
 
   const changeLang = async (l: string) => {
     setLang(l);
