@@ -7,6 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Clock, Printer } from 'lucide-react';
 import { CommunicationDashboard } from './CommunicationDashboard';
+import { EcosRulesReference } from './EcosRulesReference';
 
 export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
   const stats = useMemo(() => {
@@ -210,6 +211,9 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
             </CardContent>
           </Card>
         )}
+
+        {/* ECOS Rules Reference */}
+        <EcosRulesReference />
       </div>
     </ScrollArea>
   );

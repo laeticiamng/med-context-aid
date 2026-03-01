@@ -2,3 +2,6 @@ project_id = "sjsojiwoopezmxnmbvno"
 
 [functions.score-communication]
 verify_jwt = false
+
+[functions.enrich-sdd]
+verify_jwt = false
