@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { GraduationCap, Mic, Brain, Trophy, ArrowRight, Stethoscope, BookOpen, BarChart3 } from 'lucide-react';
+import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 
@@ -54,9 +54,11 @@ export default function LandingPage() {
           transition={{ duration: 0.6 }}
           className="mb-6"
         >
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 mb-4">
-            <Stethoscope className="h-8 w-8 text-primary" />
-          </div>
+          <img
+            src="/icon-512.png"
+            alt="MedContext — Préparation ECOS"
+            className="mx-auto h-20 w-20 rounded-2xl mb-4 shadow-lg"
+          />
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
             Med<span className="text-primary">Context</span>
           </h1>
