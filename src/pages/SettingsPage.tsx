@@ -11,7 +11,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database,
+  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -237,6 +237,27 @@ export default function SettingsPage() {
               <p className="text-xs text-muted-foreground mt-2">
                 Supprime toutes les fiches, sessions et paramètres.
               </p>
+            </CardContent>
+          </Card>
+
+          {/* Revoir le tutoriel */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <BookOpen className="h-4 w-4" /> Tutoriel
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Button
+                variant="outline"
+                className="w-full gap-2"
+                onClick={async () => {
+                  await setSetting('onboarding_completed', 'false');
+                  toast.success('Le tutoriel s\'affichera sur la page d\'écoute');
+                }}
+              >
+                <BookOpen className="h-4 w-4" /> Revoir le tutoriel
+              </Button>
             </CardContent>
           </Card>
 
