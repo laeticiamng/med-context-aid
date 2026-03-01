@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode, createElement, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { syncAll, SyncStatus, SyncProgress } from '@/lib/sync';
+import { syncAll, SyncStatus, SyncProgress, SyncSummary } from '@/lib/sync';
 import type { User, Session } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 
@@ -43,14 +43,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSyncStatus('syncing');
     setSyncProgress(null);
     try {
-      await syncAll(userId, (progress) => setSyncProgress(progress));
+      const summary = await syncAll(userId, (progress) => setSyncProgress(progress));
       setSyncStatus('success');
       setSyncProgress(null);
       setLastSyncedAt(new Date());
+      
+      const parts: string[] = [];
+      if (summary.pushed > 0) parts.push(`${summary.pushed} envoyé${summary.pushed > 1 ? 's' : ''}`);
+      if (summary.pulled > 0) parts.push(`${summary.pulled} reçu${summary.pulled > 1 ? 's' : ''}`);
+      const msg = parts.length > 0
+        ? `Sync terminée — ${parts.join(', ')}`
+        : 'Sync terminée — tout est à jour';
+      toast.success(msg);
     } catch (err) {
       console.error('Sync error:', err);
       setSyncStatus('error');
       setSyncProgress(null);
+      toast.error('Erreur de synchronisation');
     }
   }, []);
 
