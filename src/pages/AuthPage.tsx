@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Navigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
@@ -81,12 +82,29 @@ export default function AuthPage() {
   return (
     <div className="flex items-center justify-center min-h-screen px-4 bg-background">
       <Card className="w-full max-w-sm">
-        <div className="flex flex-col items-center gap-1 mb-4">
-          <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+        <motion.div
+          className="flex flex-col items-center gap-1 mb-4"
+          initial={{ opacity: 0, scale: 0.8, y: -10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+        >
+          <motion.div
+            className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center"
+            initial={{ rotate: -15 }}
+            animate={{ rotate: 0 }}
+            transition={{ duration: 0.6, ease: 'easeOut', delay: 0.15 }}
+          >
             <Stethoscope className="h-7 w-7 text-primary" />
-          </div>
-          <span className="text-lg font-bold tracking-tight">MedContext</span>
-        </div>
+          </motion.div>
+          <motion.span
+            className="text-lg font-bold tracking-tight"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.3 }}
+          >
+            MedContext
+          </motion.span>
+        </motion.div>
         <CardHeader className="text-center pt-0">
           <CardTitle className="text-xl">
             {mode === 'login' ? 'Connexion' : 'Inscription'}
