@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import { Mic, FileText, Monitor, GraduationCap, History, Settings, Search } from 'lucide-react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Mic, FileText, GraduationCap, History, Search, MoreHorizontal, Monitor, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlobalSearch } from './GlobalSearch';
 import {
@@ -17,35 +17,41 @@ const tabs = [
   { to: '/historique', label: 'Historique', icon: History },
 ] as const;
 
+const moreItems = [
+  { to: '/teleprompter', label: 'Téléprompteur', icon: Monitor },
+  { to: '/parametres', label: 'Paramètres', icon: Settings },
+] as const;
+
 export function BottomTabs() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
+
+  const moreActive = moreItems.some(m => location.pathname === m.to);
+
+  const TabLink = ({ to, label, icon: Icon }: { to: string; label: string; icon: React.ElementType }) => {
+    const active = location.pathname === to;
+    return (
+      <NavLink
+        to={to}
+        className={cn(
+          'flex flex-col items-center gap-0.5 px-2 py-1 text-xs transition-colors min-w-0',
+          active ? 'text-[hsl(var(--mc-tab-active))]' : 'text-[hsl(var(--mc-tab-inactive))]'
+        )}
+      >
+        <Icon className="h-5 w-5" />
+        <span className="truncate">{label}</span>
+      </NavLink>
+    );
+  };
 
   return (
     <>
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="flex h-16 items-center justify-around px-1">
-          {/* First two tabs */}
-          {tabs.slice(0, 2).map(({ to, label, icon: Icon }) => {
-            const active = location.pathname === to;
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                className={cn(
-                  'flex flex-col items-center gap-0.5 px-2 py-1 text-xs transition-colors',
-                  active
-                    ? 'text-[hsl(var(--mc-tab-active))]'
-                    : 'text-[hsl(var(--mc-tab-inactive))]'
-                )}
-              >
-                <Icon className="h-5 w-5" />
-                <span>{label}</span>
-              </NavLink>
-            );
-          })}
+          {tabs.slice(0, 2).map(t => <TabLink key={t.to} {...t} />)}
 
-          {/* Central search button — no overlap, sits in the tab flow */}
+          {/* Central search button */}
           <button
             onClick={() => setSearchOpen(true)}
             className="flex flex-col items-center gap-0.5 px-2 py-1 text-xs transition-colors text-primary"
@@ -56,25 +62,38 @@ export function BottomTabs() {
             </span>
           </button>
 
-          {/* Last two tabs */}
-          {tabs.slice(2).map(({ to, label, icon: Icon }) => {
-            const active = location.pathname === to;
-            return (
-              <NavLink
-                key={to}
-                to={to}
+          {tabs.slice(2).map(t => <TabLink key={t.to} {...t} />)}
+
+          {/* More dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
                 className={cn(
-                  'flex flex-col items-center gap-0.5 px-2 py-1 text-xs transition-colors',
-                  active
-                    ? 'text-[hsl(var(--mc-tab-active))]'
-                    : 'text-[hsl(var(--mc-tab-inactive))]'
+                  'flex flex-col items-center gap-0.5 px-2 py-1 text-xs transition-colors min-w-0',
+                  moreActive ? 'text-[hsl(var(--mc-tab-active))]' : 'text-[hsl(var(--mc-tab-inactive))]'
                 )}
+                aria-label="Plus"
               >
-                <Icon className="h-5 w-5" />
-                <span>{label}</span>
-              </NavLink>
-            );
-          })}
+                <MoreHorizontal className="h-5 w-5" />
+                <span>Plus</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" side="top" className="mb-2">
+              {moreItems.map(({ to, label, icon: Icon }) => (
+                <DropdownMenuItem
+                  key={to}
+                  onClick={() => navigate(to)}
+                  className={cn(
+                    'gap-2',
+                    location.pathname === to && 'text-primary font-medium'
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </nav>
 
