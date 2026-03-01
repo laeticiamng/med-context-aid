@@ -53,6 +53,8 @@ export default function AuthPage() {
         ? 'Email ou mot de passe incorrect'
         : err?.message?.includes('already registered')
         ? 'Cet email est déjà inscrit'
+        : err?.message?.includes('Email not confirmed')
+        ? 'Veuillez confirmer votre email avant de vous connecter'
         : err?.message || 'Une erreur est survenue';
       toast.error(msg);
     } finally {
