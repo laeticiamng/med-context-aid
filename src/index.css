@@ -45,6 +45,35 @@
     --mc-confidence-low: 0 84% 60%;
   }
 
+  /* Sombre Pro — dark neutral, professional */
+  .theme-dark {
+    --background: 224 10% 10%;
+    --foreground: 220 15% 90%;
+    --card: 224 10% 13%;
+    --card-foreground: 220 15% 90%;
+    --popover: 224 10% 13%;
+    --popover-foreground: 220 15% 90%;
+    --primary: 217 70% 58%;
+    --primary-foreground: 224 10% 10%;
+    --secondary: 224 10% 18%;
+    --secondary-foreground: 220 15% 85%;
+    --muted: 224 10% 18%;
+    --muted-foreground: 220 10% 55%;
+    --accent: 224 10% 20%;
+    --accent-foreground: 220 15% 90%;
+    --destructive: 0 62% 55%;
+    --destructive-foreground: 220 15% 95%;
+    --border: 224 10% 20%;
+    --input: 224 10% 20%;
+    --ring: 217 70% 58%;
+
+    --mc-glow: 217 70% 58%;
+    --mc-glow-dim: 217 50% 45%;
+    --mc-surface: 224 10% 13%;
+    --mc-tab-active: 217 70% 58%;
+    --mc-tab-inactive: 220 10% 50%;
+  }
+
   /* Smart Glasses theme — vert sur noir */
   .theme-glasses {
     --background: 0 0% 4%;
