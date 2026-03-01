@@ -1,0 +1,276 @@
+import { supabase } from '@/integrations/supabase/client';
+import { db, MedFiche, ListeningSession } from './db';
+import type { FicheSDD, TrainingSession } from './ecos-types';
+
+/** Generate a UUID v4 */
+function uuid(): string {
+  return crypto.randomUUID();
+}
+
+/** Ensure every local record has a syncId */
+async function ensureSyncIds() {
+  const fiches = await db.fiches.filter(f => !f.syncId).toArray();
+  for (const f of fiches) {
+    await db.fiches.update(f.id!, { syncId: uuid() });
+  }
+  const sessions = await db.sessions.filter(s => !s.syncId).toArray();
+  for (const s of sessions) {
+    await db.sessions.update(s.id!, { syncId: uuid() });
+  }
+  const trainings = await db.trainingSessions.filter(t => !(t as any).syncId).toArray();
+  for (const t of trainings) {
+    await db.trainingSessions.update(t.id!, { syncId: uuid() } as any);
+  }
+}
+
+// ============ FICHES SYNC ============
+
+async function syncFiches(userId: string) {
+  await ensureSyncIds();
+  const local = await db.fiches.toArray();
+
+  // Pull remote
+  const { data: remote, error } = await supabase
+    .from('user_fiches')
+    .select('*')
+    .eq('user_id', userId);
+  if (error) throw error;
+
+  const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
+  const localMap = new Map(local.filter(f => f.syncId).map(f => [f.syncId!, f]));
+
+  // Push local → remote (upsert)
+  for (const f of local) {
+    if (!f.syncId) continue;
+    const r = remoteMap.get(f.syncId);
+    const localTime = f.updatedAt.getTime();
+    if (!r || new Date(r.updated_at).getTime() < localTime) {
+      await supabase.from('user_fiches').upsert({
+        user_id: userId,
+        sync_id: f.syncId,
+        titre: f.titre,
+        categorie: f.categorie,
+        tags: f.tags,
+        contenu: f.contenu,
+        resume_rapide: f.resumeRapide || null,
+        priorite: f.priorite,
+        hits: f.hits,
+        created_at: f.createdAt.toISOString(),
+        updated_at: f.updatedAt.toISOString(),
+      }, { onConflict: 'user_id,sync_id' });
+    }
+  }
+
+  // Pull remote → local
+  for (const r of (remote || [])) {
+    const l = localMap.get(r.sync_id);
+    const remoteTime = new Date(r.updated_at).getTime();
+    if (!l) {
+      // New from cloud
+      await db.fiches.add({
+        syncId: r.sync_id,
+        titre: r.titre,
+        categorie: r.categorie,
+        tags: r.tags || [],
+        contenu: r.contenu,
+        resumeRapide: r.resume_rapide || undefined,
+        priorite: r.priorite,
+        hits: r.hits,
+        createdAt: new Date(r.created_at),
+        updatedAt: new Date(r.updated_at),
+      });
+    } else if (remoteTime > l.updatedAt.getTime()) {
+      // Remote is newer
+      await db.fiches.update(l.id!, {
+        titre: r.titre,
+        categorie: r.categorie,
+        tags: r.tags || [],
+        contenu: r.contenu,
+        resumeRapide: r.resume_rapide || undefined,
+        priorite: r.priorite,
+        hits: r.hits,
+        updatedAt: new Date(r.updated_at),
+      });
+    }
+  }
+}
+
+// ============ SESSIONS SYNC ============
+
+async function syncSessions(userId: string) {
+  const local = await db.sessions.toArray();
+
+  const { data: remote, error } = await supabase
+    .from('user_sessions')
+    .select('*')
+    .eq('user_id', userId);
+  if (error) throw error;
+
+  const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
+  const localMap = new Map(local.filter(s => s.syncId).map(s => [s.syncId!, s]));
+
+  // Push local → remote
+  for (const s of local) {
+    if (!s.syncId) continue;
+    const r = remoteMap.get(s.syncId);
+    const localTime = (s.updatedAt || s.startedAt).getTime();
+    if (!r || new Date(r.updated_at).getTime() < localTime) {
+      await supabase.from('user_sessions').upsert({
+        user_id: userId,
+        sync_id: s.syncId,
+        started_at: s.startedAt.toISOString(),
+        ended_at: s.endedAt?.toISOString() || null,
+        transcription: s.transcription,
+        fiches_displayed: JSON.stringify(s.fichesDisplayed),
+        duration: s.duration || null,
+        updated_at: (s.updatedAt || s.startedAt).toISOString(),
+      }, { onConflict: 'user_id,sync_id' });
+    }
+  }
+
+  // Pull remote → local
+  for (const r of (remote || [])) {
+    const l = localMap.get(r.sync_id);
+    if (!l) {
+      await db.sessions.add({
+        syncId: r.sync_id,
+        startedAt: new Date(r.started_at),
+        endedAt: r.ended_at ? new Date(r.ended_at) : undefined,
+        transcription: r.transcription,
+        fichesDisplayed: typeof r.fiches_displayed === 'string' ? JSON.parse(r.fiches_displayed) : (r.fiches_displayed || []),
+        duration: r.duration || undefined,
+        updatedAt: new Date(r.updated_at),
+      });
+    }
+  }
+}
+
+// ============ SDD PROGRESS SYNC ============
+
+async function syncSddProgress(userId: string) {
+  const allSdd = await db.fichesSDD.toArray();
+  const userProgress = allSdd.filter(s =>
+    s.statutRevision !== 'non_vue' || s.notesPersonnelles || s.favori || (s.scoresMoyens?.length > 0)
+  );
+
+  const { data: remote, error } = await supabase
+    .from('user_sdd_progress')
+    .select('*')
+    .eq('user_id', userId);
+  if (error) throw error;
+
+  const remoteMap = new Map((remote || []).map(r => [r.sdd_numero, r]));
+
+  // Push local → remote
+  for (const sdd of userProgress) {
+    const r = remoteMap.get(sdd.numero);
+    // Use last revision date as proxy for update time
+    const localDates = sdd.datesDernieresRevisions || [];
+    const localLastUpdate = localDates.length > 0
+      ? new Date(localDates[localDates.length - 1]).getTime()
+      : 0;
+    const remoteLastUpdate = r ? new Date(r.updated_at).getTime() : 0;
+
+    if (!r || remoteLastUpdate < localLastUpdate) {
+      await supabase.from('user_sdd_progress').upsert({
+        user_id: userId,
+        sdd_numero: sdd.numero,
+        statut_revision: sdd.statutRevision,
+        notes_personnelles: sdd.notesPersonnelles || '',
+        scores_moyens: sdd.scoresMoyens || [],
+        dates_revisions: sdd.datesDernieresRevisions || [],
+        favori: sdd.favori,
+        ease_factor: sdd.easeFactor || null,
+        interval: sdd.interval || null,
+        next_review_date: sdd.nextReviewDate || null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id,sdd_numero' });
+    }
+  }
+
+  // Pull remote → local
+  for (const r of (remote || [])) {
+    const local = allSdd.find(s => s.numero === r.sdd_numero);
+    if (!local) continue;
+
+    const localDates = local.datesDernieresRevisions || [];
+    const localLastUpdate = localDates.length > 0
+      ? new Date(localDates[localDates.length - 1]).getTime()
+      : 0;
+    const remoteLastUpdate = new Date(r.updated_at).getTime();
+
+    if (remoteLastUpdate > localLastUpdate) {
+      await db.fichesSDD.update(local.id!, {
+        statutRevision: r.statut_revision as any,
+        notesPersonnelles: r.notes_personnelles,
+        scoresMoyens: r.scores_moyens || [],
+        datesDernieresRevisions: r.dates_revisions || [],
+        favori: r.favori,
+        easeFactor: r.ease_factor || undefined,
+        interval: r.interval || undefined,
+        nextReviewDate: r.next_review_date || undefined,
+      });
+    }
+  }
+}
+
+// ============ TRAINING SESSIONS SYNC ============
+
+async function syncTrainingSessions(userId: string) {
+  const local = await db.trainingSessions.toArray();
+
+  const { data: remote, error } = await supabase
+    .from('user_training_sessions')
+    .select('*')
+    .eq('user_id', userId);
+  if (error) throw error;
+
+  const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
+  const localMap = new Map(local.filter(t => (t as any).syncId).map(t => [(t as any).syncId!, t]));
+
+  // Push local → remote
+  for (const t of local) {
+    const syncId = (t as any).syncId;
+    if (!syncId) continue;
+    const r = remoteMap.get(syncId);
+    if (!r) {
+      await supabase.from('user_training_sessions').upsert({
+        user_id: userId,
+        sync_id: syncId,
+        date: t.date instanceof Date ? t.date.toISOString() : t.date,
+        mode: t.mode,
+        stations: JSON.stringify(t.stations),
+        score_total: t.scoreTotal,
+        score_max: t.scoreMax,
+        duree_total: t.dureeTotal,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id,sync_id' });
+    }
+  }
+
+  // Pull remote → local
+  for (const r of (remote || [])) {
+    if (!localMap.has(r.sync_id)) {
+      await db.trainingSessions.add({
+        syncId: r.sync_id,
+        date: new Date(r.date),
+        mode: r.mode as any,
+        stations: typeof r.stations === 'string' ? JSON.parse(r.stations) : (r.stations || []),
+        scoreTotal: r.score_total,
+        scoreMax: r.score_max,
+        dureeTotal: r.duree_total,
+      } as any);
+    }
+  }
+}
+
+// ============ MAIN SYNC ============
+
+export type SyncStatus = 'idle' | 'syncing' | 'success' | 'error';
+
+export async function syncAll(userId: string): Promise<void> {
+  await syncFiches(userId);
+  await syncSessions(userId);
+  await syncSddProgress(userId);
+  await syncTrainingSessions(userId);
+}

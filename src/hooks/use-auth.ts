@@ -1,19 +1,25 @@
-import { createContext, useContext, useEffect, useState, useCallback, ReactNode, createElement } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode, createElement, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { syncAll, SyncStatus } from '@/lib/sync';
 import type { User, Session } from '@supabase/supabase-js';
+import { toast } from 'sonner';
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  syncStatus: SyncStatus;
   signOut: () => Promise<void>;
+  triggerSync: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   session: null,
   loading: true,
+  syncStatus: 'idle',
   signOut: async () => {},
+  triggerSync: async () => {},
 });
 
 export function useAuth() {
@@ -24,13 +30,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const hasSyncedRef = useRef(false);
+
+  const doSync = useCallback(async (userId: string) => {
+    setSyncStatus('syncing');
+    try {
+      await syncAll(userId);
+      setSyncStatus('success');
+    } catch (err) {
+      console.error('Sync error:', err);
+      setSyncStatus('error');
+    }
+  }, []);
 
   useEffect(() => {
-    // Set up listener BEFORE getSession to avoid race conditions
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+
+      // Auto-sync on sign in
+      if (event === 'SIGNED_IN' && session?.user && !hasSyncedRef.current) {
+        hasSyncedRef.current = true;
+        doSync(session.user.id);
+      }
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -40,17 +64,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [doSync]);
 
   const signOut = useCallback(async () => {
+    // Sync before sign out
+    if (user) {
+      try { await syncAll(user.id); } catch {}
+    }
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);
-  }, []);
+    hasSyncedRef.current = false;
+    setSyncStatus('idle');
+  }, [user]);
+
+  const triggerSync = useCallback(async () => {
+    if (!user) return;
+    await doSync(user.id);
+  }, [user, doSync]);
 
   return createElement(
     AuthContext.Provider,
-    { value: { user, session, loading, signOut } },
+    { value: { user, session, loading, syncStatus, signOut, triggerSync } },
     children
   );
 }

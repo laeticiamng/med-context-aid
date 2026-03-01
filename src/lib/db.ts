@@ -3,6 +3,7 @@ import type { FicheSDD, TrainingSession } from './ecos-types';
 
 export interface MedFiche {
   id?: number;
+  syncId?: string;
   titre: string;
   categorie: string;
   tags: string[];
@@ -26,11 +27,13 @@ export type MatchSource = 'fiches' | 'ecos' | 'both';
 
 export interface ListeningSession {
   id?: number;
+  syncId?: string;
   startedAt: Date;
   endedAt?: Date;
   transcription: string;
   fichesDisplayed: { ficheId: number; titre: string; timestamp: Date }[];
   duration?: number;
+  updatedAt?: Date;
 }
 
 export interface AppSettings {
@@ -78,6 +81,14 @@ class MedContextDB extends Dexie {
       settings: '++id, &key',
       fichesSDD: '++id, numero, titre, famille, *tags, *specialites, difficulte, tombabilite, statutRevision, nextReviewDate, sourceValidation',
       trainingSessions: '++id, date',
+    });
+    this.version(5).stores({
+      fiches: '++id, titre, categorie, *tags, syncId',
+      invertedIndex: '++id, word, ficheId, source',
+      sessions: '++id, startedAt, syncId',
+      settings: '++id, &key',
+      fichesSDD: '++id, numero, titre, famille, *tags, *specialites, difficulte, tombabilite, statutRevision, nextReviewDate, sourceValidation',
+      trainingSessions: '++id, date, syncId',
     });
   }
 }

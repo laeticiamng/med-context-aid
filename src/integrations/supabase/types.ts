@@ -89,6 +89,171 @@ export type Database = {
         }
         Relationships: []
       }
+      user_fiches: {
+        Row: {
+          categorie: string
+          contenu: string
+          created_at: string
+          hits: number
+          id: string
+          priorite: number
+          resume_rapide: string | null
+          sync_id: string
+          tags: string[]
+          titre: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          categorie?: string
+          contenu?: string
+          created_at?: string
+          hits?: number
+          id?: string
+          priorite?: number
+          resume_rapide?: string | null
+          sync_id: string
+          tags?: string[]
+          titre: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          categorie?: string
+          contenu?: string
+          created_at?: string
+          hits?: number
+          id?: string
+          priorite?: number
+          resume_rapide?: string | null
+          sync_id?: string
+          tags?: string[]
+          titre?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_sdd_progress: {
+        Row: {
+          dates_revisions: string[]
+          ease_factor: number | null
+          favori: boolean
+          id: string
+          interval: number | null
+          next_review_date: string | null
+          notes_personnelles: string
+          scores_moyens: number[]
+          sdd_numero: number
+          statut_revision: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          dates_revisions?: string[]
+          ease_factor?: number | null
+          favori?: boolean
+          id?: string
+          interval?: number | null
+          next_review_date?: string | null
+          notes_personnelles?: string
+          scores_moyens?: number[]
+          sdd_numero: number
+          statut_revision?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          dates_revisions?: string[]
+          ease_factor?: number | null
+          favori?: boolean
+          id?: string
+          interval?: number | null
+          next_review_date?: string | null
+          notes_personnelles?: string
+          scores_moyens?: number[]
+          sdd_numero?: number
+          statut_revision?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_sessions: {
+        Row: {
+          duration: number | null
+          ended_at: string | null
+          fiches_displayed: Json
+          id: string
+          started_at: string
+          sync_id: string
+          transcription: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          duration?: number | null
+          ended_at?: string | null
+          fiches_displayed?: Json
+          id?: string
+          started_at?: string
+          sync_id: string
+          transcription?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          duration?: number | null
+          ended_at?: string | null
+          fiches_displayed?: Json
+          id?: string
+          started_at?: string
+          sync_id?: string
+          transcription?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_training_sessions: {
+        Row: {
+          date: string
+          duree_total: number
+          id: string
+          mode: string
+          score_max: number
+          score_total: number
+          stations: Json
+          sync_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          date?: string
+          duree_total?: number
+          id?: string
+          mode?: string
+          score_max?: number
+          score_total?: number
+          stations?: Json
+          sync_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          date?: string
+          duree_total?: number
+          id?: string
+          mode?: string
+          score_max?: number
+          score_total?: number
+          stations?: Json
+          sync_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
