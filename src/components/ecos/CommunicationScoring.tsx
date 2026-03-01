@@ -3,7 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Mic, MicOff, Brain, Loader2 } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { Mic, MicOff, Brain, Loader2, Keyboard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { CommunicationHistory } from './CommunicationHistory';
@@ -27,6 +28,7 @@ interface Props {
 export function CommunicationScoring({ sddNumero, sddTitre, typeStation, dureeMinutes, onClose }: Props) {
   const [isRecording, setIsRecording] = useState(false);
   const [transcription, setTranscription] = useState('');
+  const [manualMode, setManualMode] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [scoring, setScoring] = useState<CommunicationScore | null>(null);
   const recognitionRef = useRef<any>(null);
@@ -260,36 +262,73 @@ export function CommunicationScoring({ sddNumero, sddTitre, typeStation, dureeMi
         </p>
       </div>
 
-      {/* Recording button */}
-      <div className="flex justify-center py-6">
-        <button
-          className={cn(
-            "w-24 h-24 rounded-full flex items-center justify-center transition-all",
-            isRecording
-              ? "bg-destructive text-destructive-foreground animate-pulse shadow-lg shadow-destructive/30"
-              : "bg-primary text-primary-foreground hover:scale-105"
-          )}
-          onClick={isRecording ? stopRecording : startRecording}
+      {/* Mode toggle */}
+      <div className="flex justify-center gap-2">
+        <Button
+          variant={manualMode ? 'outline' : 'default'}
+          size="sm"
+          className="gap-1.5"
+          onClick={() => { setManualMode(false); }}
         >
-          {isRecording ? <MicOff className="h-10 w-10" /> : <Mic className="h-10 w-10" />}
-        </button>
+          <Mic className="h-3.5 w-3.5" /> Micro
+        </Button>
+        <Button
+          variant={manualMode ? 'default' : 'outline'}
+          size="sm"
+          className="gap-1.5"
+          onClick={() => { stopRecording(); setManualMode(true); }}
+        >
+          <Keyboard className="h-3.5 w-3.5" /> Saisie manuelle
+        </Button>
       </div>
-      <p className="text-center text-xs text-muted-foreground">
-        {isRecording ? '🔴 Enregistrement en cours... Cliquez pour arrêter' : 'Cliquez pour commencer l\'enregistrement'}
-      </p>
 
-      {/* Live transcription */}
-      {transcription && (
-        <Card className="flex-1 min-h-0">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">📝 Transcription en direct</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ScrollArea className="max-h-40">
-              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{transcription}</p>
-            </ScrollArea>
-          </CardContent>
-        </Card>
+      {manualMode ? (
+        /* Manual textarea */
+        <div className="flex-1 min-h-0 space-y-2">
+          <Textarea
+            placeholder="Collez ou tapez votre transcription ici...&#10;&#10;Ex: Bonjour Madame, je suis le Dr Martin. Je vois que vous consultez pour des douleurs thoraciques..."
+            className="min-h-[180px] text-sm"
+            value={transcription}
+            onChange={(e) => setTranscription(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground text-center">
+            {transcription.length} caractères · {transcription.trim().split(/\s+/).filter(Boolean).length} mots
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Recording button */}
+          <div className="flex justify-center py-6">
+            <button
+              className={cn(
+                "w-24 h-24 rounded-full flex items-center justify-center transition-all",
+                isRecording
+                  ? "bg-destructive text-destructive-foreground animate-pulse shadow-lg shadow-destructive/30"
+                  : "bg-primary text-primary-foreground hover:scale-105"
+              )}
+              onClick={isRecording ? stopRecording : startRecording}
+            >
+              {isRecording ? <MicOff className="h-10 w-10" /> : <Mic className="h-10 w-10" />}
+            </button>
+          </div>
+          <p className="text-center text-xs text-muted-foreground">
+            {isRecording ? '🔴 Enregistrement en cours... Cliquez pour arrêter' : 'Cliquez pour commencer l\'enregistrement'}
+          </p>
+
+          {/* Live transcription */}
+          {transcription && (
+            <Card className="flex-1 min-h-0">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">📝 Transcription en direct</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="max-h-40">
+                  <p className="text-sm text-muted-foreground whitespace-pre-wrap">{transcription}</p>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          )}
+        </>
       )}
       {/* Previous scores history */}
       <CommunicationHistory sddNumero={sddNumero} sddTitre={sddTitre} />
