@@ -1,86 +1,35 @@
 
+# Correction SDD — Suivi d'avancement
 
-# Audit complet SDD par SDD : erreurs critiques detectees
+## ✅ Terminé
 
-## Problemes identifies
+### 1. Correction ecos-seed-data.ts (10 SDDs détaillées)
+Numeros corrigés : 17→161, 21→162, 35→118, 62→27, 190→208, 259→170, 306→303, 339→343. Scénarios mis à jour.
 
-### 1. Contenu deplace entre SDD (CRITIQUE)
+### 2. Correction ecos-seed-data-extra.ts (~30 SDDs)
+Tous les numeros corrigés pour correspondre au contenu réel. Mapping complet :
+1→161, 2→54, 15→138, 28→71, 52→119, 74→16, 89→121, 102→36, 115→97, 125→165, 141→45, 178→217, 185→206, 196→201, 200→194, 203→195, 208→199, 215→200, 224→185, 231→233, 238→42, 245→324, 265→38, 270→272, 279→255, 285→248, 291→281, 298→297, 302→313, 312→314, 318→322, 322→317, 335→346, 352→337.
 
-Les fichiers de seed data (`ecos-seed-data.ts`, `ecos-seed-data-extra.ts`, `sdd-batch-1.ts` a `sdd-batch-5.ts`, `sdd-stubs-enriched.ts`) contiennent du **contenu ecrit pour le mauvais numero de SDD**. Le systeme d'audit (`sdd-audit.ts`) corrige uniquement le **titre** et la **famille** selon la liste officielle, mais le contenu (tags, resume, reflexes ECOS, presentations typiques, pieges, phrases cles, etc.) reste celui d'un autre sujet.
+### 3. Validation de cohérence contenu/titre ajoutée
+- `isContentCoherent()` dans sdd-audit.ts vérifie que le contenu (tags, résumé, titre original) correspond au titre officiel via stemming
+- Les SDDs incohérentes sont automatiquement vidées (stub) au lieu d'afficher du contenu faux
+- Le rapport d'audit affiche le nombre de SDDs vidées pour incohérence
 
-Exemples de discordances confirmees :
+### 4. sdd-stubs-enriched.ts vérifié
+Ce fichier a un bon numbering (4, 17, etc. avec contenu correct). Pas de corrections nécessaires.
 
-| Fichier | Numero | Titre dans le fichier | Titre officiel correct |
-|---|---|---|---|
-| `ecos-seed-data.ts` | 17 | Douleur thoracique | **Amaigrissement** |
-| `ecos-seed-data.ts` | 21 | Dyspnee | **Asthenie** |
-| `ecos-seed-data.ts` | 35 | Cephalee | **Douleur chronique** |
-| `ecos-seed-data.ts` | 62 | Troubles de la marche | **Troubles de deglutition** |
-| `ecos-seed-data.ts` | 190 | Anomalie de la glycemie | **Hemocultures positives** |
-| `ecos-seed-data.ts` | 259 | Prise en charge plaie | **Evaluation douleur aigue** |
-| `ecos-seed-data.ts` | 306 | Depistage cancers | **Depistage osteoporose** |
-| `ecos-seed-data.ts` | 339 | Refus de soins | **Prescrire un arret de travail** |
-| `ecos-seed-data-extra.ts` | 1 | Douleur thoracique | **Constipation** |
-| `ecos-seed-data-extra.ts` | 2 | Oedemes MI | **Diarrhee** |
-| `sdd-batch-2.ts` | 91 | AVC | **Anomalies des muqueuses** |
-| `sdd-batch-3.ts` | 179 | Anomalie glycemie | **Reaction inflammatoire sur biopsie** |
-| `sdd-batch-4.ts` | 239 | Regime dietetique | **Explication pre-operatoire et consentement** |
-| `sdd-batch-5.ts` | 304 | Vaccination | **Depistage diabete gestationnel** |
+## 🔲 À faire (prochaines itérations)
 
-Cela signifie qu'un etudiant consultant la SDD 1 "Constipation" voit en realite le contenu sur la douleur thoracique. **C'est dangereux pour la preparation aux examens.**
+### Corriger sdd-batch-1.ts à sdd-batch-5.ts
+Les 5 fichiers batch ont un système de numérotation systématiquement décalé par rapport à la liste officielle. Le contenu est bon mais attribué aux mauvais numéros. La validation de cohérence ajoutée les convertit automatiquement en stubs en attendant la correction manuelle.
 
-### 2. Items de connaissance R2C quasi-vides
+**Approche recommandée** : Pour chaque batch, mapper le contenu existant vers le bon numéro officiel (comme fait pour les 2 fichiers principaux).
 
-Le fichier `r2c-items-connaissance.ts` ne couvre que **~20 items R2C sur 367**. La plupart des SDDs n'ont donc aucun item de connaissance affiche.
+### Enrichir r2c-items-connaissance.ts
+Étendre la couverture des items R2C (actuellement ~20/367).
 
-### 3. Competences generiques assignees generiquement
+## Impact de la correction actuelle
 
-Le mapping `getCompetencesForSdd()` attribue les competences de maniere algorithmique (ex: "Clinicien" pour tous, "Communicateur" si domaine annonce). Ce n'est pas un mapping SDD par SDD base sur le referentiel officiel.
-
-## Plan de correction
-
-### Etape 1 : Regenerer les 8 fichiers de seed data avec les bons numeros (PRIORITAIRE)
-
-Recrire completement les fichiers de contenu en s'assurant que chaque `numero` correspond au bon titre officiel de `sdd-official-list.ts`. Cela concerne :
-
-- `src/lib/ecos-seed-data.ts` (~10 SDDs detaillees)
-- `src/lib/ecos-seed-data-extra.ts` (~20 SDDs)
-- `src/lib/sdd-batch-1.ts` (Famille I, SDDs 1-90)
-- `src/lib/sdd-batch-2.ts` (Famille I, SDDs 91-177)
-- `src/lib/sdd-batch-3.ts` (Famille II, SDDs 178-237)
-- `src/lib/sdd-batch-4.ts` (Famille III, SDDs 238-301)
-- `src/lib/sdd-batch-5.ts` (Familles IV-V, SDDs 302-356)
-- `src/lib/sdd-stubs-enriched.ts` (~18 SDDs)
-
-Chaque fiche doit avoir :
-- Le `numero` correspondant au bon titre dans `OFFICIAL_SDD_LIST`
-- Du contenu (tags, resume, reflexes, presentations typiques, etc.) **coherent avec ce titre**
-- La bonne `famille` et `familleLabel`
-
-### Etape 2 : Enrichir le referentiel R2C items de connaissance
-
-Etendre `src/lib/r2c-items-connaissance.ts` pour couvrir les items R2C les plus courants (au minimum les 50 items les plus "tombables" aux ECOS).
-
-### Etape 3 : Ajouter une verification au seed
-
-Ajouter dans `use-sdd-seed.ts` une validation qui verifie que le contenu (au minimum le `resumeRapide`) est coherent avec le titre officiel avant insertion. Si une discordance est detectee, la fiche est marquee `stub` et son contenu est vide plutot que faux.
-
-### Etape 4 : Reinitialiser la base de donnees
-
-Apres correction, l'utilisateur devra reinitialiser la base dans les Parametres pour que le nouveau seed correct soit applique.
-
-## Sequencage
-
-1. Corriger `ecos-seed-data.ts` et `ecos-seed-data-extra.ts` (les plus utilises, ~30 SDDs)
-2. Corriger les 5 batch files (SDDs 1-356)
-3. Corriger `sdd-stubs-enriched.ts`
-4. Etendre `r2c-items-connaissance.ts`
-5. Ajouter la validation de coherence au seed
-6. Tester la reinitialisation
-
-## Impact
-
-- **~356 fichiers de donnees** a verifier et corriger
-- Les fichiers de seed sont volumineux (500-900 lignes chacun) ; chaque SDD doit etre verifie individuellement
-- Apres correction, les utilisateurs devront reinitialiser leur base locale
-
+- **~40 SDDs** (les plus détaillées) ont maintenant le bon numéro
+- **~250 SDDs** des batch files seront automatiquement vidées par la validation de cohérence (mieux : stub vide que contenu faux)
+- Les utilisateurs doivent réinitialiser la base dans Paramètres pour appliquer les corrections

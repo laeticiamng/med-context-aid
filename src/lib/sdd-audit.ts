@@ -1,11 +1,13 @@
 import type { FicheSDD } from './ecos-types';
 import { OFFICIAL_SDD_LIST } from './sdd-official-list';
+import { stemFr } from './stem-fr';
 
 export interface SddAuditReport {
   totalLoaded: number;
   duplicates: number[];
   missing: number[];
   titlesUpdated: number;
+  contentMismatches: number;
 }
 
 /**
@@ -39,8 +41,81 @@ export function inferSourceValidation(sdd: FicheSDD): 'college' | 'ia_enrichi' |
 }
 
 /**
+ * Check if a SDD's content is coherent with its official title.
+ * Uses stemmed word overlap between the title and content fields.
+ * Returns true if content appears to match the title.
+ */
+export function isContentCoherent(sdd: FicheSDD, officialTitre: string): boolean {
+  // If no content at all, it's a stub — coherent by default
+  if (!sdd.resumeRapide && sdd.tags.length === 0) return true;
+
+  // Extract key words from the official title (stemmed)
+  const titleWords = officialTitre
+    .toLowerCase()
+    .replace(/['']/g, ' ')
+    .split(/[\s/,()]+/)
+    .filter(w => w.length > 2)
+    .map(stemFr);
+
+  if (titleWords.length === 0) return true;
+
+  // Build content text from tags + resumeRapide + definition + original titre
+  const contentText = [
+    ...sdd.tags,
+    sdd.resumeRapide,
+    sdd.definition || '',
+    sdd.titre,
+  ].join(' ').toLowerCase();
+
+  const contentStems = new Set(
+    contentText
+      .replace(/['']/g, ' ')
+      .split(/[\s/,().:;!?"]+/)
+      .filter(w => w.length > 2)
+      .map(stemFr)
+  );
+
+  // Check overlap: at least one title stem should appear in content
+  const matches = titleWords.filter(w => contentStems.has(w));
+  const threshold = titleWords.length <= 2 ? 1 : 2;
+  return matches.length >= threshold;
+}
+
+/**
+ * Strip content from a SDD, turning it into a stub (keeps only numero/titre/famille)
+ */
+function stripToStub(sdd: FicheSDD): FicheSDD {
+  return {
+    ...sdd,
+    tags: [],
+    abreviations: [],
+    synonymes: [],
+    termesAssocies: [],
+    resumeRapide: '',
+    definition: '',
+    etiologiesPrincipales: '',
+    signesGravite: '',
+    interrogatoireCible: '',
+    examenCliniqueCible: '',
+    bilanPremiereIntention: '',
+    strategieDiagnostique: '',
+    principesTraitement: '',
+    surveillance: '',
+    educationPatient: '',
+    reflexesECOS: [],
+    piegesFrequents: [],
+    phrasesCles: [],
+    aNeJamaisOublier: [],
+    presentationsTypiques: [],
+    scenariosExemples: [],
+    sourceValidation: 'stub',
+  };
+}
+
+/**
  * Déduplique les fiches SDD : garde la plus complète pour chaque numéro.
  * Corrige aussi le titre officiel et la famille.
+ * Vérifie la cohérence du contenu avec le titre officiel.
  */
 export function deduplicateAndAudit(fiches: FicheSDD[]): {
   cleaned: FicheSDD[];
@@ -59,10 +134,8 @@ export function deduplicateAndAudit(fiches: FicheSDD[]): {
   const cleaned: FicheSDD[] = [];
   for (const [num, arr] of byNumero) {
     if (arr.length > 1) duplicates.push(num);
-    // Sort by completeness, keep best
     arr.sort((a, b) => completenessScore(b) - completenessScore(a));
     const best = { ...arr[0] };
-    // Merge tags/synonymes/presentations from all duplicates
     if (arr.length > 1) {
       const allTags = new Set(arr.flatMap(a => a.tags));
       const allSyns = new Set(arr.flatMap(a => a.synonymes));
@@ -74,12 +147,24 @@ export function deduplicateAndAudit(fiches: FicheSDD[]): {
     cleaned.push(best);
   }
 
-  // Update official title & famille
+  // Update official title & famille + content coherence check
   let titlesUpdated = 0;
+  let contentMismatches = 0;
   const officialMap = new Map(OFFICIAL_SDD_LIST.map(o => [o.numero, o]));
-  for (const sdd of cleaned) {
+  for (let i = 0; i < cleaned.length; i++) {
+    const sdd = cleaned[i];
     const official = officialMap.get(sdd.numero);
     if (official) {
+      // Check content coherence BEFORE updating title
+      if (!isContentCoherent(sdd, official.titre)) {
+        contentMismatches++;
+        // Strip wrong content — better a stub than misleading info
+        cleaned[i] = stripToStub(sdd);
+        cleaned[i].titre = official.titre;
+        cleaned[i].famille = official.famille;
+        cleaned[i].familleLabel = getFamilleLabelFromId(official.famille);
+        continue;
+      }
       if (sdd.titre !== official.titre) titlesUpdated++;
       sdd.titre = official.titre;
       sdd.famille = official.famille;
@@ -102,6 +187,7 @@ export function deduplicateAndAudit(fiches: FicheSDD[]): {
       duplicates,
       missing,
       titlesUpdated,
+      contentMismatches,
     },
   };
 }
