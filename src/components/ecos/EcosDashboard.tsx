@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Clock, Printer } from 'lucide-react';
+import { CommunicationDashboard } from './CommunicationDashboard';
 
 export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
   const stats = useMemo(() => {
@@ -186,6 +187,9 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
             </div>
           </CardContent>
         </Card>
+
+        {/* Communication scoring global dashboard */}
+        <CommunicationDashboard />
 
         {/* Export batch */}
         <Button variant="outline" className="w-full gap-2" onClick={() => printSddSheet(fichesSDD)}>
