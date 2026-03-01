@@ -5,7 +5,7 @@ import { THEMES, ThemeName, applyTheme } from '@/lib/themes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BatchEnrichment } from '@/components/ecos/BatchEnrichment';
-import { GenerateOgImage } from '@/components/GenerateOgImage';
+
 import { Label } from '@/components/ui/label';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -252,8 +252,6 @@ export default function SettingsPage() {
           {/* Batch AI Enrichment */}
           <BatchEnrichment />
 
-          {/* OG Image Generation (temporary) */}
-          <GenerateOgImage />
 
           {/* Export/Import */}
           <Card>
