@@ -12,14 +12,14 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut,
+  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut, RefreshCw, CheckCircle, AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function SettingsPage() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, syncStatus, triggerSync } = useAuth();
   const [theme, setTheme] = useState<ThemeName>('glasses');
   const [lang, setLang] = useState('fr-FR');
   const [resetOpen, setResetOpen] = useState(false);
@@ -186,6 +186,43 @@ export default function SettingsPage() {
               <Button variant="outline" className="w-full gap-2" onClick={signOut}>
                 <LogOut className="h-4 w-4" /> Se déconnecter
               </Button>
+            </CardContent>
+          </Card>
+
+          {/* Sync */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <RefreshCw className="h-4 w-4" /> Synchronisation
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex items-center gap-2 text-sm">
+                {syncStatus === 'syncing' && (
+                  <><RefreshCw className="h-4 w-4 animate-spin text-primary" /><span>Synchronisation en cours…</span></>
+                )}
+                {syncStatus === 'success' && (
+                  <><CheckCircle className="h-4 w-4 text-primary" /><span>Données synchronisées</span></>
+                )}
+                {syncStatus === 'error' && (
+                  <><AlertCircle className="h-4 w-4 text-destructive" /><span>Erreur de synchronisation</span></>
+                )}
+                {syncStatus === 'idle' && (
+                  <span className="text-muted-foreground">Synchronisation automatique à la connexion</span>
+                )}
+              </div>
+              <Button
+                variant="outline"
+                className="w-full gap-2"
+                onClick={triggerSync}
+                disabled={syncStatus === 'syncing'}
+              >
+                <RefreshCw className={`h-4 w-4 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+                Synchroniser maintenant
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Fiches, sessions d'écoute, progression SDD et entraînements ECOS sont synchronisés avec le cloud.
+              </p>
             </CardContent>
           </Card>
 
