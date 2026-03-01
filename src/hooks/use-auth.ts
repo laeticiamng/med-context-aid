@@ -9,6 +9,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   syncStatus: SyncStatus;
+  lastSyncedAt: Date | null;
   signOut: () => Promise<void>;
   triggerSync: () => Promise<void>;
 }
@@ -18,6 +19,7 @@ const AuthContext = createContext<AuthContextType>({
   session: null,
   loading: true,
   syncStatus: 'idle',
+  lastSyncedAt: null,
   signOut: async () => {},
   triggerSync: async () => {},
 });
@@ -31,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   const hasSyncedRef = useRef(false);
 
   const doSync = useCallback(async (userId: string) => {
@@ -38,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await syncAll(userId);
       setSyncStatus('success');
+      setLastSyncedAt(new Date());
     } catch (err) {
       console.error('Sync error:', err);
       setSyncStatus('error');
@@ -85,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return createElement(
     AuthContext.Provider,
-    { value: { user, session, loading, syncStatus, signOut, triggerSync } },
+    { value: { user, session, loading, syncStatus, lastSyncedAt, signOut, triggerSync } },
     children
   );
 }
