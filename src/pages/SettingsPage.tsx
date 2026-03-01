@@ -19,7 +19,7 @@ import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function SettingsPage() {
-  const { user, signOut, syncStatus, triggerSync } = useAuth();
+  const { user, signOut, syncStatus, lastSyncedAt, triggerSync } = useAuth();
   const [theme, setTheme] = useState<ThemeName>('glasses');
   const [lang, setLang] = useState('fr-FR');
   const [resetOpen, setResetOpen] = useState(false);
@@ -211,6 +211,11 @@ export default function SettingsPage() {
                   <span className="text-muted-foreground">Synchronisation automatique à la connexion</span>
                 )}
               </div>
+              {lastSyncedAt && (
+                <p className="text-xs text-muted-foreground">
+                  Dernière sync : {lastSyncedAt.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })} à {lastSyncedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                </p>
+              )}
               <Button
                 variant="outline"
                 className="w-full gap-2"
