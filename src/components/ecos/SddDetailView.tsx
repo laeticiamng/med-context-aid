@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FicheSDD, getFamilleColor, getTombabiliteLabel, FAMILLES_SDD } from '@/lib/ecos-types';
+import { COMPETENCES_GENERIQUES } from '@/lib/r2c-competences';
 import { printSddSheet } from '@/lib/pdf-export';
 import { db } from '@/lib/db';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
 import {
   ChevronLeft, Star, BookOpen, AlertTriangle, Stethoscope, FlaskConical,
   Brain, Pill, Megaphone, Users, GraduationCap, Zap, MessageSquare,
   Lightbulb, Ban, Gem, Clipboard, Eye, Siren, Image, Wrench, Printer, Monitor,
-  Sparkles, Loader2,
+  Sparkles, Loader2, Target, ShieldCheck, BookMarked,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -34,6 +36,7 @@ export function SddDetailView({ sdd, onBack }: Props) {
   const [notes, setNotes] = useState(sdd.notesPersonnelles || '');
   const [notesOpen, setNotesOpen] = useState(false);
   const [enriching, setEnriching] = useState(false);
+  const [showRangB, setShowRangB] = useState(true);
 
   const enrichWithAI = async () => {
     if (!sdd.id) return;
@@ -44,12 +47,7 @@ export function SddDetailView({ sdd, onBack }: Props) {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-
-      // Update local DB
-      await db.fichesSDD.update(sdd.id, {
-        ...data,
-        sourceValidation: 'ia_enrichi',
-      });
+      await db.fichesSDD.update(sdd.id, { ...data, sourceValidation: 'ia_enrichi' });
       toast.success(`SDD ${sdd.numero} enrichie avec succès ! Rechargez pour voir les changements.`);
     } catch (e: any) {
       toast.error(e.message || 'Erreur lors de l\'enrichissement');
@@ -78,7 +76,6 @@ export function SddDetailView({ sdd, onBack }: Props) {
     toast.success('Notes sauvegardées');
   };
 
-  // Build sections dynamically — only show non-empty ones
   const sections: SectionDef[] = [
     { key: 'resume', icon: <Clipboard className="h-4 w-4" />, title: 'RÉSUMÉ RAPIDE', emoji: '📋', content: sdd.resumeRapide },
     { key: 'aNePasOublier', icon: <AlertTriangle className="h-4 w-4" />, title: 'À NE JAMAIS OUBLIER', emoji: '🚨', content: sdd.aNeJamaisOublier?.join('\n• ') ? '• ' + sdd.aNeJamaisOublier.join('\n• ') : '' },
@@ -98,6 +95,13 @@ export function SddDetailView({ sdd, onBack }: Props) {
   ].filter(s => s.content?.trim());
 
   const tombabilite = getTombabiliteLabel(sdd.tombabilite);
+
+  // R2C data
+  const attendus = sdd.attendusApprentissage || [];
+  const competences = sdd.competencesGeneriques || [];
+  const itemsR2C = sdd.itemsConnaissanceR2C || [];
+  const itemsRangA = itemsR2C.filter(i => i.rang === 'A');
+  const itemsRangB = itemsR2C.filter(i => i.rang === 'B');
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
@@ -129,7 +133,6 @@ export function SddDetailView({ sdd, onBack }: Props) {
           <span className="text-xs font-semibold" style={{ color: tombabilite.color }}>
             🎯 Tombabilité : {tombabilite.label}
           </span>
-          {/* Source validation badge */}
           {sdd.sourceValidation === 'college' && (
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-green-500/15 text-green-600">✓ Réf. Collège</span>
           )}
@@ -143,7 +146,6 @@ export function SddDetailView({ sdd, onBack }: Props) {
             <span key={s} className="text-[10px] rounded-full bg-secondary px-1.5 py-0.5">{s}</span>
           ))}
         </div>
-        {/* Statut buttons */}
         <div className="flex gap-1 mt-2">
           {([
             { val: 'non_vue' as const, label: '📕 Non vue', color: 'text-destructive' },
@@ -172,6 +174,107 @@ export function SddDetailView({ sdd, onBack }: Props) {
           {sdd.definition && (
             <div className="text-sm leading-relaxed text-muted-foreground border-l-2 border-border pl-3">
               {sdd.definition}
+            </div>
+          )}
+
+          {/* ====== ATTENDUS D'APPRENTISSAGE ====== */}
+          {attendus.length > 0 && (
+            <div className="rounded-lg border border-border overflow-hidden">
+              <div className="flex items-center gap-2 px-3 py-2 bg-purple-500/10 border-b border-border">
+                <Target className="h-4 w-4 text-purple-500" />
+                <span className="text-xs font-bold tracking-wide">🎯 ATTENDUS D'APPRENTISSAGE</span>
+              </div>
+              <div className="px-3 py-2 space-y-1">
+                {attendus.map((a, i) => (
+                  <p key={i} className="text-sm flex items-start gap-2">
+                    <span className="text-purple-500 shrink-0 mt-0.5">▸</span>
+                    <span>{a}</span>
+                  </p>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ====== COMPÉTENCES GÉNÉRIQUES ====== */}
+          {competences.length > 0 && (
+            <div className="rounded-lg border border-border overflow-hidden">
+              <div className="flex items-center gap-2 px-3 py-2 bg-indigo-500/10 border-b border-border">
+                <ShieldCheck className="h-4 w-4 text-indigo-500" />
+                <span className="text-xs font-bold tracking-wide">🏅 COMPÉTENCES GÉNÉRIQUES</span>
+              </div>
+              <div className="px-3 py-2 flex flex-wrap gap-1.5">
+                {competences.map((c, i) => {
+                  const meta = COMPETENCES_GENERIQUES.find(cg => cg.code === c.code);
+                  return (
+                    <Badge
+                      key={i}
+                      variant="outline"
+                      className="text-[10px] font-semibold border-2"
+                      style={{
+                        borderColor: meta?.color || 'hsl(var(--border))',
+                        color: meta?.color || 'hsl(var(--foreground))',
+                        backgroundColor: `${meta?.color || '#888'}15`,
+                      }}
+                    >
+                      {c.label}
+                    </Badge>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ====== ITEMS DE CONNAISSANCE R2C ====== */}
+          {itemsR2C.length > 0 && (
+            <div className="rounded-lg border border-border overflow-hidden">
+              <div className="flex items-center justify-between px-3 py-2 bg-teal-500/10 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <BookMarked className="h-4 w-4 text-teal-500" />
+                  <span className="text-xs font-bold tracking-wide">📚 ITEMS DE CONNAISSANCE R2C</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-green-500/15 text-green-600">A: {itemsRangA.length}</span>
+                  <button
+                    onClick={() => setShowRangB(!showRangB)}
+                    className={cn(
+                      "text-[10px] font-bold px-1.5 py-0.5 rounded transition-colors",
+                      showRangB ? "bg-blue-500/15 text-blue-600" : "bg-secondary text-muted-foreground"
+                    )}
+                  >
+                    B: {itemsRangB.length}
+                  </button>
+                </div>
+              </div>
+              <div className="px-3 py-2 space-y-2">
+                {/* Group by item number */}
+                {Array.from(new Set(itemsR2C.map(i => i.itemNumero))).map(num => {
+                  const itemsForNum = itemsR2C.filter(i => i.itemNumero === num && (i.rang === 'A' || showRangB));
+                  if (itemsForNum.length === 0) return null;
+                  return (
+                    <div key={num} className="space-y-1">
+                      <p className="text-[11px] font-bold text-muted-foreground">
+                        Item {num} — {itemsForNum[0]?.itemTitre}
+                      </p>
+                      {itemsForNum.map((item, j) => (
+                        <div key={j} className="flex items-start gap-2 text-sm pl-2">
+                          <span
+                            className={cn(
+                              "shrink-0 text-[9px] font-bold px-1 py-0.5 rounded mt-0.5",
+                              item.rang === 'A' ? "bg-green-500/15 text-green-600" : "bg-blue-500/15 text-blue-600"
+                            )}
+                          >
+                            {item.rang}
+                          </span>
+                          <span className="text-xs">
+                            <span className="text-muted-foreground">{item.rubrique} — </span>
+                            {item.intitule}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -243,17 +346,10 @@ export function SddDetailView({ sdd, onBack }: Props) {
             )}
           </div>
 
-          {/* Actions croisées */}
+          {/* Actions */}
           <div className="pt-2 space-y-2">
-            {/* Enrich with AI */}
             {(sdd.sourceValidation === 'stub' || !sdd.definition || !sdd.interrogatoireCible) && (
-              <Button
-                variant="default"
-                size="sm"
-                className="w-full gap-2"
-                onClick={enrichWithAI}
-                disabled={enriching}
-              >
+              <Button variant="default" size="sm" className="w-full gap-2" onClick={enrichWithAI} disabled={enriching}>
                 {enriching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 {enriching ? 'Enrichissement IA en cours...' : 'Enrichir cette SDD avec l\'IA'}
               </Button>
@@ -270,20 +366,12 @@ export function SddDetailView({ sdd, onBack }: Props) {
 
           {/* Notes personnelles */}
           <div className="pt-2">
-            <button
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-              onClick={() => setNotesOpen(!notesOpen)}
-            >
+            <button className="text-xs text-muted-foreground hover:text-foreground transition-colors" onClick={() => setNotesOpen(!notesOpen)}>
               📝 Notes personnelles {notesOpen ? '▾' : '▸'}
             </button>
             {notesOpen && (
               <div className="mt-2 space-y-2">
-                <Textarea
-                  value={notes}
-                  onChange={e => setNotes(e.target.value)}
-                  placeholder="Ajoutez vos notes ici..."
-                  className="text-sm min-h-[80px]"
-                />
+                <Textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Ajoutez vos notes ici..." className="text-sm min-h-[80px]" />
                 <Button size="sm" onClick={saveNotes}>Sauvegarder</Button>
               </div>
             )}
