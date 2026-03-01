@@ -19,6 +19,7 @@
     <meta property="og:image" content="https://medcontext.lovable.app/og-image.png" />
     <meta property="og:image:width" content="1024" />
     <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content="MedContext — Plateforme de préparation aux ECOS et révision des 356 SDD R2C" />
     <meta property="og:site_name" content="MedContext" />
     <meta property="og:locale" content="fr_FR" />
 
@@ -27,6 +28,7 @@
     <meta name="twitter:title" content="MedContext — Préparation ECOS & 356 SDD R2C" />
     <meta name="twitter:description" content="Révisez les 356 situations de départ R2C. Fiches médicales, entraînement communication, scoring IA." />
     <meta name="twitter:image" content="https://medcontext.lovable.app/og-image.png" />
+    <meta name="twitter:image:alt" content="MedContext — Plateforme de préparation aux ECOS et révision des 356 SDD R2C" />
 
     <!-- PWA -->
     <meta name="theme-color" content="#0a0a0a" />
@@ -90,6 +92,15 @@
           }
         },
         {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://medcontext.lovable.app/" },
+            { "@type": "ListItem", "position": 2, "name": "ECOS — 356 SDD", "item": "https://medcontext.lovable.app/ecos" },
+            { "@type": "ListItem", "position": 3, "name": "Écoute", "item": "https://medcontext.lovable.app/ecoute" },
+            { "@type": "ListItem", "position": 4, "name": "Fiches", "item": "https://medcontext.lovable.app/fiches" }
+          ]
+        },
+        {
           "@type": "FAQPage",
           "mainEntity": [
             {
@@ -123,6 +134,54 @@
                 "@type": "Answer",
                 "text": "Le R2C (Référentiel de 2e Cycle) est le programme officiel des études médicales en France pour l'externat. Il définit 356 situations de départ (SDD) que les étudiants doivent maîtriser, organisées en items de connaissance rattachés à des rangs A (indispensable) et B (approfondi)."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "MedContext est-il gratuit ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Oui, MedContext est entièrement gratuit, sans inscription requise. L'application fonctionne aussi hors-ligne grâce à la technologie PWA."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Comment fonctionne le scoring IA ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Vous dictez votre réponse à une station ECOS simulée. L'IA analyse la clarté, l'empathie et la structure de votre communication, puis vous donne un score détaillé avec des suggestions d'amélioration."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Puis-je utiliser MedContext sur mobile ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Absolument. MedContext est une Progressive Web App (PWA) optimisée pour mobile. Vous pouvez l'installer sur votre écran d'accueil et l'utiliser même sans connexion internet."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "La répétition espacée, c'est quoi ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "C'est un algorithme (SM-2) qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les SDD que vous maîtrisez moins bien reviennent plus souvent, optimisant ainsi votre mémorisation à long terme."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Quelles sont les 5 familles de SDD ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Les 356 SDD sont classées en 5 familles : symptômes et signes cliniques, données paracliniques, prise en charge aiguë et chronique, prévention et dépistage, et situations diverses (urgence, éthique, annonce diagnostique…)."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Comment fonctionne la gamification ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "MedContext attribue des points d'XP et des badges à chaque révision, station ECOS terminée ou série de jours consécutifs. Un classement et des défis hebdomadaires stimulent la régularité et la progression."
+              }
             }
           ]
         }
@@ -131,6 +190,12 @@
     </script>
   </head>
   <body>
+    <noscript>
+      <div style="padding:2rem;text-align:center;font-family:system-ui,sans-serif;">
+        <h1>JavaScript requis</h1>
+        <p>MedContext nécessite JavaScript pour fonctionner. Veuillez l'activer dans les paramètres de votre navigateur, puis rechargez la page.</p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
