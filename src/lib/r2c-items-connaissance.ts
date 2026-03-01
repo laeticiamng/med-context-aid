@@ -338,10 +338,17 @@ const ITEMS_CONNAISSANCE_DB: Record<number, ItemConnaissanceR2C[]> = {
     { itemNumero: 271, itemTitre: 'Pathologie hémorroïdaire', rang: 'A', rubrique: 'Diagnostic', intitule: 'Diagnostiquer une pathologie hémorroïdaire et ses complications' },
     { itemNumero: 271, itemTitre: 'Pathologie hémorroïdaire', rang: 'B', rubrique: 'Prise en charge', intitule: 'Connaître les traitements médicaux et chirurgicaux' },
   ],
-  // ITEM 282 — Prescription d'un régime diététique
+  // ITEM 282 — Diarrhée chronique chez l'adulte et l'enfant
   282: [
-    { itemNumero: 282, itemTitre: 'Prescription d\'un régime diététique', rang: 'A', rubrique: 'Prise en charge', intitule: 'Connaître les bases de l\'équilibre alimentaire et des régimes thérapeutiques' },
-    { itemNumero: 282, itemTitre: 'Prescription d\'un régime diététique', rang: 'B', rubrique: 'Prise en charge', intitule: 'Adapter un régime selon la pathologie (diabète, IRC, insuffisance cardiaque)' },
+    { itemNumero: 282, itemTitre: 'Diarrhée chronique chez l\'adulte et l\'enfant', rang: 'A', rubrique: 'Diagnostic', intitule: 'Connaître la définition et les mécanismes de la diarrhée chronique' },
+    { itemNumero: 282, itemTitre: 'Diarrhée chronique chez l\'adulte et l\'enfant', rang: 'A', rubrique: 'Diagnostic', intitule: 'Connaître les principales étiologies de diarrhée chronique (MICI, maladie cœliaque, troubles fonctionnels)' },
+    { itemNumero: 282, itemTitre: 'Diarrhée chronique chez l\'adulte et l\'enfant', rang: 'B', rubrique: 'Prise en charge', intitule: 'Planifier le bilan étiologique d\'une diarrhée chronique' },
+  ],
+  // ITEM 283 — Diarrhée aiguë et déshydratation chez le nourrisson, l'enfant et l'adulte
+  283: [
+    { itemNumero: 283, itemTitre: 'Diarrhée aiguë et déshydratation', rang: 'A', rubrique: 'Diagnostic', intitule: 'Reconnaître une diarrhée aiguë et évaluer la déshydratation' },
+    { itemNumero: 283, itemTitre: 'Diarrhée aiguë et déshydratation', rang: 'A', rubrique: 'Urgence', intitule: 'Identifier les signes de gravité d\'une diarrhée aiguë (déshydratation sévère, sepsis)' },
+    { itemNumero: 283, itemTitre: 'Diarrhée aiguë et déshydratation', rang: 'B', rubrique: 'Prise en charge', intitule: 'Prescrire la réhydratation et connaître les indications d\'une antibiothérapie' },
   ],
   // ITEM 291 — Traitement antithrombotique
   291: [
@@ -451,7 +458,7 @@ const ITEMS_CONNAISSANCE_DB: Record<number, ItemConnaissanceR2C[]> = {
  * Utilisé quand une fiche SDD n'a pas de champ itemsR2C renseigné.
  */
 export const DEFAULT_SDD_TO_R2C_ITEMS: Record<number, number[]> = {
-  1: [280], 2: [282], 3: [283], 4: [267, 268], 5: [284], 6: [276],
+  1: [280], 2: [282, 283], 3: [283], 4: [267, 268], 5: [284], 6: [276],
   10: [298], 12: [265], 13: [266], 14: [200], 16: [216], 17: [251],
   18: [232], 21: [110], 36: [92, 93], 42: [221, 222], 43: [328],
   44: [151, 155, 158], 47: [276, 277], 49: [75], 50: [338],
