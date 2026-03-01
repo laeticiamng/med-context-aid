@@ -1,5 +1,6 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { List as VirtualList } from 'react-window';
 import { useSearchParams } from 'react-router-dom';
 import { db } from '@/lib/db';
 import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS, getFamilleColor, getTombabiliteLabel } from '@/lib/ecos-types';
@@ -8,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
+
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SddDetailView } from '@/components/ecos/SddDetailView';
@@ -240,71 +241,100 @@ function SddExplorer({ fichesSDD, initialSddNumero, domainFilter, onClearDomainF
         <p className="text-xs text-muted-foreground">{filtered.length} / {fichesSDD.length} SDD</p>
       </div>
 
-      {/* Results */}
-      <ScrollArea className="flex-1">
-        <div className={cn("p-4", displayMode === 'cards' ? 'space-y-2' : 'space-y-1')}>
-          {filtered.length === 0 && (
-            <p className="text-center text-muted-foreground py-8">Aucune SDD trouvée</p>
-          )}
-          {filtered.map(sdd => (
-            displayMode === 'cards' ? (
-              <Card key={sdd.numero} className="overflow-hidden cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => setSelectedSdd(sdd)}>
-                <div className="p-3 space-y-1">
-                  <div className="flex items-start gap-2">
-                    <span
-                      className="shrink-0 text-xs font-bold px-1.5 py-0.5 rounded text-white"
-                      style={{ backgroundColor: getFamilleColor(sdd.famille) }}
-                    >
-                      {sdd.numero}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm leading-tight">{sdd.titre}</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[10px] text-muted-foreground">Famille {sdd.famille}</span>
-                        <span className="text-[10px]" style={{ color: getTombabiliteLabel(sdd.tombabilite).color }}>
-                          🎯 {getTombabiliteLabel(sdd.tombabilite).label}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">{'⭐'.repeat(sdd.difficulte)}</span>
-                        {sdd.sourceValidation === 'college' && <span className="text-[9px] font-bold px-1 rounded bg-green-500/15 text-green-600">Collège</span>}
-                        {sdd.sourceValidation === 'ia_enrichi' && <span className="text-[9px] font-bold px-1 rounded bg-yellow-500/15 text-yellow-600">IA</span>}
-                        {sdd.sourceValidation === 'stub' && <span className="text-[9px] font-bold px-1 rounded bg-secondary text-muted-foreground">Min.</span>}
-                      </div>
-                    </div>
-                    {sdd.favori && <Star className="h-3.5 w-3.5 text-yellow-500 fill-yellow-500 shrink-0" />}
-                  </div>
-                  {sdd.resumeRapide && (
-                    <p className="text-xs text-muted-foreground line-clamp-2">{sdd.resumeRapide}</p>
-                  )}
-                  {sdd.specialites.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {sdd.specialites.slice(0, 3).map(s => (
-                        <span key={s} className="text-[10px] rounded-full bg-secondary px-1.5 py-0.5">{s}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Card>
-            ) : (
-              <div
-                key={sdd.numero}
-                className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-accent/50 transition-colors"
-                onClick={() => setSelectedSdd(sdd)}
+      {/* Results — virtualized */}
+      <div className="flex-1 min-h-0">
+        {filtered.length === 0 ? (
+          <p className="text-center text-muted-foreground py-8">Aucune SDD trouvée</p>
+        ) : (
+          <VirtualList<SddRowProps>
+            rowCount={filtered.length}
+            rowHeight={displayMode === 'cards' ? 120 : 40}
+            overscanCount={8}
+            style={{ height: '100%' }}
+            rowProps={{ items: filtered, displayMode, onSelect: setSelectedSdd }}
+            rowComponent={SddRow}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Virtualized row component ───
+interface SddRowProps {
+  items: FicheSDD[];
+  displayMode: DisplayMode;
+  onSelect: (sdd: FicheSDD) => void;
+}
+
+function SddRow({ index, style, items, displayMode, onSelect }: {
+  index: number;
+  style: React.CSSProperties;
+  ariaAttributes: any;
+} & SddRowProps) {
+  const sdd = items[index];
+  if (!sdd) return null;
+
+  if (displayMode === 'cards') {
+    return (
+      <div style={{ ...style, paddingLeft: 16, paddingRight: 16, paddingTop: 4, paddingBottom: 4 }}>
+        <Card className="overflow-hidden cursor-pointer hover:bg-accent/50 transition-colors h-full" onClick={() => onSelect(sdd)}>
+          <div className="p-3 space-y-1">
+            <div className="flex items-start gap-2">
+              <span
+                className="shrink-0 text-xs font-bold px-1.5 py-0.5 rounded text-white"
+                style={{ backgroundColor: getFamilleColor(sdd.famille) }}
               >
-                <span
-                  className="shrink-0 text-[10px] font-bold px-1 py-0.5 rounded text-white w-8 text-center"
-                  style={{ backgroundColor: getFamilleColor(sdd.famille) }}
-                >
-                  {sdd.numero}
-                </span>
-                <span className="text-sm flex-1 truncate">{sdd.titre}</span>
-                <span className="text-[10px]" style={{ color: getTombabiliteLabel(sdd.tombabilite).color }}>
-                  {getTombabiliteLabel(sdd.tombabilite).label}
-                </span>
+                {sdd.numero}
+              </span>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm leading-tight">{sdd.titre}</p>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-[10px] text-muted-foreground">Famille {sdd.famille}</span>
+                  <span className="text-[10px]" style={{ color: getTombabiliteLabel(sdd.tombabilite).color }}>
+                    🎯 {getTombabiliteLabel(sdd.tombabilite).label}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">{'⭐'.repeat(sdd.difficulte)}</span>
+                  {sdd.sourceValidation === 'college' && <span className="text-[9px] font-bold px-1 rounded bg-green-500/15 text-green-600">Collège</span>}
+                  {sdd.sourceValidation === 'ia_enrichi' && <span className="text-[9px] font-bold px-1 rounded bg-yellow-500/15 text-yellow-600">IA</span>}
+                  {sdd.sourceValidation === 'stub' && <span className="text-[9px] font-bold px-1 rounded bg-secondary text-muted-foreground">Min.</span>}
+                </div>
               </div>
-            )
-          ))}
-        </div>
-      </ScrollArea>
+              {sdd.favori && <Star className="h-3.5 w-3.5 text-yellow-500 fill-yellow-500 shrink-0" />}
+            </div>
+            {sdd.resumeRapide && (
+              <p className="text-xs text-muted-foreground line-clamp-2">{sdd.resumeRapide}</p>
+            )}
+            {sdd.specialites.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {sdd.specialites.slice(0, 3).map(s => (
+                  <span key={s} className="text-[10px] rounded-full bg-secondary px-1.5 py-0.5">{s}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ ...style, paddingLeft: 16, paddingRight: 16 }}>
+      <div
+        className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-accent/50 transition-colors"
+        onClick={() => onSelect(sdd)}
+      >
+        <span
+          className="shrink-0 text-[10px] font-bold px-1 py-0.5 rounded text-white w-8 text-center"
+          style={{ backgroundColor: getFamilleColor(sdd.famille) }}
+        >
+          {sdd.numero}
+        </span>
+        <span className="text-sm flex-1 truncate">{sdd.titre}</span>
+        <span className="text-[10px]" style={{ color: getTombabiliteLabel(sdd.tombabilite).color }}>
+          {getTombabiliteLabel(sdd.tombabilite).label}
+        </span>
+      </div>
     </div>
   );
 }
