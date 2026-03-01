@@ -1,47 +1,46 @@
 
 
-# Génération d'images OG et icônes PWA
+# Generer une image OG 1200x630 via Lovable AI
 
 ## Objectif
-Générer via l'IA (Gemini image) les assets visuels manquants pour le branding MedContext :
-1. **Image OG 1200x630** pour le partage social (actuellement carrée 1024x1024)
-2. **Icône PWA 512x512** (régénération avec un design pro)
-3. **Icône PWA 192x192** (régénération cohérente)
+Creer une image OG professionnelle au ratio 1200x630 pour le partage social (Twitter, LinkedIn, Facebook) en utilisant le modele de generation d'images Gemini.
 
 ## Approche
 
-### Etape 1 -- Créer une edge function de génération d'images
-Créer une edge function `generate-brand-assets` qui appelle l'API Lovable AI (modèle `google/gemini-3-pro-image-preview`) pour générer les 3 images avec des prompts précis :
+### Etape 1 -- Creer une edge function de generation
+Creer `supabase/functions/generate-og-image/index.ts` qui appelle l'API Lovable AI avec le modele `google/gemini-3-pro-image-preview` pour generer une banniere horizontale 1200x630.
 
-- **OG Image (1200x630)** : bannière horizontale sombre avec le logo MedContext, un stéthoscope stylisé, le texte "Préparation ECOS -- 356 SDD R2C", fond gradient médical bleu/violet.
-- **Icône 512x512** : logo carré, stéthoscope formant un "M", fond sombre, style moderne flat.
-- **Icône 192x192** : même design simplifié pour petite taille.
+Prompt de generation :
+- Banniere horizontale sombre (fond gradient bleu marine vers violet)
+- Logo "MedContext" en texte blanc moderne
+- Stethoscope stylise cyan/turquoise
+- Texte secondaire "Preparation ECOS -- 356 SDD R2C"
+- Style flat, professionnel, medical
 
-### Etape 2 -- Stocker les images dans le storage
-Créer un bucket `brand-assets` (public) et y uploader les images générées.
+La fonction retourne l'image en base64.
 
-### Etape 3 -- Alternative plus simple (recommandée)
-Plutôt qu'une edge function complexe, générer les images directement côté client dans une page admin temporaire, puis les sauvegarder en fichiers statiques dans `public/`.
+### Etape 2 -- Page admin temporaire pour declencher la generation
+Creer un composant temporaire `src/components/GenerateOgImage.tsx` accessible depuis la page Settings. Ce composant :
+1. Appelle la edge function
+2. Affiche un apercu de l'image generee
+3. Fournit un lien de telechargement pour sauvegarder le PNG
 
-**Approche retenue** : Générer les 3 images via l'edge function, les décoder du base64, et les écrire directement dans `public/` comme fichiers statiques.
+### Etape 3 -- Mettre a jour le fichier statique
+Une fois l'image generee et validee, la telecharger et la remplacer dans `public/og-image.png`.
 
-### Etape 4 -- Mettre à jour les meta tags
-- `index.html` : changer `og:image:width` de 1024 à 1200 et `og:image:height` de 1024 à 630.
+## Detail technique
 
-## Détail technique
+### Fichiers crees
+- `supabase/functions/generate-og-image/index.ts` -- edge function de generation via Gemini image
+- `src/components/GenerateOgImage.tsx` -- UI temporaire pour declencher et previsualiser
 
-### Fichiers créés
-- `supabase/functions/generate-brand-assets/index.ts` -- edge function temporaire pour générer les images
-
-### Fichiers modifiés
-- `public/og-image.png` -- remplacée par l'image 1200x630
-- `public/icon-512.png` -- régénérée
-- `public/icon-192.png` -- régénérée
-- `index.html` -- mise à jour des dimensions OG (1200x630)
+### Fichiers modifies
+- `supabase/config.toml` -- ajout de la config pour la nouvelle function (verify_jwt = false)
+- `src/pages/SettingsPage.tsx` -- ajout du bouton de generation (temporaire)
 
 ### Processus
-1. Créer l'edge function qui génère les 3 images via Gemini image
-2. Appeler la fonction pour obtenir les images base64
-3. Écrire les fichiers PNG dans `public/`
-4. Mettre à jour les meta tags dans `index.html`
-5. Supprimer l'edge function (elle n'est plus nécessaire après la génération)
+1. Deployer la edge function
+2. Appuyer sur le bouton dans Settings pour generer l'image
+3. Previsualiser et telecharger le PNG
+4. Remplacer `public/og-image.png` avec le fichier telecharge
+5. Supprimer la edge function et le composant temporaire apres usage
