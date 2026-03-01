@@ -1,11 +1,12 @@
 import type { ItemConnaissanceR2C } from './ecos-types';
+import { ITEMS_CONNAISSANCE_EXTRA } from './r2c-items-extra';
 
 // ====== RÉFÉRENTIEL ITEMS DE CONNAISSANCE R2C ======
 // Mapping des items R2C principaux avec leurs items de connaissance Rang A et Rang B
 // Source : Annexe 1 de l'arrêté du 8 avril 2013 modifié (référentiel R2C 2023-2024)
 // Couverture : 60+ items les plus tombables aux ECOS
 
-const ITEMS_CONNAISSANCE_DB: Record<number, ItemConnaissanceR2C[]> = {
+const ITEMS_CONNAISSANCE_BASE: Record<number, ItemConnaissanceR2C[]> = {
   // ITEM 1 — La relation médecin-malade
   1: [
     { itemNumero: 1, itemTitre: 'La relation médecin-malade', rang: 'A', rubrique: 'Définition', intitule: 'Connaître les bases de la communication médecin-malade' },
@@ -453,6 +454,12 @@ const ITEMS_CONNAISSANCE_DB: Record<number, ItemConnaissanceR2C[]> = {
   ],
 };
 
+// Merge base + extra items into a single DB
+const ITEMS_CONNAISSANCE_DB: Record<number, ItemConnaissanceR2C[]> = {
+  ...ITEMS_CONNAISSANCE_BASE,
+  ...ITEMS_CONNAISSANCE_EXTRA,
+};
+
 /**
  * Mapping par défaut : SDD officielle → items R2C les plus pertinents.
  * Utilisé quand une fiche SDD n'a pas de champ itemsR2C renseigné.
@@ -493,10 +500,6 @@ export const DEFAULT_SDD_TO_R2C_ITEMS: Record<number, number[]> = {
   328: [22, 23], 333: [182], 334: [155],
 };
 
-/**
- * Retourne les items de connaissance R2C pour une SDD donnée,
- * en se basant sur les numéros d'items R2C associés.
- */
 export function getItemsConnaissanceForSdd(itemsR2C: number[]): ItemConnaissanceR2C[] {
   const result: ItemConnaissanceR2C[] = [];
   for (const num of itemsR2C) {
@@ -508,16 +511,10 @@ export function getItemsConnaissanceForSdd(itemsR2C: number[]): ItemConnaissance
   return result;
 }
 
-/**
- * Retourne les numéros d'items R2C par défaut pour un numéro SDD donné.
- */
 export function getDefaultItemsR2CForSdd(sddNumero: number): number[] {
   return DEFAULT_SDD_TO_R2C_ITEMS[sddNumero] || [];
 }
 
-/**
- * Retourne tous les numéros d'items couverts dans la base
- */
 export function getCoveredItemNumbers(): number[] {
   return Object.keys(ITEMS_CONNAISSANCE_DB).map(Number);
 }
