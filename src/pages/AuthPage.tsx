@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Mail, Lock, Loader2 } from 'lucide-react';
+import { Mail, Lock, Loader2, Stethoscope } from 'lucide-react';
 
 export default function AuthPage() {
   const { user, loading } = useAuth();
@@ -81,14 +81,20 @@ export default function AuthPage() {
   return (
     <div className="flex items-center justify-center min-h-screen px-4 bg-background">
       <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
+        <div className="flex flex-col items-center gap-1 mb-4">
+          <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <Stethoscope className="h-7 w-7 text-primary" />
+          </div>
+          <span className="text-lg font-bold tracking-tight">MedContext</span>
+        </div>
+        <CardHeader className="text-center pt-0">
           <CardTitle className="text-xl">
             {mode === 'login' ? 'Connexion' : 'Inscription'}
           </CardTitle>
           <CardDescription>
             {mode === 'login'
-              ? 'Connectez-vous à votre compte MedContext'
-              : 'Créez votre compte MedContext'}
+              ? 'Connectez-vous à votre compte'
+              : 'Créez votre compte'}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
