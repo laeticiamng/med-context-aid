@@ -12,12 +12,14 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen,
+  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut,
 } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function SettingsPage() {
+  const { user, signOut } = useAuth();
   const [theme, setTheme] = useState<ThemeName>('glasses');
   const [lang, setLang] = useState('fr-FR');
   const [resetOpen, setResetOpen] = useState(false);
@@ -169,6 +171,24 @@ export default function SettingsPage() {
 
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-4">
+          {/* Account */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <User className="h-4 w-4" /> Compte
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="text-sm">
+                <span className="text-muted-foreground">Connecté en tant que</span>
+                <p className="font-medium truncate">{user?.email}</p>
+              </div>
+              <Button variant="outline" className="w-full gap-2" onClick={signOut}>
+                <LogOut className="h-4 w-4" /> Se déconnecter
+              </Button>
+            </CardContent>
+          </Card>
+
           {/* Theme */}
           <Card>
             <CardHeader className="pb-3">
