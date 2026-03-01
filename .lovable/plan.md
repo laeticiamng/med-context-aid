@@ -1,46 +1,56 @@
 
 
-# Generer une image OG 1200x630 via Lovable AI
+# Authentification email (inscription / connexion)
 
 ## Objectif
-Creer une image OG professionnelle au ratio 1200x630 pour le partage social (Twitter, LinkedIn, Facebook) en utilisant le modele de generation d'images Gemini.
+Ajouter un systeme d'authentification par email (inscription + connexion + deconnexion) sans table de profil supplementaire. L'utilisateur pourra se connecter pour une future synchronisation de ses donnees.
 
-## Approche
+## Architecture
 
-### Etape 1 -- Creer une edge function de generation
-Creer `supabase/functions/generate-og-image/index.ts` qui appelle l'API Lovable AI avec le modele `google/gemini-3-pro-image-preview` pour generer une banniere horizontale 1200x630.
+### 1. Page d'authentification (`src/pages/AuthPage.tsx`)
+- Formulaire unique avec deux modes : **Inscription** et **Connexion**
+- Champs : email + mot de passe
+- Lien "Mot de passe oublie" declenchant `resetPasswordForEmail`
+- Toggle entre les deux modes
+- Style coherent avec le theme existant (cards, boutons)
 
-Prompt de generation :
-- Banniere horizontale sombre (fond gradient bleu marine vers violet)
-- Logo "MedContext" en texte blanc moderne
-- Stethoscope stylise cyan/turquoise
-- Texte secondaire "Preparation ECOS -- 356 SDD R2C"
-- Style flat, professionnel, medical
+### 2. Page de reinitialisation de mot de passe (`src/pages/ResetPasswordPage.tsx`)
+- Accessible via `/reset-password`
+- Detecte le token `type=recovery` dans le hash URL
+- Formulaire pour saisir le nouveau mot de passe
+- Appelle `supabase.auth.updateUser({ password })`
 
-La fonction retourne l'image en base64.
+### 3. Hook d'authentification (`src/hooks/use-auth.ts`)
+- Context React fournissant `user`, `session`, `loading`, `signOut`
+- Ecoute `onAuthStateChange` pour maintenir l'etat de session
+- Wrap de l'app entiere via un `AuthProvider`
 
-### Etape 2 -- Page admin temporaire pour declencher la generation
-Creer un composant temporaire `src/components/GenerateOgImage.tsx` accessible depuis la page Settings. Ce composant :
-1. Appelle la edge function
-2. Affiche un apercu de l'image generee
-3. Fournit un lien de telechargement pour sauvegarder le PNG
+### 4. Integration dans l'application
+- **App.tsx** : wrapper `AuthProvider` autour de l'app
+- **Routes** : ajouter `/auth` et `/reset-password`
+- **Pages protegees** : les pages applicatives (`/ecoute`, `/fiches`, etc.) redirigent vers `/auth` si non connecte
+- **SettingsPage** : ajouter une carte "Compte" affichant l'email et un bouton de deconnexion
+- **BottomTabs** : inchange (visible uniquement quand connecte)
 
-### Etape 3 -- Mettre a jour le fichier statique
-Une fois l'image generee et validee, la telecharger et la remplacer dans `public/og-image.png`.
+### 5. Routing
+- `/auth` -- page publique (inscription/connexion)
+- `/reset-password` -- page publique (reinitialisation)
+- `/` -- landing page publique
+- Toutes les autres routes -- protegees (redirect vers `/auth`)
 
 ## Detail technique
 
 ### Fichiers crees
-- `supabase/functions/generate-og-image/index.ts` -- edge function de generation via Gemini image
-- `src/components/GenerateOgImage.tsx` -- UI temporaire pour declencher et previsualiser
+- `src/pages/AuthPage.tsx` -- formulaire inscription/connexion
+- `src/pages/ResetPasswordPage.tsx` -- formulaire nouveau mot de passe
+- `src/hooks/use-auth.ts` -- contexte et hook d'authentification
 
 ### Fichiers modifies
-- `supabase/config.toml` -- ajout de la config pour la nouvelle function (verify_jwt = false)
-- `src/pages/SettingsPage.tsx` -- ajout du bouton de generation (temporaire)
+- `src/App.tsx` -- ajout AuthProvider, routes `/auth` et `/reset-password`, protection des routes
+- `src/pages/SettingsPage.tsx` -- ajout carte "Compte" avec email + deconnexion
 
-### Processus
-1. Deployer la edge function
-2. Appuyer sur le bouton dans Settings pour generer l'image
-3. Previsualiser et telecharger le PNG
-4. Remplacer `public/og-image.png` avec le fichier telecharge
-5. Supprimer la edge function et le composant temporaire apres usage
+### Points cles
+- Pas de table profil (utilisation de `auth.users` uniquement)
+- Confirmation email activee par defaut (pas d'auto-confirm)
+- Redirect URL pour le reset : `window.location.origin + '/reset-password'`
+- `onAuthStateChange` configure AVANT `getSession()` pour eviter les race conditions
