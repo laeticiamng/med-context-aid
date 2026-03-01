@@ -521,6 +521,11 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['hémorroïdaire', 5],
   ['pathologie hémorroïdaire', 5],
 
+  // ── Remapping corrigé par vérification manuelle ──
+  ['œdème du visage', 151],
+  ['oedème du visage', 151],
+  ['gonflement du visage', 151],
+
   // ── Termes cliniques courants non couverts ──
   ['ectoparasitose', 263],
   ['gale', 263],
