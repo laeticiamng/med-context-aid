@@ -34,8 +34,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     // ═══════════════════════════════════════════
 
     sdd({
-      numero: 1,
-      titre: 'Douleur thoracique aiguë et chronique',
+      numero: 161,
+      titre: 'Douleur thoracique',
       tags: ['douleur', 'thorax', 'angor', 'stable', 'chronique'],
       abreviations: ['ECG', 'EE'],
       resumeRapide: 'Angor stable = douleur thoracique d\'effort, reproductible, cédant au repos/trinitrine. Bilan : ECG repos + épreuve d\'effort. Traitement : BB + statine + aspirine + contrôle FRCV.',
@@ -50,12 +50,12 @@ export function buildAdditionalSddData(): FicheSDD[] {
       domainesECOS: ['Entretien / Interrogatoire', 'Stratégie diagnostique'],
       specialites: ['Cardiologie'],
       difficulte: 2, tombabilite: 'moyenne',
-      scenariosExemples: [scenario({ id: 'sdd1-s1', titre: 'Angor d\'effort chez un patient de 60 ans', sddPrincipale: 1, consigneEtudiant: 'M. Bernard, 60 ans, consulte pour douleur thoracique à l\'effort depuis 3 mois. Interrogez-le et proposez une stratégie diagnostique.', correctionDetaillee: 'Interroger FRCV, caractériser la douleur, ECG repos, épreuve d\'effort, traitement de fond.', grilleEvaluation: [{ description: 'Caractérise la douleur', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Recherche les FRCV', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Prescrit épreuve d\'effort', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Communication adaptée', points: 2, section: 'communication', obligatoire: false }] })],
+      scenariosExemples: [scenario({ id: 'sdd161-s2', titre: 'Angor d\'effort chez un patient de 60 ans', sddPrincipale: 161, consigneEtudiant: 'M. Bernard, 60 ans, consulte pour douleur thoracique à l\'effort depuis 3 mois. Interrogez-le et proposez une stratégie diagnostique.', correctionDetaillee: 'Interroger FRCV, caractériser la douleur, ECG repos, épreuve d\'effort, traitement de fond.', grilleEvaluation: [{ description: 'Caractérise la douleur', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Recherche les FRCV', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Prescrit épreuve d\'effort', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Communication adaptée', points: 2, section: 'communication', obligatoire: false }] })],
     }),
 
     sdd({
-      numero: 2,
-      titre: 'Œdèmes des membres inférieurs',
+      numero: 54,
+      titre: 'Oedème localisé ou diffus',
       tags: ['œdème', 'OMI', 'insuffisance cardiaque', 'TVP', 'syndrome néphrotique'],
       abreviations: ['IC', 'TVP', 'BNP', 'EPP'],
       resumeRapide: 'OMI = bilatéral (IC, cirrhose, néphrotique, médicaments) vs unilatéral (TVP, érysipèle, compression). Bilan : BNP, albuminémie, bilan rénal, écho-doppler veineux si unilatéral.',
@@ -74,7 +74,7 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 15,
+      numero: 138,
       titre: 'Anomalie de la vision',
       tags: ['baisse acuité visuelle', 'BAV', 'œil rouge', 'diplopie', 'OACR', 'OVCR'],
       abreviations: ['BAV', 'OACR', 'OVCR', 'DMLA', 'GFA'],
@@ -92,8 +92,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 28,
-      titre: 'Douleur des membres et des extrémités',
+      numero: 71,
+      titre: 'Douleur d\'un membre',
       tags: ['ischémie aiguë', 'TVP', 'artériopathie', 'douleur membre', 'AOMI'],
       abreviations: ['AOMI', 'IPS', 'TVP'],
       resumeRapide: 'Douleur du membre = éliminer ischémie aiguë (6P : Pain, Pâleur, Pouls absent, Paralysie, Paresthésie, Perishing cold) et TVP (score de Wells). AOMI = claudication intermittente, IPS < 0.9.',
@@ -137,8 +137,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 52,
-      titre: 'Confusion mentale / Troubles du comportement',
+      numero: 119,
+      titre: 'Confusion mentale / désorientation',
       tags: ['confusion', 'délirium', 'agitation', 'désorientation', 'syndrome confusionnel'],
       abreviations: ['CAM', 'DTS'],
       resumeRapide: 'Confusion = trouble de la vigilance + désorientation temporo-spatiale, d\'installation aiguë. Toujours chercher une cause organique : infection, métabolique, iatrogénie, rétention urinaire, fécalome, douleur. Globe vésical et TR systématiques chez le sujet âgé.',
@@ -167,7 +167,7 @@ export function buildAdditionalSddData(): FicheSDD[] {
       domainesECOS: ['Examen clinique', 'Stratégie diagnostique'],
       specialites: ['Gériatrie', 'Médecine d\'urgence', 'Neurologie'],
       difficulte: 3, tombabilite: 'haute',
-      scenariosExemples: [scenario({ id: 'sdd52-s1', titre: 'Confusion chez un patient âgé hospitalisé', sddPrincipale: 52, consigneEtudiant: 'M. Moreau, 82 ans, hospitalisé pour pneumopathie, est trouvé confus et agité à 3h du matin. Il arrache sa perfusion. Prenez en charge cette situation.', correctionDetaillee: 'Évaluer Glasgow, constantes, globe vésical, fécalome, glycémie, iatrogénie. Rassurer, lumière tamisée, pas de contention physique en 1ère intention.', grilleEvaluation: [{ description: 'Prend les constantes', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Recherche globe vésical', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Vérifie la glycémie', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Revoit les médicaments', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Approche non pharmacologique d\'abord', points: 3, section: 'communication', obligatoire: true }] })],
+      scenariosExemples: [scenario({ id: 'sdd119-s1', titre: 'Confusion chez un patient âgé hospitalisé', sddPrincipale: 119, consigneEtudiant: 'M. Moreau, 82 ans, hospitalisé pour pneumopathie, est trouvé confus et agité à 3h du matin. Il arrache sa perfusion. Prenez en charge cette situation.', correctionDetaillee: 'Évaluer Glasgow, constantes, globe vésical, fécalome, glycémie, iatrogénie. Rassurer, lumière tamisée, pas de contention physique en 1ère intention.', grilleEvaluation: [{ description: 'Prend les constantes', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Recherche globe vésical', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Vérifie la glycémie', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Revoit les médicaments', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Approche non pharmacologique d\'abord', points: 3, section: 'communication', obligatoire: true }] })],
     }),
 
     sdd({
@@ -190,8 +190,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 74,
-      titre: 'Adénopathie(s)',
+      numero: 16,
+      titre: 'Adénopathies uniques ou multiples',
       tags: ['adénopathie', 'ganglion', 'lymphome', 'métastase', 'ADP'],
       abreviations: ['ADP', 'NFS', 'LDH'],
       resumeRapide: 'ADP = chercher une cause infectieuse (locale/générale), inflammatoire ou tumorale (lymphome, métastase). ADP > 2 cm, dure, fixée, sus-claviculaire = suspect. Biopsie-exérèse si > 3 sem sans explication.',
@@ -210,7 +210,7 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 89,
+      numero: 121,
       titre: 'Déficit neurologique sensitif et/ou moteur',
       tags: ['déficit neurologique', 'AVC', 'hémiplégie', 'parésie', 'NIHSS', 'thrombolyse'],
       abreviations: ['AVC', 'AIT', 'NIHSS', 'IRM'],
@@ -244,12 +244,12 @@ export function buildAdditionalSddData(): FicheSDD[] {
       specialites: ['Neurologie', 'Médecine d\'urgence'],
       itemsR2C: [335, 336],
       difficulte: 4, tombabilite: 'haute',
-      scenariosExemples: [scenario({ id: 'sdd89-s1', titre: 'AVC ischémique aigu', sddPrincipale: 89, domainePrincipal: 'Urgence vitale', consigneEtudiant: 'Mme Petit, 72 ans, ACFA connue, présente une hémiplégie droite brutale avec aphasie depuis 1h30. Prenez en charge cette urgence.', correctionDetaillee: 'Alerte UNV, NIHSS, IRM diffusion, thrombolyse IV si pas de CI, monitoring, pas d\'antihypertenseur sauf seuils.', grilleEvaluation: [{ description: 'Note l\'heure de début', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Alerte neuro-vasculaire', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'NIHSS', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Prescrit IRM en urgence', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Évoque la thrombolyse', points: 3, section: 'aptitudes_cliniques', obligatoire: true }] })],
+      scenariosExemples: [scenario({ id: 'sdd121-s1', titre: 'AVC ischémique aigu', sddPrincipale: 121, domainePrincipal: 'Urgence vitale', consigneEtudiant: 'Mme Petit, 72 ans, ACFA connue, présente une hémiplégie droite brutale avec aphasie depuis 1h30. Prenez en charge cette urgence.', correctionDetaillee: 'Alerte UNV, NIHSS, IRM diffusion, thrombolyse IV si pas de CI, monitoring, pas d\'antihypertenseur sauf seuils.', grilleEvaluation: [{ description: 'Note l\'heure de début', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Alerte neuro-vasculaire', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'NIHSS', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Prescrit IRM en urgence', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Évoque la thrombolyse', points: 3, section: 'aptitudes_cliniques', obligatoire: true }] })],
     }),
 
     sdd({
-      numero: 102,
-      titre: 'Douleur lombaire',
+      numero: 36,
+      titre: 'Douleur de la région lombaire',
       tags: ['lombalgie', 'sciatique', 'cruralgie', 'hernie discale', 'canal lombaire étroit'],
       abreviations: ['IRM', 'EMG'],
       resumeRapide: 'Lombalgie = rechercher les drapeaux rouges (syndrome de la queue de cheval, fracture, infection, tumeur). Sciatique L5 ou S1 par hernie discale : repos relatif, antalgiques, IRM si > 6 semaines ou drapeau rouge.',
@@ -267,8 +267,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 115,
-      titre: 'Troubles de la miction',
+      numero: 97,
+      titre: 'Rétention aiguë d\'urines',
       tags: ['dysurie', 'rétention urinaire', 'globe vésical', 'incontinence', 'HBP'],
       abreviations: ['RAU', 'HBP', 'PSA', 'BU'],
       resumeRapide: 'Rétention aiguë d\'urine = globe vésical = sondage urinaire en urgence. Causes : HBP (homme > 50 ans), iatrogénie (anticholinergiques, morphiniques), neurologique. Rechercher le résidu post-mictionnel.',
@@ -282,7 +282,7 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 125,
+      numero: 165,
       titre: 'Palpitations',
       tags: ['palpitations', 'tachycardie', 'ACFA', 'flutter', 'TSV', 'WPW'],
       abreviations: ['ACFA', 'FA', 'TSV', 'TV', 'ECG'],
@@ -301,8 +301,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 141,
-      titre: 'Anomalie de la température corporelle : hypothermie',
+      numero: 45,
+      titre: 'Hypothermie',
       tags: ['hypothermie', 'température basse', 'réchauffement', 'T° < 35°C'],
       abreviations: [],
       resumeRapide: 'Hypothermie = T° < 35°C. Légère 32-35°C, modérée 28-32°C, sévère < 28°C (risque FV). Causes : exposition, endocrinien (hypothyroïdie), sepsis, intoxication. Réchauffement passif (couverture) ou actif (perfusion tiède, couverture chauffante).',
@@ -341,8 +341,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     // ═══════════════════════════════════════════
 
     sdd({
-      numero: 178,
-      titre: 'Anomalie de l\'hémogramme : anémie',
+      numero: 217,
+      titre: 'Baisse de l\'hémoglobine',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['anémie', 'NFS', 'hémoglobine', 'VGM', 'réticulocytes', 'carence martiale'],
       abreviations: ['NFS', 'VGM', 'CCMH', 'ferritine', 'B12'],
@@ -364,8 +364,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 185,
-      titre: 'Anomalie du bilan hépatique',
+      numero: 206,
+      titre: 'Élévation des transaminases sans cholestase',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['cytolyse', 'cholestase', 'transaminases', 'GGT', 'PAL', 'foie'],
       abreviations: ['ALAT', 'ASAT', 'GGT', 'PAL', 'TP'],
@@ -379,8 +379,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 196,
-      titre: 'Anomalie du ionogramme sanguin : dyskaliémie',
+      numero: 201,
+      titre: 'Dyskaliémie',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['kaliémie', 'hyperkaliémie', 'hypokaliémie', 'potassium', 'ECG'],
       abreviations: ['K+', 'ECG'],
@@ -403,8 +403,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 200,
-      titre: 'Anomalie du bilan thyroïdien',
+      numero: 194,
+      titre: 'Analyse du bilan thyroïdien',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['TSH', 'T4L', 'hypothyroïdie', 'hyperthyroïdie', 'thyroïde', 'Basedow'],
       abreviations: ['TSH', 'T4L', 'T3L'],
@@ -418,8 +418,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 203,
-      titre: 'Anomalie du bilan lipidique',
+      numero: 195,
+      titre: 'Analyse du bilan lipidique',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['dyslipidémie', 'cholestérol', 'LDL', 'HDL', 'triglycérides', 'statine'],
       abreviations: ['LDL-c', 'HDL-c', 'TG', 'EAL'],
@@ -433,8 +433,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 208,
-      titre: 'Anomalie de la créatininémie',
+      numero: 199,
+      titre: 'Créatinine augmentée',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['insuffisance rénale', 'créatinine', 'DFG', 'IRA', 'IRC', 'dialyse'],
       abreviations: ['IRA', 'IRC', 'DFG', 'MDRD', 'CKD-EPI'],
@@ -449,8 +449,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 215,
-      titre: 'Anomalie de la calcémie',
+      numero: 200,
+      titre: 'Dyscalcémie',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['calcémie', 'hypercalcémie', 'hypocalcémie', 'PTH', 'vitamine D'],
       abreviations: ['PTH', 'Ca²+', 'ECG'],
@@ -464,8 +464,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 224,
-      titre: 'Anomalie de l\'ECG',
+      numero: 185,
+      titre: 'Réalisation et interprétation d\'un ECG',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['ECG', 'électrocardiogramme', 'trouble du rythme', 'BAV', 'BBG', 'BBD', 'onde Q'],
       abreviations: ['ECG', 'BAV', 'BBG', 'BBD', 'FA', 'TV', 'FV'],
@@ -480,8 +480,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 231,
-      titre: 'Anomalie de la radiographie thoracique',
+      numero: 233,
+      titre: 'Identifier / reconnaître les différents examens d\'imagerie',
       famille: 'II', familleLabel: 'Données paracliniques',
       tags: ['radio thorax', 'radiographie', 'opacité', 'pneumothorax', 'pleurésie', 'cardiomégalie'],
       abreviations: ['RP', 'ICT'],
@@ -499,9 +499,9 @@ export function buildAdditionalSddData(): FicheSDD[] {
     // ═══════════════════════════════════════════
 
     sdd({
-      numero: 238,
-      titre: 'Découverte d\'une HTA',
-      famille: 'III', familleLabel: 'Prise en charge aiguë et chronique',
+      numero: 42,
+      titre: 'Hypertension artérielle',
+      famille: 'I', familleLabel: 'Symptômes et signes cliniques',
       tags: ['HTA', 'hypertension', 'pression artérielle', 'antihypertenseur', 'MAPA'],
       abreviations: ['HTA', 'PA', 'IEC', 'ARA2', 'IC', 'MAPA'],
       resumeRapide: 'HTA = PA ≥ 140/90 mmHg confirmée (MAPA ou automesure). Bilan de retentissement : rein (créatinine, BU), cœur (ECG, ETT), fond d\'œil. Traitement : RHD + monothérapie (IEC/ARA2, IC, diurétique). Objectif < 130/80 mmHg.',
@@ -518,13 +518,13 @@ export function buildAdditionalSddData(): FicheSDD[] {
       domainesECOS: ['Stratégie pertinente de prise en charge', 'Éducation et prévention'],
       specialites: ['Cardiologie', 'Médecine générale'],
       difficulte: 2, tombabilite: 'haute',
-      scenariosExemples: [scenario({ id: 'sdd238-s1', titre: 'Découverte fortuite d\'HTA', sddPrincipale: 238, domainePrincipal: 'Éducation et prévention', consigneEtudiant: 'M. Legrand, 52 ans, vient pour un certificat de sport. Vous découvrez une PA à 165/95 mmHg. Prenez en charge.', correctionDetaillee: 'Confirmation par automesure/MAPA, bilan de retentissement, RHD, monothérapie, objectifs, suivi.', grilleEvaluation: [{ description: 'Propose confirmation par MAPA/automesure', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Prescrit bilan de retentissement', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Explique les RHD', points: 3, section: 'communication', obligatoire: true }, { description: 'Annonce clairement le diagnostic', points: 2, section: 'communication', obligatoire: true }] })],
+      scenariosExemples: [scenario({ id: 'sdd42-s1', titre: 'Découverte fortuite d\'HTA', sddPrincipale: 42, domainePrincipal: 'Éducation et prévention', consigneEtudiant: 'M. Legrand, 52 ans, vient pour un certificat de sport. Vous découvrez une PA à 165/95 mmHg. Prenez en charge.', correctionDetaillee: 'Confirmation par automesure/MAPA, bilan de retentissement, RHD, monothérapie, objectifs, suivi.', grilleEvaluation: [{ description: 'Propose confirmation par MAPA/automesure', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Prescrit bilan de retentissement', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Explique les RHD', points: 3, section: 'communication', obligatoire: true }, { description: 'Annonce clairement le diagnostic', points: 2, section: 'communication', obligatoire: true }] })],
     }),
 
     sdd({
-      numero: 245,
-      titre: 'Prescription d\'un régime diététique',
-      famille: 'III', familleLabel: 'Prise en charge aiguë et chronique',
+      numero: 324,
+      titre: 'Modification thérapeutique du mode de vie',
+      famille: 'IV', familleLabel: 'Prévention',
       tags: ['régime', 'diététique', 'nutrition', 'diabète', 'insuffisance rénale'],
       abreviations: ['IMC', 'RHD'],
       resumeRapide: 'Régime adapté à la pathologie : diabète (équilibré, IG bas), HTA (hyposodé < 6g/j), IRC (hypoprotidique, restriction K+), insuffisance cardiaque (restriction sodée + hydrique), dyslipidémie (méditerranéen), goutte (pauvre en purines).',
@@ -562,9 +562,9 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 265,
-      titre: 'Prise en charge d\'un arrêt cardiorespiratoire',
-      famille: 'III', familleLabel: 'Prise en charge aiguë et chronique',
+      numero: 38,
+      titre: 'État de mort apparente',
+      famille: 'I', familleLabel: 'Symptômes et signes cliniques',
       tags: ['ACR', 'arrêt cardiaque', 'réanimation', 'MCE', 'défibrillation', 'adrénaline'],
       abreviations: ['ACR', 'MCE', 'DSA', 'RCP', 'RACS'],
       resumeRapide: 'ACR = inconscient + pas de respiration normale → appeler le 15, MCE 100-120/min, 30:2, DSA dès que possible. Adrénaline 1mg/3min. Rechercher causes réversibles (4H/4T). Ne jamais interrompre le MCE.',
@@ -585,12 +585,12 @@ export function buildAdditionalSddData(): FicheSDD[] {
       domainesECOS: ['Urgence vitale', 'Procédure / Examen clinique et paraclinique'],
       specialites: ['Médecine d\'urgence', 'Réanimation'],
       difficulte: 4, tombabilite: 'haute',
-      scenariosExemples: [scenario({ id: 'sdd265-s1', titre: 'ACR intra-hospitalier', sddPrincipale: 265, domainePrincipal: 'Urgence vitale', consigneEtudiant: 'Vous êtes de garde. Un patient s\'effondre dans le couloir. Il est inconscient et ne respire pas. Prenez en charge.', correctionDetaillee: 'Appel à l\'aide, MCE immédiat, DSA, algorithme ACR, recherche causes réversibles.', grilleEvaluation: [{ description: 'Vérifie conscience et respiration', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Appelle le 15/réa', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'MCE immédiat', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Demande un DSA', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Adrénaline', points: 2, section: 'aptitudes_cliniques', obligatoire: true }] })],
+      scenariosExemples: [scenario({ id: 'sdd38-s1', titre: 'ACR intra-hospitalier', sddPrincipale: 38, domainePrincipal: 'Urgence vitale', consigneEtudiant: 'Vous êtes de garde. Un patient s\'effondre dans le couloir. Il est inconscient et ne respire pas. Prenez en charge.', correctionDetaillee: 'Appel à l\'aide, MCE immédiat, DSA, algorithme ACR, recherche causes réversibles.', grilleEvaluation: [{ description: 'Vérifie conscience et respiration', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Appelle le 15/réa', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'MCE immédiat', points: 3, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Demande un DSA', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Adrénaline', points: 2, section: 'aptitudes_cliniques', obligatoire: true }] })],
     }),
 
     sdd({
-      numero: 270,
-      titre: 'Prescription d\'une transfusion sanguine',
+      numero: 272,
+      titre: 'Prescrire et réaliser une transfusion sanguine',
       famille: 'III', familleLabel: 'Prise en charge aiguë et chronique',
       tags: ['transfusion', 'CGR', 'groupe sanguin', 'RAI', 'hémovigilance'],
       abreviations: ['CGR', 'PFC', 'CPA', 'RAI'],
@@ -604,8 +604,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 279,
-      titre: 'Prescription d\'une antibiothérapie',
+      numero: 255,
+      titre: 'Prescrire un anti-infectieux',
       famille: 'III', familleLabel: 'Prise en charge aiguë et chronique',
       tags: ['antibiotique', 'antibiothérapie', 'résistance', 'BMR', 'antibiogramme'],
       abreviations: ['ATB', 'BMR', 'CMI'],
@@ -633,8 +633,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 285,
-      titre: 'Prescription d\'un traitement anticoagulant',
+      numero: 248,
+      titre: 'Prescription et suivi d\'un traitement par anticoagulant et/ou anti-agrégant',
       famille: 'III', familleLabel: 'Prise en charge aiguë et chronique',
       tags: ['anticoagulant', 'AVK', 'AOD', 'héparine', 'INR', 'MTEV'],
       abreviations: ['AVK', 'AOD', 'HBPM', 'HNF', 'INR'],
@@ -661,8 +661,8 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 291,
-      titre: 'Suivi d\'un patient diabétique de type 2',
+      numero: 281,
+      titre: 'Prescription médicamenteuse, consultation de suivi et éducation d\'un patient diabétique de type 2',
       famille: 'III', familleLabel: 'Prise en charge aiguë et chronique',
       tags: ['diabète', 'HbA1c', 'suivi', 'complications', 'microangiopathie', 'macroangiopathie'],
       abreviations: ['HbA1c', 'DT2', 'FRCV', 'DFG'],
@@ -684,7 +684,7 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 298,
+      numero: 297,
       titre: 'Consultation de suivi en cancérologie',
       famille: 'III', familleLabel: 'Prise en charge aiguë et chronique',
       tags: ['cancer', 'suivi', 'rémission', 'rechute', 'effets secondaires chimiothérapie'],
@@ -703,7 +703,7 @@ export function buildAdditionalSddData(): FicheSDD[] {
     // ═══════════════════════════════════════════
 
     sdd({
-      numero: 302,
+      numero: 313,
       titre: 'Prévention des risques liés à l\'alcool',
       famille: 'IV', familleLabel: 'Prévention',
       tags: ['alcool', 'sevrage', 'délirium tremens', 'AUDIT', 'addiction'],
@@ -729,7 +729,7 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 312,
+      numero: 314,
       titre: 'Prévention des risques liés au tabac',
       famille: 'IV', familleLabel: 'Prévention',
       tags: ['tabac', 'sevrage tabagique', 'substituts nicotiniques', 'varénicline', 'BPCO'],
@@ -752,7 +752,7 @@ export function buildAdditionalSddData(): FicheSDD[] {
     }),
 
     sdd({
-      numero: 318,
+      numero: 322,
       titre: 'Vaccinations de l\'adulte et de l\'enfant',
       famille: 'IV', familleLabel: 'Prévention',
       tags: ['vaccination', 'vaccin', 'calendrier vaccinal', 'rappel', 'DTP', 'ROR'],
@@ -777,8 +777,8 @@ DTP, coqueluche, HIB, hépatite B, pneumocoque, méningocoque C, ROR (11 vaccins
     }),
 
     sdd({
-      numero: 322,
-      titre: 'Identification et prise en charge des victimes de violences',
+      numero: 317,
+      titre: 'Dépistage et prévention des violences faites aux femmes',
       famille: 'IV', familleLabel: 'Prévention',
       tags: ['violences', 'maltraitance', 'violences conjugales', 'signalement', 'certificat médical'],
       abreviations: ['ITT'],
@@ -795,7 +795,7 @@ DTP, coqueluche, HIB, hépatite B, pneumocoque, méningocoque C, ROR (11 vaccins
       domainesECOS: ['Annonce et information du patient', 'Communication interprofessionnelle'],
       specialites: ['Médecine générale', 'Médecine légale', 'Pédiatrie'],
       difficulte: 3, tombabilite: 'haute',
-      scenariosExemples: [scenario({ id: 'sdd322-s1', titre: 'Suspicion de violences conjugales', sddPrincipale: 322, domainePrincipal: 'Annonce et information du patient', consigneEtudiant: 'Mme Dubois, 35 ans, consulte pour des douleurs abdominales. Vous remarquez des ecchymoses sur les bras. Gérez cette situation.', correctionDetaillee: 'Éloigner le conjoint, poser la question directement, certificat descriptif, évaluer le danger, proposer ressources, signalement si enfants exposés.', grilleEvaluation: [{ description: 'Entretien seul(e)', points: 3, section: 'communication', obligatoire: true }, { description: 'Pose la question des violences', points: 3, section: 'communication', obligatoire: true }, { description: 'Rédige un certificat descriptif', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Évalue le danger', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Propose des ressources', points: 2, section: 'communication', obligatoire: false }] })],
+      scenariosExemples: [scenario({ id: 'sdd317-s1', titre: 'Suspicion de violences conjugales', sddPrincipale: 317, domainePrincipal: 'Annonce et information du patient', consigneEtudiant: 'Mme Dubois, 35 ans, consulte pour des douleurs abdominales. Vous remarquez des ecchymoses sur les bras. Gérez cette situation.', correctionDetaillee: 'Éloigner le conjoint, poser la question directement, certificat descriptif, évaluer le danger, proposer ressources, signalement si enfants exposés.', grilleEvaluation: [{ description: 'Entretien seul(e)', points: 3, section: 'communication', obligatoire: true }, { description: 'Pose la question des violences', points: 3, section: 'communication', obligatoire: true }, { description: 'Rédige un certificat descriptif', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Évalue le danger', points: 2, section: 'aptitudes_cliniques', obligatoire: true }, { description: 'Propose des ressources', points: 2, section: 'communication', obligatoire: false }] })],
     }),
 
     // ═══════════════════════════════════════════
@@ -835,8 +835,8 @@ DTP, coqueluche, HIB, hépatite B, pneumocoque, méningocoque C, ROR (11 vaccins
     }),
 
     sdd({
-      numero: 335,
-      titre: 'Situations sanitaires exceptionnelles',
+      numero: 346,
+      titre: 'Situation sanitaire exceptionnelle',
       famille: 'V', familleLabel: 'Situations diverses',
       tags: ['catastrophe', 'attentat', 'plan blanc', 'NRBC', 'triage', 'afflux massif'],
       abreviations: ['NRBC', 'PMA', 'DSM'],
@@ -866,8 +866,8 @@ DTP, coqueluche, HIB, hépatite B, pneumocoque, méningocoque C, ROR (11 vaccins
     }),
 
     sdd({
-      numero: 352,
-      titre: 'Identification d\'un décès et prise en charge',
+      numero: 337,
+      titre: 'Identification, prise en soin et suivi d\'un patient en situation palliative',
       famille: 'V', familleLabel: 'Situations diverses',
       tags: ['décès', 'certificat de décès', 'mort', 'obstacle médico-légal', 'don d\'organes'],
       abreviations: [],

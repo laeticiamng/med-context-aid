@@ -40,10 +40,11 @@ async function initSddData() {
     // Already seeded — just run audit
     const existing = await db.fichesSDD.toArray();
     const { report } = deduplicateAndAudit(existing);
-    if (report.missing.length > 0 || report.duplicates.length > 0) {
+    if (report.missing.length > 0 || report.duplicates.length > 0 || report.contentMismatches > 0) {
       const msg = [
         report.missing.length > 0 ? `⚠️ ${report.missing.length} SDD manquantes` : '',
         report.duplicates.length > 0 ? `🔄 ${report.duplicates.length} doublons détectés` : '',
+        report.contentMismatches > 0 ? `🚫 ${report.contentMismatches} SDD avec contenu incohérent` : '',
         'Réinitialisez la base dans Paramètres pour corriger.',
       ].filter(Boolean).join('\n');
       toast.warning(msg, { duration: 6000 });
@@ -88,9 +89,11 @@ async function initSddData() {
     parts.push(`🔄 ${report.duplicates.length} doublons fusionnés`);
   if (report.titlesUpdated > 0)
     parts.push(`📝 ${report.titlesUpdated} titres corrigés (réf. officielle)`);
+  if (report.contentMismatches > 0)
+    parts.push(`🚫 ${report.contentMismatches} SDD vidées (contenu incohérent avec le titre officiel)`);
   if (stubs.length > 0)
     parts.push(`⚠️ ${stubs.length} SDD créées comme fiches minimales`);
-  if (report.missing.length === 0 && report.duplicates.length === 0)
+  if (report.missing.length === 0 && report.duplicates.length === 0 && report.contentMismatches === 0)
     parts.push('🎯 Base complète, aucun trou ni doublon');
   toast.success(parts.join('\n'), { duration: 8000 });
 }

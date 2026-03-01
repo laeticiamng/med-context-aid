@@ -218,7 +218,7 @@ export function buildEcosSeedData(): FicheSDD[] {
 
     // ─── SDD 17 — Douleur thoracique ───
     sdd({
-      numero: 17,
+      numero: 161,
       titre: 'Douleur thoracique',
       famille: 'I',
       tags: ['douleur thoracique', 'SCA', 'EP', 'dissection', 'pneumothorax', 'péricardite'],
@@ -314,7 +314,7 @@ export function buildEcosSeedData(): FicheSDD[] {
       tombabilite: 'haute',
       scenariosExemples: [scenario({
         id: 'sdd17-s1', titre: 'Douleur thoracique aiguë aux urgences',
-        sddPrincipale: 17, domainePrincipal: 'Stratégie diagnostique',
+        sddPrincipale: 161, domainePrincipal: 'Stratégie diagnostique',
         consigneEtudiant: 'Vous recevez aux urgences M. Martin, 58 ans, tabagique, pour douleur thoracique constrictive irradiant au bras gauche depuis 2h. Prenez en charge ce patient.',
         specialite: 'Cardiologie', difficulte: 4, tags: ['SCA', 'douleur thoracique'],
         grilleEvaluation: [
@@ -427,7 +427,7 @@ export function buildEcosSeedData(): FicheSDD[] {
 
     // ─── SDD 21 — Dyspnée ───
     sdd({
-      numero: 21,
+      numero: 162,
       titre: 'Dyspnée',
       famille: 'I',
       tags: ['dyspnée', 'essoufflement', 'détresse respiratoire', 'OAP', 'asthme', 'BPCO'],
@@ -509,7 +509,7 @@ export function buildEcosSeedData(): FicheSDD[] {
 
     // ─── SDD 35 — Céphalée ───
     sdd({
-      numero: 35,
+      numero: 118,
       titre: 'Céphalée',
       famille: 'I',
       tags: ['céphalée', 'migraine', 'méningite', 'hémorragie méningée', 'HSA', 'HTIC'],
@@ -592,8 +592,8 @@ export function buildEcosSeedData(): FicheSDD[] {
 
     // ─── SDD 62 — Troubles de la marche / chutes ───
     sdd({
-      numero: 62,
-      titre: 'Troubles de la marche et de l\'équilibre / Chutes chez le sujet âgé',
+      numero: 27,
+      titre: 'Chute de la personne âgée',
       famille: 'I',
       tags: ['chute', 'trouble marche', 'équilibre', 'personne âgée', 'fracture col fémoral'],
       abreviations: ['FRCF', 'OMI'],
@@ -668,7 +668,7 @@ export function buildEcosSeedData(): FicheSDD[] {
 
     // ─── SDD 190 — Anomalie de la glycémie ───
     sdd({
-      numero: 190,
+      numero: 208,
       titre: 'Anomalie de la glycémie',
       famille: 'II',
       familleLabel: 'Données paracliniques',
@@ -726,10 +726,10 @@ export function buildEcosSeedData(): FicheSDD[] {
 
     // ─── SDD 259 — Prise en charge d'une plaie ───
     sdd({
-      numero: 259,
-      titre: 'Évaluation et prise en charge d\'une plaie',
-      famille: 'III',
-      familleLabel: 'Prise en charge aiguë et chronique',
+      numero: 170,
+      titre: 'Plaie',
+      famille: 'I',
+      familleLabel: 'Symptômes et signes cliniques',
       tags: ['plaie', 'suture', 'parage', 'tétanos', 'antibiothérapie', 'SAT-VAT'],
       abreviations: ['SAT', 'VAT'],
       synonymes: ['blessure', 'coupure', 'lacération'],
@@ -783,8 +783,8 @@ export function buildEcosSeedData(): FicheSDD[] {
 
     // ─── SDD 306 — Dépistage des cancers ───
     sdd({
-      numero: 306,
-      titre: 'Dépistage des cancers',
+      numero: 303,
+      titre: 'Prévention / dépistage des cancers de l\'adulte',
       famille: 'IV',
       familleLabel: 'Prévention',
       tags: ['dépistage', 'cancer', 'mammographie', 'frottis', 'coloscopie', 'PSA'],
@@ -840,8 +840,8 @@ export function buildEcosSeedData(): FicheSDD[] {
 
     // ─── SDD 339 — Refus de soins et opposition ───
     sdd({
-      numero: 339,
-      titre: 'Refus de soins, opposition et obstruction aux soins',
+      numero: 343,
+      titre: 'Refus de traitement et de prise en charge recommandés',
       famille: 'V',
       familleLabel: 'Situations diverses',
       tags: ['refus de soins', 'consentement', 'opposition', 'éthique', 'autonomie'],
@@ -895,8 +895,8 @@ export function buildEcosSeedData(): FicheSDD[] {
       difficulte: 3,
       tombabilite: 'haute',
       scenariosExemples: [scenario({
-        id: 'sdd339-s1', titre: 'Refus de transfusion (Témoin de Jéhovah)',
-        sddPrincipale: 339,
+        id: 'sdd343-s1', titre: 'Refus de transfusion (Témoin de Jéhovah)',
+        sddPrincipale: 343,
         domainePrincipal: 'Annonce et information du patient',
         domaineSecondaire: 'Communication interprofessionnelle',
         consigneEtudiant: 'Mme Duval, 45 ans, Témoin de Jéhovah, est hospitalisée pour une anémie sévère (Hb 5 g/dL) post-opératoire. Elle refuse la transfusion sanguine. Gérez cette situation.',
