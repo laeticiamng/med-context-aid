@@ -123,7 +123,7 @@ export interface CritereGrille {
   section: 'aptitudes_cliniques' | 'communication';
   obligatoire: boolean;
   conseil?: string;
-  // Pour communication : évaluation sur 5 niveaux (insuffisant à remarquable)
+  // Pour communication : évaluation sur 3 niveaux (insuffisant / satisfaisant / remarquable)
   // Pour aptitudes_cliniques : binaire (observé = 1, non observé = 0)
 }
 
