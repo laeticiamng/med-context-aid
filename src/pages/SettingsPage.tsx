@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { db, getSetting, setSetting } from '@/lib/db';
 import { rebuildAllIndices } from '@/lib/indexing';
 import { THEMES, ThemeName, applyTheme, setupAutoThemeListener } from '@/lib/themes';
+import { Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -18,6 +19,14 @@ import {
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
+
+const THEME_PREVIEW_COLORS: Record<ThemeName, { bg: string; fg: string; card: string; border: string; primary: string; primaryFg: string; muted: string }> = {
+  auto: { bg: '#f5f5f5', fg: '#1a1a2e', card: '#ffffff', border: '#e2e8f0', primary: '#4a90d9', primaryFg: '#ffffff', muted: '#94a3b8' },
+  standard: { bg: '#ffffff', fg: '#0a1628', card: '#ffffff', border: '#e2e8f0', primary: '#1a1a2e', primaryFg: '#f0f4f8', muted: '#94a3b8' },
+  dark: { bg: '#191b1f', fg: '#dfe3ea', card: '#21242a', border: '#2d3039', primary: '#5b8dd9', primaryFg: '#191b1f', muted: '#6b7280' },
+  glasses: { bg: '#0a0a0a', fg: '#00ff41', card: '#121212', border: '#1a3a1a', primary: '#00ff41', primaryFg: '#0a0a0a', muted: '#888888' },
+  clinique: { bg: '#1c2a42', fg: '#f0f4f8', card: '#243352', border: '#2e3f5c', primary: '#f0f4f8', primaryFg: '#1c2a42', muted: '#7a8baa' },
+};
 
 export default function SettingsPage() {
   const { user, signOut, syncStatus, syncProgress, lastSyncedAt, triggerSync } = useAuth();
@@ -254,18 +263,53 @@ export default function SettingsPage() {
                 <Palette className="h-4 w-4" /> Thème visuel
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              {THEMES.map(t => (
-                <button
-                  key={t.id}
-                  className={`w-full text-left px-3 py-2 rounded-md border text-sm transition-colors ${
-                    theme === t.id ? 'border-primary bg-primary/10' : 'border-border hover:bg-accent'
-                  }`}
-                  onClick={() => changeTheme(t.id)}
-                >
-                  {t.label}
-                </button>
-              ))}
+            <CardContent className="grid grid-cols-2 gap-2">
+              {THEMES.map(t => {
+                const colors = THEME_PREVIEW_COLORS[t.id];
+                return (
+                  <button
+                    key={t.id}
+                    className={`relative rounded-lg border-2 overflow-hidden transition-all ${
+                      theme === t.id ? 'border-primary ring-2 ring-primary/30' : 'border-border hover:border-muted-foreground/40'
+                    }`}
+                    onClick={() => changeTheme(t.id)}
+                  >
+                    {/* Mini preview */}
+                    <div
+                      className="p-2 space-y-1.5"
+                      style={{ backgroundColor: colors.bg }}
+                    >
+                      {/* Header bar */}
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: colors.primary }} />
+                        <div className="h-1.5 rounded-full flex-1" style={{ backgroundColor: colors.fg, opacity: 0.7 }} />
+                      </div>
+                      {/* Card mock */}
+                      <div
+                        className="rounded p-1.5 space-y-1"
+                        style={{ backgroundColor: colors.card, border: `1px solid ${colors.border}` }}
+                      >
+                        <div className="h-1.5 w-3/4 rounded-full" style={{ backgroundColor: colors.fg, opacity: 0.5 }} />
+                        <div className="h-1 w-1/2 rounded-full" style={{ backgroundColor: colors.muted }} />
+                      </div>
+                      {/* Button mock */}
+                      <div
+                        className="h-4 rounded flex items-center justify-center"
+                        style={{ backgroundColor: colors.primary }}
+                      >
+                        <div className="h-1 w-6 rounded-full" style={{ backgroundColor: colors.primaryFg }} />
+                      </div>
+                    </div>
+                    {/* Label */}
+                    <div className={`text-xs font-medium py-1.5 text-center ${
+                      theme === t.id ? 'text-primary' : 'text-muted-foreground'
+                    }`}>
+                      {t.id === 'auto' && <Monitor className="inline h-3 w-3 mr-1 -mt-0.5" />}
+                      {t.label}
+                    </div>
+                  </button>
+                );
+              })}
             </CardContent>
           </Card>
 
