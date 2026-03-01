@@ -126,6 +126,14 @@ const faqs = [
     q: "La répétition espacée, c'est quoi ?",
     a: "C'est un algorithme (SM-2) qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les SDD que vous maîtrisez moins bien reviennent plus souvent, optimisant ainsi votre mémorisation à long terme.",
   },
+  {
+    q: "Quelles sont les 5 familles de SDD ?",
+    a: "Les 356 SDD sont classées en 5 familles : symptômes et signes cliniques, données paracliniques, prise en charge aiguë et chronique, prévention et dépistage, et situations diverses (urgence, éthique, annonce…).",
+  },
+  {
+    q: "Comment fonctionne la gamification ?",
+    a: "MedContext attribue des points d'XP et des badges à chaque révision, station ECOS terminée ou série de jours consécutifs. Un classement et des défis hebdomadaires stimulent la régularité et la progression.",
+  },
 ];
 
 const fadeUp = {
