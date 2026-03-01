@@ -48,7 +48,9 @@ export function SddDetailView({ sdd, onBack }: Props) {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       await db.fichesSDD.update(sdd.id, { ...data, sourceValidation: 'ia_enrichi' });
-      toast.success(`SDD ${sdd.numero} enrichie avec succès ! Rechargez pour voir les changements.`);
+      toast.success(`SDD ${sdd.numero} enrichie avec succès !`);
+      // Force reload by going back and re-opening
+      onBack();
     } catch (e: any) {
       toast.error(e.message || 'Erreur lors de l\'enrichissement');
     } finally {
