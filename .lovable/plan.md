@@ -1,88 +1,116 @@
 
+# Ajout des attendus d'apprentissage, competences generiques et items de connaissance R2C
 
-# Plan : ECOS Excellence -- Les 5 fonctionnalites prioritaires pour 20/20
+## Contexte
 
-Ce plan cible les 5 actions a plus fort impact direct sur ta note ECOS, dans l'ordre de priorite que tu as defini.
+Actuellement, chaque fiche SDD stocke uniquement `itemsR2C: number[]` (liste de numeros d'items) sans aucun detail. Il manque :
 
----
+1. **Attendus d'apprentissage** par famille de SDD (ce que l'etudiant doit savoir faire pour chaque SDD)
+2. **Competences generiques** (clinicien, communicateur, cooperateur, acteur de sante publique, praticien reflexif, scientifique, responsable ethique/deontologique)
+3. **Items de connaissance** (Rang A et Rang B) -- les lignes detaillees de connaissances du referentiel R2C rattachees a chaque item
 
-## 1. Repetition espacee intelligente (Spaced Repetition)
+Le referentiel officiel (Annexe 1 de l'arrete du 8 avril 2013 modifie) structure les items par domaines avec des tableaux Rang/Rubrique/Intitule. Chaque SDD est liee a un ou plusieurs items R2C, et chaque item contient des dizaines d'items de connaissance.
 
-**Objectif** : Les SDD mal maitrisees reviennent automatiquement plus souvent en revision flash.
+## Plan d'implementation
 
-- Ajouter les champs `easeFactor`, `interval`, `nextReviewDate` au type `FicheSDD` et a la DB (version 4 de Dexie)
-- Implementer l'algorithme SM-2 (SuperMemo) dans un nouveau fichier `src/lib/spaced-repetition.ts`
-- Modifier `EcosFlashReview.tsx` pour ajouter un mode "Repetition espacee" : filtre automatiquement les cartes dont `nextReviewDate <= aujourd'hui`, triees par urgence
-- Apres chaque evaluation (maitrisee / en cours / non vue), recalculer `interval` et `nextReviewDate`
-- Afficher dans le dashboard le nombre de cartes "a revoir aujourd'hui"
+### 1. Enrichir le modele de donnees (FicheSDD)
 
-## 2. Tableau de progression par competence officielle (10 domaines ECOS)
+Ajouter 3 nouveaux champs au type `FicheSDD` dans `src/lib/ecos-types.ts` :
 
-**Objectif** : Voir tes forces et faiblesses par domaine d'evaluation officiel.
+```typescript
+// Nouveaux champs R2C
+attendusApprentissage: string[];           // Ex: "Savoir diagnostiquer une fievre"
+competencesGeneriques: CompetenceGenerique[];
+itemsConnaissanceR2C: ItemConnaissanceR2C[];
+```
 
-- Enrichir `EcosDashboard.tsx` avec une section "Progression par domaine"
-- Pour chaque domaine ECOS (les 11 definis dans `DOMAINES_ECOS`), calculer :
-  - Nombre de SDD concernees (via `domainesECOS` de chaque fiche)
-  - Pourcentage maitrisees vs total
-  - Score moyen des stations d'entrainement liees
-- Afficher sous forme de barres horizontales avec code couleur (rouge/orange/vert)
-- Ajouter une section "Top 5 SDD les moins revisees" pour cibler les lacunes
+Ajouter de nouvelles interfaces :
 
-## 3. Mode station 8 minutes realiste avec timer sonore
+```typescript
+interface CompetenceGenerique {
+  code: string;  // 'clinicien' | 'communicateur' | etc.
+  label: string;
+}
 
-**Objectif** : Simuler le stress reel de l'examen avec feedback audio.
+interface ItemConnaissanceR2C {
+  itemNumero: number;     // N° de l'item R2C (1 a 367)
+  itemTitre: string;
+  rang: 'A' | 'B';
+  rubrique: string;       // Ex: "Definition", "Prise en charge"
+  intitule: string;       // Ex: "Connaitre la definition de..."
+}
+```
 
-- Modifier `EcosTraining.tsx` :
-  - Ajouter un son d'alerte a 2 minutes restantes (beep simple via `AudioContext` Web API, pas de fichier externe)
-  - Ajouter un son de fin de station a 0:00
-  - Timer visible en grand format avec changement de couleur progressif (vert > orange > rouge) -- deja partiellement implemente
-  - Vibration du telephone a 1 minute restante (via `navigator.vibrate` si disponible)
-- Ajouter un toggle "Mode examen realiste" dans le selecteur de mode qui active : son + vibration + interdiction de pause
+### 2. Mettre a jour Dexie (IndexedDB) -- version 5
 
-## 4. Export PDF "Je dis / Je fais / Je conclus"
+Dans `src/lib/db.ts`, ajouter une version 5 du schema pour supporter les nouveaux champs (pas besoin de nouvel index, les champs sont des arrays/objects stockes inline).
 
-**Objectif** : Generer une fiche de revision papier optimisee pour l'oralisation.
+### 3. Creer le referentiel R2C statique
 
-- Creer `src/lib/pdf-export.ts` utilisant la generation HTML-to-print (via `window.print()` avec CSS `@media print`)
-- Pour chaque SDD, generer un format structure :
-  - En-tete : numero, titre, famille, tombabilite
-  - "JE DIS" : phrases cles + annonce + communication
-  - "JE FAIS" : interrogatoire + examen + bilan + gestes
-  - "JE CONCLUS" : strategie diagnostique + traitement + surveillance + education
-  - Encadre : reflexes ECOS + pieges frequents
-- Ajouter un bouton "Exporter PDF" dans `SddDetailView.tsx`
-- Ajouter un bouton "Exporter tout le paquet" dans le dashboard pour impression batch
+Nouveau fichier `src/lib/r2c-referentiel.ts` contenant :
 
-## 5. Badge "Valide College" vs "Enrichi IA" par fiche
+- Les 7 **competences generiques** officielles avec leurs descriptions
+- Les **attendus d'apprentissage** par famille de SDD (extraits de l'arrete)
+- Un mapping **SDD -> Items R2C** avec pour chaque item ses lignes de connaissance Rang A/B
 
-**Objectif** : Transparence sur la source du contenu pour renforcer la confiance.
+Ce fichier sera volumineux mais necessaire pour un contenu 100% complet hors-ligne. On le structurera en 2 sous-fichiers si besoin :
+- `src/lib/r2c-competences.ts` -- les 7 competences + attendus par famille
+- `src/lib/r2c-items-connaissance.ts` -- mapping items -> connaissances Rang A/B
 
-- Ajouter un champ `sourceValidation: 'college' | 'ia_enrichi' | 'stub'` au type `FicheSDD`
-- Dans `sdd-audit.ts`, marquer les fiches issues des batches principaux comme `'college'` et les stubs comme `'stub'`
-- Afficher un badge visuel dans `SddDetailView.tsx` et dans les cartes de l'explorateur :
-  - Vert "Ref. College" pour les fiches validees
-  - Jaune "Enrichi IA" pour les contenus generes
-  - Gris "Minimal" pour les stubs
-- Ajouter un filtre par source dans l'explorateur SDD
+### 4. Enrichir le seed via l'edge function
 
----
+Modifier `supabase/functions/enrich-sdd/index.ts` pour que l'enrichissement IA genere egalement :
+- Les attendus d'apprentissage specifiques a la SDD
+- Les competences generiques mobilisees
+- Les items de connaissance Rang A et B rattaches
+
+Ajouter ces champs dans le schema `tools` de l'appel IA.
+
+### 5. Mettre a jour l'affichage dans SddDetailView
+
+Ajouter 3 nouvelles sections dans `src/components/ecos/SddDetailView.tsx` :
+
+- **Attendus d'apprentissage** -- liste a puces avec icone cible
+- **Competences generiques** -- badges colores pour chaque competence mobilisee
+- **Items de connaissance R2C** -- tableau Rang A (vert) / Rang B (bleu) groupes par rubrique, avec filtrage possible
+
+### 6. Mettre a jour le seed initial
+
+Modifier `src/hooks/use-sdd-seed.ts` pour :
+- Injecter les attendus/competences/items depuis le referentiel statique lors du seeding initial
+- Fusionner ces donnees avec les fiches existantes si la base est deja seedee
+
+### 7. Enrichir le Dashboard avec les nouvelles metriques
+
+Dans `src/components/ecos/EcosDashboard.tsx`, ajouter :
+- Progression par competence generique (7 barres)
+- Couverture des items Rang A vs Rang B
+
+### 8. Corriger le build error Dexie
+
+Le typecheck error `TS1540` dans `dexie.d.ts` sera corrige en ajoutant `skipLibCheck: true` dans `tsconfig.app.json`.
 
 ## Details techniques
 
-### Fichiers crees
-- `src/lib/spaced-repetition.ts` -- algorithme SM-2
-- `src/lib/pdf-export.ts` -- generation impression
+| Fichier | Action |
+|---------|--------|
+| `src/lib/ecos-types.ts` | Ajouter interfaces + champs au modele |
+| `src/lib/db.ts` | Version 5 schema Dexie |
+| `src/lib/r2c-competences.ts` | Nouveau -- 7 competences + attendus par famille |
+| `src/lib/r2c-items-connaissance.ts` | Nouveau -- mapping items R2C -> connaissances |
+| `supabase/functions/enrich-sdd/index.ts` | Enrichir le schema tool_call IA |
+| `src/components/ecos/SddDetailView.tsx` | 3 nouvelles sections UI |
+| `src/hooks/use-sdd-seed.ts` | Injection referentiel au seeding |
+| `src/components/ecos/EcosDashboard.tsx` | Metriques competences/items |
+| `tsconfig.app.json` | Fix skipLibCheck |
 
-### Fichiers modifies
-- `src/lib/ecos-types.ts` -- nouveaux champs (`easeFactor`, `interval`, `nextReviewDate`, `sourceValidation`)
-- `src/lib/db.ts` -- migration DB version 4 avec nouveaux index
-- `src/lib/sdd-audit.ts` -- attribution du champ `sourceValidation`
-- `src/components/ecos/EcosFlashReview.tsx` -- mode repetition espacee
-- `src/components/ecos/EcosDashboard.tsx` -- progression par domaine + cartes a revoir aujourd'hui
-- `src/components/ecos/EcosTraining.tsx` -- timer sonore + mode examen realiste
-- `src/components/ecos/SddDetailView.tsx` -- badge source + bouton export PDF
-- `src/pages/EcosPage.tsx` -- seeding avec `sourceValidation`
+## Sequencage
 
-### Dependances
-Aucune nouvelle dependance npm requise. Tout est realise avec les API web natives (AudioContext, navigator.vibrate, window.print, CSS @media print).
-
+1. Fix build error (tsconfig)
+2. Types + interfaces
+3. Referentiel statique (fichiers de donnees)
+4. Schema Dexie v5
+5. Seed hook
+6. Edge function enrichissement
+7. UI SddDetailView
+8. Dashboard metriques
