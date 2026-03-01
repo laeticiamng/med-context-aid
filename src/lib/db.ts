@@ -1,4 +1,4 @@
-import Dexie, { type Table } from 'dexie';
+import Dexie, { type Table } from 'dexie'; // patched types
 import type { FicheSDD, TrainingSession } from './ecos-types';
 
 export interface MedFiche {

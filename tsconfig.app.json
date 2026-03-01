@@ -14,7 +14,8 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "dexie": ["./src/typings/dexie.d.ts"]
     },
     "skipLibCheck": true,
     "strict": false,
@@ -22,5 +23,6 @@
     "types": ["vitest/globals"],
     "useDefineForClassFields": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["node_modules/dexie"]
 }
