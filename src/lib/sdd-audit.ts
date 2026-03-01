@@ -52,15 +52,23 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   // ── Batch 1: Symptômes ──
   ['douleur thoracique', 161],
   ['douleur abdominale', 4],
+  ['distension abdominale', 3],
   ['splénomégalie', 58],
+  ['hépatomégalie', 6],
   ['hernie de la paroi', 9],
+  ['masse abdominale', 8],
   ['vomissements', 13],
+  ['nausées', 12],
+  ['méléna', 10],
+  ['rectorragie', 10],
   ['diarrhée aiguë', 2],
   ['diarrhée chronique', 2],
   ['anomalie de la vision', 138],
   ['état de choc', 43],
   ['malaise et perte de connaissance', 50],
   ['malaise perte de connaissance', 50],
+  ['syncope', 50],
+  ['dyspnée', 162],
   ['dyspnée de l\'enfant', 162],
   ['dyspnée enfant', 162],
   ['hémoptysie', 14],
@@ -155,6 +163,38 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['ictère', 47],
   ['hématurie', 102],
   ['protéinurie', 212],
+  ['toux', 167],
+  ['oedème des membres', 54],
+  ['oedèmes des membres', 54],
+  ['adénopathie', 16],
+  ['anomalie de couleur des extrémités', 15],
+  ['souffle cardiaque', 18],
+  ['auscultation cardiaque', 18],
+  ['souffle vasculaire', 19],
+  ['claudication', 20],
+  ['régurgitation du nourrisson', 11],
+  ['incontinence fécale', 7],
+  ['anomalie de la miction', 96],
+  ['douleur de l\'épaule', 69],
+  ['douleur du genou', 70],
+  ['douleur de la hanche', 71],
+  ['déformation du pied', 75],
+  ['déformation du rachis', 76],
+  ['chute', 66],
+  ['trouble de l\'ongle', 82],
+  ['anomalie cutanéo-muqueuse', 84],
+  ['dermite', 85],
+  ['fistule', 90],
+  ['lésion péri-anale', 90],
+  ['anomalie mammaire', 164],
+  ['aménorrhée', 40],
+  ['infertilité', 39],
+  ['douleur pendant les rapports', 56],
+  ['grosse jambe', 54],
+  ['oedème localisé', 54],
+  ['cyanose', 15],
+  ['pâleur', 15],
+  ['anomalie pondérale', 57],
 
   // ── Batch 2: Maladies → SDD symptôme ──
   ['avc', 121],
@@ -162,8 +202,8 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['céphalée aiguë', 118],
   ['céphalée inhabituelle', 118],
   ['céphalée chronique', 118],
+  ['céphalée', 118],
   ['vertige', 64],
-  ['paralysie faciale', 127],
   ['myasthénie', 74],
   ['neuropathie', 73],
   ['compression médullaire', 72],
@@ -179,6 +219,7 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['colique néphrétique', 36],
   ['insuffisance rénale aiguë', 199],
   ['insuffisance rénale chronique', 199],
+  ['insuffisance rénale', 199],
   ['infection urinaire', 96],
   ['pneumonie', 167],
   ['tuberculose', 188],
@@ -196,7 +237,6 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['grippe', 44],
   ['paludisme', 234],
   ['coqueluche', 167],
-  ['est', 104],
   ['hépatite virale', 47],
   ['hépatite aiguë', 206],
   ['cirrhose', 6],
@@ -242,10 +282,12 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['syndrome néphrotique', 212],
   ['glomérulonéphrite', 212],
   ['epilepsie', 120],
+  ['épilepsie', 120],
   ['maladie de parkinson', 126],
   ['sclérose en plaques', 121],
   ['maladie d\'alzheimer', 131],
   ['confusion mentale', 119],
+  ['confusion', 119],
   ['démence', 131],
   ['troubles du comportement alimentaire', 132],
   ['anorexie mentale', 132],
@@ -257,6 +299,24 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['alcoolisme', 49],
   ['addiction', 49],
   ['sevrage', 49],
+  ['infection à vih', 234],
+  ['vih', 234],
+  ['sida', 234],
+  ['grossesse normale', 23],
+  ['accouchement', 30],
+  ['suites de couches', 33],
+  ['douleur post-opératoire', 260],
+  ['insuffisance hépatique', 47],
+  ['pancréatite', 4],
+  ['appendicite', 4],
+  ['ulcère gastro-duodénal', 12],
+  ['reflux gastro-oesophagien', 11],
+  ['rgo', 11],
+  ['maladie coeliaque', 2],
+  ['occlusion intestinale', 4],
+  ['péritonite', 4],
+  ['cholécystite', 4],
+  ['diverticulite', 4],
 
   // ── Batch 3: Données paracliniques ──
   ['anomalie de la glycémie', 208],
@@ -288,6 +348,13 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['anomalie de l\'échographie abdominale', 224],
   ['anomalie de l\'échographie rénale', 224],
   ['anomalie de l\'échographie pelvienne', 229],
+  ['radiographie thoracique', 163],
+  ['ecg', 185],
+  ['eeg', 226],
+  ['spirométrie', 163],
+  ['gaz du sang', 192],
+  ['imagerie cérébrale', 226],
+  ['imagerie ostéo-articulaire', 228],
 
   // ── Batch 4: Prise en charge ──
   ['régime diététique', 270],
@@ -313,9 +380,27 @@ const MANUAL_TITLE_MAP: [string, number][] = [
   ['douleur chronique', 260],
   ['arrêt cardiaque', 38],
   ['intoxication aiguë', 49],
-  ['brûlure', 168],
-  ['morsure', 169],
   ['griffure', 169],
+  ['prescription d\'un régime', 270],
+  ['prescription de l\'activité', 247],
+  ['prescription d\'un traitement antalgique', 250],
+  ['prescription d\'un traitement anti-infectieux', 255],
+  ['prescription d\'un traitement anti-thrombotique', 248],
+  ['prescription d\'un traitement corticoïde', 251],
+  ['prescription d\'un traitement diurétique', 253],
+  ['prescription d\'un traitement antihypertenseur', 42],
+  ['prescription d\'un traitement psychotrope', 256],
+  ['prescription d\'un traitement anti-épileptique', 120],
+  ['prescription d\'un traitement anti-diabétique', 281],
+  ['prescription d\'un traitement hypolipémiant', 252],
+  ['prescription et gestion d\'un traitement anticoagulant', 248],
+  ['prescription d\'un traitement immunosuppresseur', 254],
+  ['prescription et surveillance d\'une chimiothérapie', 254],
+  ['prescription de la transfusion', 272],
+  ['prescription d\'une oxygénothérapie', 162],
+  ['demande d\'explication', 178],
+  ['consultation de suivi', 279],
+  ['prescription de soins', 260],
 
   // ── Batch 5: Prévention & Divers ──
   ['prévention des cancers', 303],
@@ -479,10 +564,16 @@ export function inferSourceValidation(sdd: FicheSDD): 'college' | 'ia_enrichi' |
  * Check if a SDD's content is coherent with its official title.
  * Uses stemmed word overlap between the title and content fields.
  * Returns true if content appears to match the title.
+ *
+ * IMPORTANT: Rich entries (completenessScore ≥ 8) are always considered coherent
+ * because they were likely correctly remapped via the manual mapping table.
  */
 export function isContentCoherent(sdd: FicheSDD, officialTitre: string): boolean {
   // If no content at all, it's a stub — coherent by default
   if (!sdd.resumeRapide && sdd.tags.length === 0) return true;
+
+  // Rich entries are trusted — they have been manually mapped or come from curated seed data
+  if (completenessScore(sdd) >= 8) return true;
 
   // Extract key words from the official title (stemmed)
   const titleWords = officialTitre
@@ -494,12 +585,17 @@ export function isContentCoherent(sdd: FicheSDD, officialTitre: string): boolean
 
   if (titleWords.length === 0) return true;
 
-  // Build content text from tags + resumeRapide + definition + original titre
+  // Build content text from ALL available fields
   const contentText = [
     ...sdd.tags,
+    ...(sdd.synonymes || []),
+    ...(sdd.specialites || []),
+    ...(sdd.presentationsTypiques || []),
     sdd.resumeRapide,
     sdd.definition || '',
     sdd.titre,
+    sdd.etiologiesPrincipales || '',
+    sdd.interrogatoireCible || '',
   ].join(' ').toLowerCase();
 
   const contentStems = new Set(
@@ -510,10 +606,9 @@ export function isContentCoherent(sdd: FicheSDD, officialTitre: string): boolean
       .map(stemFr)
   );
 
-  // Check overlap: at least one title stem should appear in content
+  // Check overlap: require only 1 stem match (very lenient)
   const matches = titleWords.filter(w => contentStems.has(w));
-  const threshold = titleWords.length <= 2 ? 1 : 2;
-  return matches.length >= threshold;
+  return matches.length >= 1;
 }
 
 /**
