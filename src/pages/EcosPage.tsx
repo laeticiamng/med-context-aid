@@ -3,17 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useSearchParams } from 'react-router-dom';
 import { db } from '@/lib/db';
 import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS, getFamilleColor, getTombabiliteLabel } from '@/lib/ecos-types';
-import { buildEcosSeedData } from '@/lib/ecos-seed-data';
-import { buildAdditionalSddData } from '@/lib/ecos-seed-data-extra';
-import { buildSddBatch1 } from '@/lib/sdd-batch-1';
-import { buildSddBatch2 } from '@/lib/sdd-batch-2';
-import { buildSddBatch3 } from '@/lib/sdd-batch-3';
-import { buildSddBatch4 } from '@/lib/sdd-batch-4';
-import { buildSddBatch5 } from '@/lib/sdd-batch-5';
-import { buildSddStubsEnriched } from '@/lib/sdd-stubs-enriched';
-import { rebuildIndexForSDD } from '@/lib/indexing';
-import { CLINICAL_PATTERNS } from '@/lib/ecos-clinical-patterns';
-import { deduplicateAndAudit, generateMissingSdd, inferSourceValidation } from '@/lib/sdd-audit';
+import { useSddSeed } from '@/hooks/use-sdd-seed';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,67 +17,14 @@ import {
   Search, X, List, LayoutGrid, Star, Filter,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
 
 type DisplayMode = 'list' | 'cards';
 
 export default function EcosPage() {
   const [searchParams] = useSearchParams();
+  const sddReady = useSddSeed();
   const fichesSDD = useLiveQuery(() => db.fichesSDD.orderBy('numero').toArray()) ?? [];
-  const [loaded, setLoaded] = useState(false);
   const [deepLinkSdd, setDeepLinkSdd] = useState<number | null>(null);
-
-  // Seed ECOS data if empty
-  useEffect(() => {
-    db.fichesSDD.count().then(async count => {
-      if (count === 0) {
-        // Build all seed data
-        const raw = [...buildEcosSeedData(), ...buildAdditionalSddData(), ...buildSddBatch1(), ...buildSddBatch2(), ...buildSddBatch3(), ...buildSddBatch4(), ...buildSddBatch5(), ...buildSddStubsEnriched()].map(s => ({
-          ...s,
-          presentationsTypiques: [...(s.presentationsTypiques || []), ...(CLINICAL_PATTERNS[s.numero] || [])],
-        }));
-
-        // Audit: deduplicate, fix titles, detect gaps
-        const { cleaned, report } = deduplicateAndAudit(raw);
-
-        // Generate stubs for missing SDDs
-        const stubs = generateMissingSdd(report.missing);
-        const allSdd = [...cleaned, ...stubs]
-          .map(s => ({ ...s, sourceValidation: s.sourceValidation || inferSourceValidation(s) }))
-          .sort((a, b) => a.numero - b.numero);
-
-        await db.fichesSDD.bulkAdd(allSdd);
-        const all = await db.fichesSDD.toArray();
-        for (const sdd of all) await rebuildIndexForSDD(sdd);
-        setLoaded(true);
-
-        // Show audit report
-        const parts: string[] = [`✅ ${allSdd.length}/356 SDD chargées`];
-        if (report.duplicates.length > 0)
-          parts.push(`🔄 ${report.duplicates.length} doublons fusionnés`);
-        if (report.titlesUpdated > 0)
-          parts.push(`📝 ${report.titlesUpdated} titres corrigés (réf. officielle)`);
-        if (stubs.length > 0)
-          parts.push(`⚠️ ${stubs.length} SDD créées comme fiches minimales`);
-        if (report.missing.length === 0 && report.duplicates.length === 0)
-          parts.push('🎯 Base complète, aucun trou ni doublon');
-        toast.success(parts.join('\n'), { duration: 8000 });
-      } else {
-        // Run audit on existing data
-        const existing = await db.fichesSDD.toArray();
-        const { report } = deduplicateAndAudit(existing);
-        if (report.missing.length > 0 || report.duplicates.length > 0) {
-          const msg = [
-            report.missing.length > 0 ? `⚠️ ${report.missing.length} SDD manquantes` : '',
-            report.duplicates.length > 0 ? `🔄 ${report.duplicates.length} doublons détectés` : '',
-            'Réinitialisez la base dans Paramètres pour corriger.',
-          ].filter(Boolean).join('\n');
-          toast.warning(msg, { duration: 6000 });
-        }
-        setLoaded(true);
-      }
-    });
-  }, []);
 
   // Handle deep link ?sdd=NUM
   useEffect(() => {
@@ -99,7 +36,7 @@ export default function EcosPage() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <Tabs defaultValue={deepLinkSdd ? 'base' : 'base'} className="flex flex-col flex-1 min-h-0">
+      <Tabs defaultValue="base" className="flex flex-col flex-1 min-h-0">
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 pt-3">
           <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
           <TabsList className="w-full">

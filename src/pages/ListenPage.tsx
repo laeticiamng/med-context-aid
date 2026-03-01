@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { db, MedFiche, MatchSource } from '@/lib/db';
+import { useSddSeed } from '@/hooks/use-sdd-seed';
 import { matchText, MatchResult } from '@/lib/matching';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ const DEFAULTS = {
 
 export default function ListenPage() {
   const navigate = useNavigate();
+  const sddReady = useSddSeed();
   // Settings
   const [threshold, setThreshold] = useState(DEFAULTS.confidenceThreshold);
   const [refreshRate, setRefreshRate] = useState(DEFAULTS.refreshRate);
