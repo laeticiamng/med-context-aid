@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useNavigate } from 'react-router-dom';
 import { db, MedFiche, MatchSource } from '@/lib/db';
 import { matchText, MatchResult } from '@/lib/matching';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
-import { Mic, MicOff, Pin, PinOff, Settings, Keyboard, X } from 'lucide-react';
+import { Mic, MicOff, Pin, PinOff, Settings, Keyboard, X, GraduationCap, Monitor } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -26,6 +27,7 @@ const DEFAULTS = {
 };
 
 export default function ListenPage() {
+  const navigate = useNavigate();
   // Settings
   const [threshold, setThreshold] = useState(DEFAULTS.confidenceThreshold);
   const [refreshRate, setRefreshRate] = useState(DEFAULTS.refreshRate);
@@ -230,6 +232,17 @@ export default function ListenPage() {
               </div>
               <span className="text-xs font-mono text-muted-foreground">{currentMatch.confidence}%</span>
             </div>
+            {/* Cross-navigation buttons */}
+            {currentMatch.sourceType === 'sdd' && currentMatch.sddFiche && (
+              <div className="flex gap-1.5">
+                <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => navigate(`/ecos?sdd=${currentMatch.sddFiche!.numero}`)}>
+                  <GraduationCap className="h-3 w-3" /> Voir SDD
+                </Button>
+                <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => navigate(`/teleprompter?sdd=${currentMatch.sddFiche!.numero}`)}>
+                  <Monitor className="h-3 w-3" /> Téléprompteur
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="text-center">

@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useSearchParams } from 'react-router-dom';
 import { db } from '@/lib/db';
 import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS, getFamilleColor, getTombabiliteLabel } from '@/lib/ecos-types';
 import { buildEcosSeedData } from '@/lib/ecos-seed-data';
@@ -31,8 +32,10 @@ import { toast } from 'sonner';
 type DisplayMode = 'list' | 'cards';
 
 export default function EcosPage() {
+  const [searchParams] = useSearchParams();
   const fichesSDD = useLiveQuery(() => db.fichesSDD.orderBy('numero').toArray()) ?? [];
   const [loaded, setLoaded] = useState(false);
+  const [deepLinkSdd, setDeepLinkSdd] = useState<number | null>(null);
 
   // Seed ECOS data if empty
   useEffect(() => {
@@ -86,9 +89,17 @@ export default function EcosPage() {
     });
   }, []);
 
+  // Handle deep link ?sdd=NUM
+  useEffect(() => {
+    const sddNum = searchParams.get('sdd');
+    if (sddNum && fichesSDD.length > 0) {
+      setDeepLinkSdd(Number(sddNum));
+    }
+  }, [searchParams, fichesSDD]);
+
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <Tabs defaultValue="base" className="flex flex-col flex-1 min-h-0">
+      <Tabs defaultValue={deepLinkSdd ? 'base' : 'base'} className="flex flex-col flex-1 min-h-0">
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 pt-3">
           <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
           <TabsList className="w-full">
@@ -99,7 +110,7 @@ export default function EcosPage() {
         </div>
 
         <TabsContent value="base" className="flex-1 min-h-0 mt-0">
-          <SddExplorer fichesSDD={fichesSDD} />
+          <SddExplorer fichesSDD={fichesSDD} initialSddNumero={deepLinkSdd} />
         </TabsContent>
 
         <TabsContent value="entrainement" className="flex-1 min-h-0 mt-0">
@@ -115,13 +126,21 @@ export default function EcosPage() {
 }
 
 // ─── SDD Explorer ───
-function SddExplorer({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
+function SddExplorer({ fichesSDD, initialSddNumero }: { fichesSDD: FicheSDD[]; initialSddNumero?: number | null }) {
   const [search, setSearch] = useState('');
   const [filterFamilles, setFilterFamilles] = useState<string[]>([]);
   const [filterStatut, setFilterStatut] = useState<string>('');
   const [displayMode, setDisplayMode] = useState<DisplayMode>('cards');
   const [selectedSdd, setSelectedSdd] = useState<FicheSDD | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+
+  // Handle deep link
+  useEffect(() => {
+    if (initialSddNumero && fichesSDD.length > 0 && !selectedSdd) {
+      const sdd = fichesSDD.find(f => f.numero === initialSddNumero);
+      if (sdd) setSelectedSdd(sdd);
+    }
+  }, [initialSddNumero, fichesSDD]);
 
   const filtered = useMemo(() => {
     let result = fichesSDD;
