@@ -44,9 +44,345 @@ function matchScore(entry: FicheSDD, official: OfficialSDD): number {
 }
 
 /**
+ * Manual mapping: batch entry title keywords → correct official SDD numero.
+ * Handles disease-based entries that can't be matched by stemming alone.
+ * Format: [keyword_in_batch_title, correct_sdd_numero]
+ */
+const MANUAL_TITLE_MAP: [string, number][] = [
+  // ── Batch 1: Symptômes ──
+  ['douleur thoracique', 161],
+  ['douleur abdominale', 4],
+  ['splénomégalie', 58],
+  ['hernie de la paroi', 9],
+  ['vomissements', 13],
+  ['diarrhée aiguë', 2],
+  ['diarrhée chronique', 2],
+  ['anomalie de la vision', 138],
+  ['état de choc', 43],
+  ['malaise et perte de connaissance', 50],
+  ['malaise perte de connaissance', 50],
+  ['dyspnée de l\'enfant', 162],
+  ['dyspnée enfant', 162],
+  ['hémoptysie', 14],
+  ['douleur buccale', 91],
+  ['anomalies de la mâchoire', 150],
+  ['dysphagie', 52],
+  ['douleur pelvienne', 99],
+  ['tuméfaction scrotale', 108],
+  ['douleur testiculaire', 100],
+  ['douleur anale', 5],
+  ['constipation', 1],
+  ['ballonnements', 3],
+  ['météorisme', 3],
+  ['otalgie', 153],
+  ['névralgie faciale', 144],
+  ['douleur de la face', 144],
+  ['douleur faciale', 144],
+  ['troubles du sommeil', 135],
+  ['troubles de la déglutition', 62],
+  ['fausse route', 62],
+  ['amaigrissement', 17],
+  ['prise de poids', 57],
+  ['asthénie', 21],
+  ['fatigue', 21],
+  ['prurit', 88],
+  ['éruption cutanée', 85],
+  ['exanthème', 37],
+  ['fièvre de l\'enfant', 44],
+  ['fièvre prolongée', 44],
+  ['fièvre aiguë', 44],
+  ['oedème facial', 151],
+  ['oeil rouge', 152],
+  ['troubles cognitifs', 131],
+  ['déclin cognitif', 131],
+  ['mouvements anormaux', 126],
+  ['convulsions', 120],
+  ['tremblements', 128],
+  ['troubles de la marche', 66],
+  ['troubles de l\'équilibre', 130],
+  ['épistaxis', 147],
+  ['dysphonie', 146],
+  ['rhinorrhée', 155],
+  ['ronflements', 156],
+  ['goitre', 148],
+  ['nodule thyroïdien', 148],
+  ['douleur du rachis', 72],
+  ['douleur articulaire', 67],
+  ['douleurs articulaires', 67],
+  ['boiterie', 68],
+  ['faiblesse musculaire', 74],
+  ['myalgies', 77],
+  ['acné', 78],
+  ['alopécie', 80],
+  ['ulcère cutané', 92],
+  ['escarre', 86],
+  ['purpura', 89],
+  ['ecchymose', 89],
+  ['troubles du cycle', 94],
+  ['brûlure mictionnelle', 96],
+  ['rétention aiguë d\'urines', 97],
+  ['incontinence urinaire', 103],
+  ['leucorrhées', 104],
+  ['saignement génital', 112],
+  ['anomalie des bourses', 108],
+  ['anxiété', 116],
+  ['agitation', 114],
+  ['hallucinations', 122],
+  ['idées délirantes', 124],
+  ['idées suicidaires', 125],
+  ['paralysie faciale', 127],
+  ['troubles du langage', 134],
+  ['apathie', 117],
+  ['strabisme', 157],
+  ['diplopie', 143],
+  ['détresse respiratoire', 160],
+  ['bradycardie', 159],
+  ['tachycardie', 166],
+  ['palpitations', 165],
+  ['expectoration', 163],
+  ['brûlure', 168],
+  ['morsure', 169],
+  ['piqûre', 169],
+  ['plaie', 170],
+  ['traumatisme crânien', 172],
+  ['traumatisme des membres', 173],
+  ['traumatisme facial', 174],
+  ['traumatisme thoracique', 177],
+  ['traumatisme abdomin', 171],
+  ['traumatisme rachidien', 175],
+  ['traumatisme sévère', 176],
+  ['polytraumatisé', 176],
+  ['ictère', 47],
+  ['hématurie', 102],
+  ['protéinurie', 212],
+
+  // ── Batch 2: Maladies → SDD symptôme ──
+  ['avc', 121],
+  ['déficit neurologique', 121],
+  ['céphalée aiguë', 118],
+  ['céphalée inhabituelle', 118],
+  ['céphalée chronique', 118],
+  ['vertige', 64],
+  ['paralysie faciale', 127],
+  ['myasthénie', 74],
+  ['neuropathie', 73],
+  ['compression médullaire', 72],
+  ['radiculalgie', 36],
+  ['sciatique', 36],
+  ['lombalgie', 36],
+  ['polyarthrite rhumatoïde', 67],
+  ['spondylarthrite', 72],
+  ['goutte', 67],
+  ['lupus', 85],
+  ['vascularites', 89],
+  ['sarcoïdose', 16],
+  ['colique néphrétique', 36],
+  ['insuffisance rénale aiguë', 199],
+  ['insuffisance rénale chronique', 199],
+  ['infection urinaire', 96],
+  ['pneumonie', 167],
+  ['tuberculose', 188],
+  ['endocardite', 190],
+  ['méningite', 183],
+  ['méningo-encéphalite', 183],
+  ['infection cutanée', 87],
+  ['cellulite', 87],
+  ['érysipèle', 87],
+  ['infection ostéo-articulaire', 67],
+  ['arthrite septique', 67],
+  ['infection génitale', 104],
+  ['salpingite', 99],
+  ['zona', 93],
+  ['grippe', 44],
+  ['paludisme', 234],
+  ['coqueluche', 167],
+  ['est', 104],
+  ['hépatite virale', 47],
+  ['hépatite aiguë', 206],
+  ['cirrhose', 6],
+  ['maladie de crohn', 2],
+  ['rectocolite hémorragique', 2],
+  ['mici', 2],
+  ['cancer bronchique', 163],
+  ['cancer du sein', 164],
+  ['cancer colorectal', 10],
+  ['cancer de la prostate', 95],
+  ['cancer de la vessie', 102],
+  ['cancer du rein', 102],
+  ['cancer de l\'estomac', 12],
+  ['cancer du pancréas', 47],
+  ['cancer de l\'œsophage', 52],
+  ['cancer de la thyroïde', 148],
+  ['lymphome', 16],
+  ['myélome', 210],
+  ['leucémie', 216],
+  ['anémie', 214],
+  ['thrombopénie', 215],
+  ['thrombose veineuse', 54],
+  ['embolie pulmonaire', 162],
+  ['fibrillation auriculaire', 166],
+  ['insuffisance cardiaque', 162],
+  ['syndrome coronarien', 161],
+  ['infarctus', 161],
+  ['péricardite', 161],
+  ['valvulopathie', 18],
+  ['hta', 42],
+  ['hypertension artérielle', 42],
+  ['diabète', 208],
+  ['hyperthyroïdie', 194],
+  ['hypothyroïdie', 194],
+  ['insuffisance surrénale', 43],
+  ['cushing', 57],
+  ['hyperparathyroïdie', 200],
+  ['ostéoporose', 228],
+  ['asthme', 162],
+  ['bpco', 167],
+  ['pneumothorax', 161],
+  ['pleurésie', 162],
+  ['syndrome néphrotique', 212],
+  ['glomérulonéphrite', 212],
+  ['epilepsie', 120],
+  ['maladie de parkinson', 126],
+  ['sclérose en plaques', 121],
+  ['maladie d\'alzheimer', 131],
+  ['confusion mentale', 119],
+  ['démence', 131],
+  ['troubles du comportement alimentaire', 132],
+  ['anorexie mentale', 132],
+  ['boulimie', 132],
+  ['dépression', 123],
+  ['trouble bipolaire', 123],
+  ['schizophrénie', 124],
+  ['trouble panique', 116],
+  ['alcoolisme', 49],
+  ['addiction', 49],
+  ['sevrage', 49],
+
+  // ── Batch 3: Données paracliniques ──
+  ['anomalie de la glycémie', 208],
+  ['anomalie du bilan hépatique', 206],
+  ['anomalie du bilan lipidique', 195],
+  ['anomalie du bilan thyroïdien', 194],
+  ['anomalie de la calcémie', 200],
+  ['anomalie du ionogramme', 201],
+  ['anomalie de l\'hémogramme', 223],
+  ['leucocytes', 216],
+  ['plaquettes', 215],
+  ['anomalie de la coagulation', 213],
+  ['anomalie de la crp', 203],
+  ['anomalie de la créatinine', 199],
+  ['anomalie de la protéinurie', 212],
+  ['anomalie du lcr', 183],
+  ['anomalie du liquide articulaire', 228],
+  ['anomalie du liquide pleural', 163],
+  ['anomalie de la radiographie thoracique', 163],
+  ['anomalie de l\'ecg', 185],
+  ['anomalie de l\'eeg', 226],
+  ['anomalie de la spirométrie', 163],
+  ['anomalie des gaz du sang', 192],
+  ['anomalie de l\'imagerie abdominale', 224],
+  ['anomalie de l\'imagerie cérébrale', 226],
+  ['anomalie de l\'imagerie ostéo-articulaire', 228],
+  ['anomalie de l\'imagerie mammaire', 164],
+  ['anomalie de l\'échographie cardiaque', 185],
+  ['anomalie de l\'échographie abdominale', 224],
+  ['anomalie de l\'échographie rénale', 224],
+  ['anomalie de l\'échographie pelvienne', 229],
+
+  // ── Batch 4: Prise en charge ──
+  ['régime diététique', 270],
+  ['activité physique adaptée', 247],
+  ['traitement antalgique', 250],
+  ['traitement anti-infectieux', 255],
+  ['traitement anti-thrombotique', 248],
+  ['traitement anticoagulant', 248],
+  ['traitement corticoïde', 251],
+  ['traitement diurétique', 253],
+  ['traitement antihypertenseur', 42],
+  ['traitement psychotrope', 256],
+  ['traitement anti-épileptique', 120],
+  ['traitement anti-diabétique', 281],
+  ['traitement hypolipémiant', 252],
+  ['traitement immunosuppresseur', 254],
+  ['chimiothérapie', 254],
+  ['transfusion sanguine', 272],
+  ['oxygénothérapie', 162],
+  ['soins palliatifs', 260],
+  ['éducation thérapeutique', 279],
+  ['annonce d\'une maladie grave', 1],
+  ['douleur chronique', 260],
+  ['arrêt cardiaque', 38],
+  ['intoxication aiguë', 49],
+  ['brûlure', 168],
+  ['morsure', 169],
+  ['griffure', 169],
+
+  // ── Batch 5: Prévention & Divers ──
+  ['prévention des cancers', 303],
+  ['vaccination', 304],
+  ['risques professionnels', 305],
+  ['risques fœtaux', 307],
+  ['risque cardiovasculaire', 308],
+  ['ostéoporose', 309],
+  ['infections nosocomiales', 310],
+  ['prévention de la mtev', 311],
+  ['dépistage des ist', 313],
+  ['conduites à risque', 314],
+  ['risque iatrogène', 315],
+  ['prévention de la dénutrition', 316],
+  ['perte d\'autonomie', 317],
+  ['saturnisme', 319],
+  ['plomb', 319],
+  ['amiante', 320],
+  ['accidents domestiques', 321],
+  ['mort subite du nourrisson', 323],
+  ['prévention du suicide', 324],
+  ['violences conjugales', 325],
+  ['violences familiales', 325],
+  ['sujet âgé', 326],
+  ['femme enceinte', 328],
+  ['insuffisant rénal', 329],
+  ['insuffisant hépatique', 330],
+  ['chez l\'enfant', 331],
+  ['anticoagulants', 332],
+  ['anaphylaxie', 333],
+  ['quincke', 333],
+  ['accident d\'exposition au sang', 334],
+  ['aes', 334],
+  ['demande d\'un examen', 178],
+  ['contraception', 257],
+  ['allaitement', 273],
+  ['décubitus prolongé', 276],
+  ['consultation de suivi', 279],
+  ['conciliation médicamenteuse', 266],
+];
+
+/**
+ * Attempt to find a manual SDD match by checking if any mapping keyword
+ * appears in the entry's title (case-insensitive, accent-normalized).
+ */
+function manualMatch(entry: FicheSDD): number | null {
+  const titleNorm = entry.titre
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  // Sort by keyword length desc to match more specific patterns first
+  const sorted = [...MANUAL_TITLE_MAP].sort((a, b) => b[0].length - a[0].length);
+
+  for (const [keyword, sddNum] of sorted) {
+    const kwNorm = keyword
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (titleNorm.includes(kwNorm)) {
+      return sddNum;
+    }
+  }
+  return null;
+}
+
+/**
  * Remap batch entries to their correct official SDD numbers.
- * Each batch entry's content is matched against all official SDD titles
- * to find the best-fitting SDD number.
+ * Uses manual mapping first, then stemming-based matching as fallback.
  */
 export function remapBatchEntries(entries: FicheSDD[]): FicheSDD[] {
   const officialMap = new Map(OFFICIAL_SDD_LIST.map(o => [o.numero, o]));
@@ -61,7 +397,20 @@ export function remapBatchEntries(entries: FicheSDD[]): FicheSDD[] {
       continue;
     }
 
-    // Find best matching official SDD
+    // Try manual mapping first
+    const manualNum = manualMatch(entry);
+    if (manualNum && officialMap.has(manualNum)) {
+      const off = officialMap.get(manualNum)!;
+      result.push({
+        ...entry,
+        numero: manualNum,
+        famille: off.famille,
+        familleLabel: getFamilleLabelFromId(off.famille),
+      });
+      continue;
+    }
+
+    // Fallback: stemming-based auto-match
     let bestNum = -1;
     let bestScore = 0;
     for (const off of OFFICIAL_SDD_LIST) {
@@ -72,8 +421,8 @@ export function remapBatchEntries(entries: FicheSDD[]): FicheSDD[] {
       }
     }
 
-    // Only remap if match quality is good enough (≥40% of title words match)
-    if (bestNum > 0 && bestScore >= 0.4) {
+    // Lower threshold (≥30% match)
+    if (bestNum > 0 && bestScore >= 0.3) {
       const bestOfficial = officialMap.get(bestNum)!;
       result.push({
         ...entry,
