@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { SddDetailView } from '@/components/ecos/SddDetailView';
 import { EcosTraining } from '@/components/ecos/EcosTraining';
 import { EcosDashboard } from '@/components/ecos/EcosDashboard';
+import { GamificationDashboard } from '@/components/ecos/GamificationDashboard';
 import { CommunicationHistoryGlobal } from '@/components/ecos/CommunicationHistoryGlobal';
 import {
   Search, X, List, LayoutGrid, Star, Filter, Loader2,
@@ -56,6 +57,7 @@ export default function EcosPage() {
           <TabsList className="w-full">
             <TabsTrigger value="base" className="flex-1 text-xs">Base SDD</TabsTrigger>
             <TabsTrigger value="entrainement" className="flex-1 text-xs">Entraîn.</TabsTrigger>
+            <TabsTrigger value="gamification" className="flex-1 text-xs">🔥 Défis</TabsTrigger>
             <TabsTrigger value="dashboard" className="flex-1 text-xs">Dashboard</TabsTrigger>
             <TabsTrigger value="historique" className="flex-1 text-xs">Historique</TabsTrigger>
           </TabsList>
@@ -67,6 +69,16 @@ export default function EcosPage() {
 
         <TabsContent value="entrainement" className="flex-1 min-h-0 mt-0">
           <EcosTraining fichesSDD={fichesSDD} />
+        </TabsContent>
+
+        <TabsContent value="gamification" className="flex-1 min-h-0 mt-0">
+          <GamificationDashboard
+            fichesSDD={fichesSDD}
+            onNavigateToSdd={(num) => {
+              setDeepLinkSdd(num);
+              setActiveTab('base');
+            }}
+          />
         </TabsContent>
 
         <TabsContent value="dashboard" className="flex-1 min-h-0 mt-0">
