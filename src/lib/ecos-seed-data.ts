@@ -309,7 +309,7 @@ export function buildEcosSeedData(): FicheSDD[] {
       ],
       domainesECOS: ['Entretien / Interrogatoire', 'Examen clinique', 'Stratégie diagnostique', 'Urgence vitale'],
       specialites: ['Cardiologie', 'Médecine d\'urgence', 'Pneumologie'],
-      itemsR2C: [228, 229, 230],
+      itemsR2C: [102],
       difficulte: 3,
       tombabilite: 'haute',
       scenariosExemples: [scenario({
