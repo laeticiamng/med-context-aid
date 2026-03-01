@@ -10,8 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Search, FileText, GraduationCap, Clock, X, ArrowRight,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-
+import { cn, extractNumericPrefix } from '@/lib/utils';
 interface GlobalSearchProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -263,8 +262,3 @@ function ResultItem({ result, onSelect }: { result: SearchResult; onSelect: (r: 
   );
 }
 
-/** Extract numeric prefix from title like "1. Constipation" → 1 */
-function extractNumericPrefix(titre: string): number {
-  const match = titre.match(/^(\d+)\./);
-  return match ? parseInt(match[1], 10) : Infinity;
-}

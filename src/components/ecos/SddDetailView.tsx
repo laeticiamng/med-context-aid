@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   ChevronLeft, Star, BookOpen, AlertTriangle, Stethoscope, FlaskConical,
   Brain, Pill, Megaphone, Users, GraduationCap, Zap, MessageSquare,
-  Lightbulb, Ban, Gem, Clipboard, Eye, Siren, Image, Wrench, Printer, Monitor,
+  Lightbulb, Ban, Gem, Clipboard, Siren, Image, Wrench, Printer, Monitor,
   Sparkles, Loader2, Target, ShieldCheck, BookMarked,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';

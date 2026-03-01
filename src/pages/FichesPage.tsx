@@ -15,14 +15,9 @@ import {
   Plus, Search, Download, Upload, BarChart3, FileText, Trash2, Edit, Eye, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { extractNumericPrefix } from '@/lib/utils';
 
 type ViewMode = 'list' | 'stats';
-
-/** Extract numeric prefix from title like "1. Constipation" → 1 */
-function extractNumericPrefix(titre: string): number {
-  const match = titre.match(/^(\d+)\./);
-  return match ? parseInt(match[1], 10) : Infinity;
-}
 
 export default function FichesPage() {
   const fiches = useLiveQuery(() => db.fiches.toArray()) ?? [];

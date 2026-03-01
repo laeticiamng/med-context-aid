@@ -56,8 +56,8 @@ export default function ListenPage() {
   // Medical words for highlighting
   const [medWords, setMedWords] = useState<Set<string>>(new Set());
   useEffect(() => {
-    db.invertedIndex.toArray().then(entries => {
-      setMedWords(new Set(entries.map(e => e.word)));
+    db.invertedIndex.orderBy('word').uniqueKeys().then(keys => {
+      setMedWords(new Set(keys as string[]));
     });
   }, []);
 

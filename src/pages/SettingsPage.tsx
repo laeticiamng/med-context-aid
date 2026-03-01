@@ -45,11 +45,13 @@ export default function SettingsPage() {
   // Export everything
   const exportAll = async () => {
     const data = {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       fiches: await db.fiches.toArray(),
       sessions: await db.sessions.toArray(),
       settings: await db.settings.toArray(),
+      fichesSDD: await db.fichesSDD.toArray(),
+      trainingSessions: await db.trainingSessions.toArray(),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -99,6 +101,30 @@ export default function SettingsPage() {
             fichesDisplayed: s.fichesDisplayed || [],
             duration: s.duration,
           });
+        }
+      }
+
+      // Import fichesSDD (user customizations like notes, favori, statut)
+      if (Array.isArray(data.fichesSDD)) {
+        for (const sdd of data.fichesSDD) {
+          if (!sdd.numero || !sdd.titre) continue;
+          const existing = await db.fichesSDD.where('numero').equals(sdd.numero).first();
+          if (existing?.id) {
+            // Merge user data onto existing SDD
+            await db.fichesSDD.update(existing.id, {
+              notesPersonnelles: sdd.notesPersonnelles || existing.notesPersonnelles,
+              favori: sdd.favori ?? existing.favori,
+              statutRevision: sdd.statutRevision || existing.statutRevision,
+              datesDernieresRevisions: sdd.datesDernieresRevisions || existing.datesDernieresRevisions,
+            });
+          }
+        }
+      }
+
+      // Import trainingSessions
+      if (Array.isArray(data.trainingSessions)) {
+        for (const ts of data.trainingSessions) {
+          await db.trainingSessions.add(ts);
         }
       }
 
