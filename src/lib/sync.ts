@@ -2,9 +2,25 @@ import { supabase } from '@/integrations/supabase/client';
 import { db, MedFiche, ListeningSession } from './db';
 import type { FicheSDD, TrainingSession } from './ecos-types';
 
+const BATCH_SIZE = 50;
+
 /** Generate a UUID v4 */
 function uuid(): string {
   return crypto.randomUUID();
+}
+
+/** Upsert rows in batches of BATCH_SIZE */
+async function batchUpsert(
+  table: string,
+  rows: Record<string, unknown>[],
+  onConflict: string,
+) {
+  if (rows.length === 0) return;
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const chunk = rows.slice(i, i + BATCH_SIZE);
+    const { error } = await (supabase as any).from(table).upsert(chunk, { onConflict });
+    if (error) throw error;
+  }
 }
 
 /** Ensure every local record has a syncId */
@@ -29,7 +45,6 @@ async function syncFiches(userId: string) {
   await ensureSyncIds();
   const local = await db.fiches.toArray();
 
-  // Pull remote
   const { data: remote, error } = await supabase
     .from('user_fiches')
     .select('*')
@@ -39,13 +54,14 @@ async function syncFiches(userId: string) {
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(f => f.syncId).map(f => [f.syncId!, f]));
 
-  // Push local → remote (upsert)
+  // Collect rows to push
+  const toPush: Record<string, unknown>[] = [];
   for (const f of local) {
     if (!f.syncId) continue;
     const r = remoteMap.get(f.syncId);
     const localTime = f.updatedAt.getTime();
     if (!r || new Date(r.updated_at).getTime() < localTime) {
-      await supabase.from('user_fiches').upsert({
+      toPush.push({
         user_id: userId,
         sync_id: f.syncId,
         titre: f.titre,
@@ -57,16 +73,16 @@ async function syncFiches(userId: string) {
         hits: f.hits,
         created_at: f.createdAt.toISOString(),
         updated_at: f.updatedAt.toISOString(),
-      }, { onConflict: 'user_id,sync_id' });
+      });
     }
   }
+  await batchUpsert('user_fiches', toPush, 'user_id,sync_id');
 
   // Pull remote → local
   for (const r of (remote || [])) {
     const l = localMap.get(r.sync_id);
     const remoteTime = new Date(r.updated_at).getTime();
     if (!l) {
-      // New from cloud
       await db.fiches.add({
         syncId: r.sync_id,
         titre: r.titre,
@@ -80,7 +96,6 @@ async function syncFiches(userId: string) {
         updatedAt: new Date(r.updated_at),
       });
     } else if (remoteTime > l.updatedAt.getTime()) {
-      // Remote is newer
       await db.fiches.update(l.id!, {
         titre: r.titre,
         categorie: r.categorie,
@@ -109,13 +124,14 @@ async function syncSessions(userId: string) {
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(s => s.syncId).map(s => [s.syncId!, s]));
 
-  // Push local → remote
+  // Collect rows to push
+  const toPush: Record<string, unknown>[] = [];
   for (const s of local) {
     if (!s.syncId) continue;
     const r = remoteMap.get(s.syncId);
     const localTime = (s.updatedAt || s.startedAt).getTime();
     if (!r || new Date(r.updated_at).getTime() < localTime) {
-      await supabase.from('user_sessions').upsert({
+      toPush.push({
         user_id: userId,
         sync_id: s.syncId,
         started_at: s.startedAt.toISOString(),
@@ -124,9 +140,10 @@ async function syncSessions(userId: string) {
         fiches_displayed: JSON.stringify(s.fichesDisplayed),
         duration: s.duration || null,
         updated_at: (s.updatedAt || s.startedAt).toISOString(),
-      }, { onConflict: 'user_id,sync_id' });
+      });
     }
   }
+  await batchUpsert('user_sessions', toPush, 'user_id,sync_id');
 
   // Pull remote → local
   for (const r of (remote || [])) {
@@ -161,10 +178,10 @@ async function syncSddProgress(userId: string) {
 
   const remoteMap = new Map((remote || []).map(r => [r.sdd_numero, r]));
 
-  // Push local → remote
+  // Collect rows to push
+  const toPush: Record<string, unknown>[] = [];
   for (const sdd of userProgress) {
     const r = remoteMap.get(sdd.numero);
-    // Use last revision date as proxy for update time
     const localDates = sdd.datesDernieresRevisions || [];
     const localLastUpdate = localDates.length > 0
       ? new Date(localDates[localDates.length - 1]).getTime()
@@ -172,7 +189,7 @@ async function syncSddProgress(userId: string) {
     const remoteLastUpdate = r ? new Date(r.updated_at).getTime() : 0;
 
     if (!r || remoteLastUpdate < localLastUpdate) {
-      await supabase.from('user_sdd_progress').upsert({
+      toPush.push({
         user_id: userId,
         sdd_numero: sdd.numero,
         statut_revision: sdd.statutRevision,
@@ -184,9 +201,10 @@ async function syncSddProgress(userId: string) {
         interval: sdd.interval || null,
         next_review_date: sdd.nextReviewDate || null,
         updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id,sdd_numero' });
+      });
     }
   }
+  await batchUpsert('user_sdd_progress', toPush, 'user_id,sdd_numero');
 
   // Pull remote → local
   for (const r of (remote || [])) {
@@ -228,13 +246,14 @@ async function syncTrainingSessions(userId: string) {
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(t => (t as any).syncId).map(t => [(t as any).syncId!, t]));
 
-  // Push local → remote
+  // Collect rows to push
+  const toPush: Record<string, unknown>[] = [];
   for (const t of local) {
     const syncId = (t as any).syncId;
     if (!syncId) continue;
     const r = remoteMap.get(syncId);
     if (!r) {
-      await supabase.from('user_training_sessions').upsert({
+      toPush.push({
         user_id: userId,
         sync_id: syncId,
         date: t.date instanceof Date ? t.date.toISOString() : t.date,
@@ -244,9 +263,10 @@ async function syncTrainingSessions(userId: string) {
         score_max: t.scoreMax,
         duree_total: t.dureeTotal,
         updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id,sync_id' });
+      });
     }
   }
+  await batchUpsert('user_training_sessions', toPush, 'user_id,sync_id');
 
   // Pull remote → local
   for (const r of (remote || [])) {
