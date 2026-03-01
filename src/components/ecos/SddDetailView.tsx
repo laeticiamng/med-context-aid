@@ -58,11 +58,14 @@ export function SddDetailView({ sdd, onBack }: Props) {
     }
   };
 
+  const [isFavori, setIsFavori] = useState(sdd.favori);
+
   const toggleFavori = async () => {
     if (!sdd.id) return;
-    await db.fichesSDD.update(sdd.id, { favori: !sdd.favori });
-    sdd.favori = !sdd.favori;
-    toast.success(sdd.favori ? 'Ajouté aux favoris' : 'Retiré des favoris');
+    const newVal = !isFavori;
+    await db.fichesSDD.update(sdd.id, { favori: newVal });
+    setIsFavori(newVal);
+    toast.success(newVal ? 'Ajouté aux favoris' : 'Retiré des favoris');
   };
 
   const updateStatut = async (statut: 'non_vue' | 'en_cours' | 'maitrisee') => {
@@ -128,7 +131,7 @@ export function SddDetailView({ sdd, onBack }: Props) {
             <h2 className="text-base font-bold leading-tight mt-0.5">{sdd.titre}</h2>
           </div>
           <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={toggleFavori}>
-            <Star className={cn("h-4 w-4", sdd.favori && "text-yellow-500 fill-yellow-500")} />
+            <Star className={cn("h-4 w-4", isFavori && "text-yellow-500 fill-yellow-500")} />
           </Button>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -373,8 +376,14 @@ export function SddDetailView({ sdd, onBack }: Props) {
             </button>
             {notesOpen && (
               <div className="mt-2 space-y-2">
-                <Textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Ajoutez vos notes ici..." className="text-sm min-h-[80px]" />
-                <Button size="sm" onClick={saveNotes}>Sauvegarder</Button>
+                <Textarea
+                  value={notes}
+                  onChange={e => setNotes(e.target.value)}
+                  onBlur={saveNotes}
+                  placeholder="Ajoutez vos notes ici..."
+                  className="text-sm min-h-[80px]"
+                />
+                <p className="text-[10px] text-muted-foreground">Les notes sont sauvegardées automatiquement</p>
               </div>
             )}
           </div>

@@ -15,7 +15,11 @@ import { getAttendusForSdd, getCompetencesForSdd } from '@/lib/r2c-competences';
 import { getItemsConnaissanceForSdd, getDefaultItemsR2CForSdd } from '@/lib/r2c-items-connaissance';
 import { toast } from 'sonner';
 
-let seedPromise: Promise<void> | null = null;
+export let seedPromise: Promise<void> | null = null;
+
+export function resetSeedPromise() {
+  seedPromise = null;
+}
 
 /**
  * Shared hook to ensure SDD data is seeded exactly once across all pages.

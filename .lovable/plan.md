@@ -1,4 +1,5 @@
 
+# STATUS : Phase 1 ✅ + Phase 2 ✅ (partiel) + Phase 3 ✅ (accessibilité)
 
 # Audit Beta Testeur Complet -- MedContext v1.0
 
