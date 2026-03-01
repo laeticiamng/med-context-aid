@@ -121,7 +121,7 @@ export function EcosDashboard({ fichesSDD, onDomainClick }: { fichesSDD: FicheSD
           </CardHeader>
           <CardContent className="space-y-3">
             {stats.parDomaine.map(d => (
-              <div key={d.domaine} className="space-y-1">
+              <div key={d.domaine} className="space-y-1 cursor-pointer hover:bg-accent/50 rounded-md p-1.5 -mx-1.5 transition-colors" onClick={() => onDomainClick?.(d.domaine)}>
                 <div className="flex items-center justify-between">
                   <span className="text-xs truncate flex-1 mr-2">{d.domaine}</span>
                   <span className="text-xs text-muted-foreground shrink-0">{d.maitrisees}/{d.total} ({d.pct}%)</span>
