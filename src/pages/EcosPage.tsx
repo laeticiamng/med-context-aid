@@ -10,12 +10,13 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { SddDetailView } from '@/components/ecos/SddDetailView';
 import { EcosTraining } from '@/components/ecos/EcosTraining';
 import { EcosDashboard } from '@/components/ecos/EcosDashboard';
 import { CommunicationHistoryGlobal } from '@/components/ecos/CommunicationHistoryGlobal';
 import {
-  Search, X, List, LayoutGrid, Star, Filter,
+  Search, X, List, LayoutGrid, Star, Filter, Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +42,10 @@ export default function EcosPage() {
     setDomainFilter(domain);
     setActiveTab('base');
   }, []);
+
+  if (!sddReady) {
+    return <SddLoadingSkeleton />;
+  }
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
@@ -71,6 +76,39 @@ export default function EcosPage() {
           <CommunicationHistoryGlobal />
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+// ─── Loading Skeleton ───
+function SddLoadingSkeleton() {
+  return (
+    <div className="flex flex-col flex-1 min-h-0">
+      <div className="sticky top-0 z-10 bg-background border-b border-border px-4 pt-3">
+        <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
+        <div className="flex gap-1 mb-3">
+          <Skeleton className="h-9 flex-1 rounded-md" />
+          <Skeleton className="h-9 flex-1 rounded-md" />
+          <Skeleton className="h-9 flex-1 rounded-md" />
+          <Skeleton className="h-9 flex-1 rounded-md" />
+        </div>
+      </div>
+      <div className="flex flex-col items-center justify-center flex-1 gap-4 px-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="text-center space-y-1">
+          <p className="text-sm font-medium">Chargement des 356 SDD…</p>
+          <p className="text-xs text-muted-foreground">Initialisation de la base de données ECOS</p>
+        </div>
+        <div className="w-full max-w-sm space-y-2 mt-4">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton className="h-6 w-8 rounded" />
+              <Skeleton className="h-5 flex-1 rounded" />
+              <Skeleton className="h-4 w-16 rounded" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

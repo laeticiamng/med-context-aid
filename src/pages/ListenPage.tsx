@@ -8,7 +8,8 @@ import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
-import { Mic, MicOff, Pin, PinOff, Settings, Keyboard, X, GraduationCap, Monitor } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Mic, MicOff, Pin, PinOff, Settings, Keyboard, X, GraduationCap, Monitor, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -196,6 +197,23 @@ export default function ListenPage() {
       : currentMatch.confidence >= 50 ? 'bg-[hsl(var(--mc-confidence-mid))]'
       : 'bg-[hsl(var(--mc-confidence-low))]'
     : '';
+
+  if (!sddReady) {
+    return (
+      <div className="flex flex-col items-center justify-center flex-1 min-h-0 gap-4 px-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="text-center space-y-1">
+          <p className="text-sm font-medium">Chargement des données médicales…</p>
+          <p className="text-xs text-muted-foreground">Initialisation de l'index de recherche</p>
+        </div>
+        <div className="w-full max-w-xs space-y-3 mt-4">
+          <Skeleton className="h-12 w-full rounded-lg" />
+          <Skeleton className="h-24 w-full rounded-lg" />
+          <Skeleton className="h-8 w-3/4 mx-auto rounded" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn(
