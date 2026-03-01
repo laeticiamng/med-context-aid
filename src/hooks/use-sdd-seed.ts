@@ -10,7 +10,7 @@ import { buildSddBatch5 } from '@/lib/sdd-batch-5';
 import { buildSddStubsEnriched } from '@/lib/sdd-stubs-enriched';
 import { rebuildIndexForSDD } from '@/lib/indexing';
 import { CLINICAL_PATTERNS } from '@/lib/ecos-clinical-patterns';
-import { deduplicateAndAudit, generateMissingSdd, inferSourceValidation } from '@/lib/sdd-audit';
+import { deduplicateAndAudit, generateMissingSdd, inferSourceValidation, remapBatchEntries } from '@/lib/sdd-audit';
 import { getAttendusForSdd, getCompetencesForSdd } from '@/lib/r2c-competences';
 import { getItemsConnaissanceForSdd } from '@/lib/r2c-items-connaissance';
 import { toast } from 'sonner';
@@ -52,17 +52,20 @@ async function initSddData() {
     return;
   }
 
-  // Build all seed data
-  const raw = [
+  // Build all seed data — remap batch entries to correct official SDD numbers
+  const mainSeed = [
     ...buildEcosSeedData(),
     ...buildAdditionalSddData(),
+  ];
+  const batchSeed = remapBatchEntries([
     ...buildSddBatch1(),
     ...buildSddBatch2(),
     ...buildSddBatch3(),
     ...buildSddBatch4(),
     ...buildSddBatch5(),
     ...buildSddStubsEnriched(),
-  ].map(s => ({
+  ]);
+  const raw = [...mainSeed, ...batchSeed].map(s => ({
     ...s,
     presentationsTypiques: [...(s.presentationsTypiques || []), ...(CLINICAL_PATTERNS[s.numero] || [])],
   }));

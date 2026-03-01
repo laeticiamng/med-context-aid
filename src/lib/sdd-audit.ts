@@ -1,6 +1,92 @@
 import type { FicheSDD } from './ecos-types';
-import { OFFICIAL_SDD_LIST } from './sdd-official-list';
-import { stemFr } from './stem-fr';
+import { OFFICIAL_SDD_LIST, type OfficialSDD } from './sdd-official-list';
+import { stemFr, STOP_WORDS_FR } from './stem-fr';
+
+/**
+ * Extract stemmed keywords from a title string
+ */
+function extractTitleStems(title: string): string[] {
+  return title
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['']/g, ' ')
+    .split(/[\s/,().:;!?"_-]+/)
+    .filter(w => w.length > 2 && !STOP_WORDS_FR.has(w))
+    .map(stemFr);
+}
+
+/**
+ * Score how well a batch entry's content matches an official SDD title.
+ */
+function matchScore(entry: FicheSDD, official: OfficialSDD): number {
+  const officialStems = extractTitleStems(official.titre);
+  if (officialStems.length === 0) return 0;
+
+  const contentText = [
+    entry.titre,
+    ...entry.tags,
+    ...(entry.synonymes || []),
+    entry.resumeRapide || '',
+  ].join(' ');
+
+  const contentStems = new Set(
+    contentText
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/['']/g, ' ')
+      .split(/[\s/,().:;!?"_-]+/)
+      .filter(w => w.length > 2)
+      .map(stemFr)
+  );
+
+  const matches = officialStems.filter(s => contentStems.has(s));
+  return matches.length / officialStems.length;
+}
+
+/**
+ * Remap batch entries to their correct official SDD numbers.
+ * Each batch entry's content is matched against all official SDD titles
+ * to find the best-fitting SDD number.
+ */
+export function remapBatchEntries(entries: FicheSDD[]): FicheSDD[] {
+  const officialMap = new Map(OFFICIAL_SDD_LIST.map(o => [o.numero, o]));
+  const result: FicheSDD[] = [];
+
+  for (const entry of entries) {
+    const official = officialMap.get(entry.numero);
+
+    // If this numero already matches its content, keep as-is
+    if (official && isContentCoherent(entry, official.titre)) {
+      result.push(entry);
+      continue;
+    }
+
+    // Find best matching official SDD
+    let bestNum = -1;
+    let bestScore = 0;
+    for (const off of OFFICIAL_SDD_LIST) {
+      const score = matchScore(entry, off);
+      if (score > bestScore) {
+        bestScore = score;
+        bestNum = off.numero;
+      }
+    }
+
+    // Only remap if match quality is good enough (≥40% of title words match)
+    if (bestNum > 0 && bestScore >= 0.4) {
+      const bestOfficial = officialMap.get(bestNum)!;
+      result.push({
+        ...entry,
+        numero: bestNum,
+        famille: bestOfficial.famille,
+        familleLabel: getFamilleLabelFromId(bestOfficial.famille),
+      });
+    }
+    // else: drop entry (will be regenerated as stub)
+  }
+
+  return result;
+}
 
 export interface SddAuditReport {
   totalLoaded: number;
