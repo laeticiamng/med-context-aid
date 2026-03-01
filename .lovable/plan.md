@@ -1,105 +1,106 @@
 
 # Correction complete du MANUAL_TITLE_MAP
 
-## Probleme
-Le `MANUAL_TITLE_MAP` dans `sdd-audit.ts` contient deux types d'erreurs :
-1. **~20 mappings avec des numeros SDD incorrects** (Familles I-III) -- les numeros pointent vers le mauvais SDD officiel
-2. **~40 keywords manquants** -- des entries batch dont le titre n'est couvert par aucun keyword, causant leur vidage par l'audit de coherence
+## Fichier unique modifie : `src/lib/sdd-audit.ts`
 
-Ces erreurs provoquent le vidage de ~253 fiches SDD et l'affichage d'items R2C incorrects.
+### A. Corrections de mappings existants (lignes exactes)
 
-## Changements prevus
+**Famille I - Symptomes (lignes 174-197) :**
 
-### Fichier unique : `src/lib/sdd-audit.ts`
+| Ligne | Keyword | Ancien | Nouveau | Raison |
+|-------|---------|--------|---------|--------|
+| 174 | `claudication` | 20 (auscultation pulmonaire) | 69 (Claudication intermittente) | SDD 20 = auscultation pulmonaire, pas claudication |
+| 178 | `douleur de l'epaule` | 69 (claudication) | 71 (Douleur d'un membre) | SDD 69 = claudication, 71 = douleur membre |
+| 179 | `douleur du genou` | 70 (deformation articulaire) | 67 (Douleurs articulaires) | SDD 70 = deformation, 67 = douleurs articulaires |
+| 181 | `deformation du pied` | 75 (instabilite genou) | 70 (Deformation articulaire) | SDD 75 = instabilite genou |
+| 182 | `deformation du rachis` | 76 (jambes lourdes) | 65 (Deformation rachidienne) | SDD 76 = jambes lourdes |
+| 183 | `chute` | 66 (difficulte marche) | 27 (Chute personne agee) | SDD 66 = trouble marche, 27 = chute |
+| 184 | `trouble de l'ongle` | 82 (bulles/eruption bulleuse) | 81 (Anomalies des ongles) | SDD 82 = bulles |
+| 187 | `fistule` | 90 (tache cutanee nourrisson) | 5 (Douleur anale) | SDD 90 = tache cutanee |
+| 188 | `lesion peri-anale` | 90 | 5 | Idem |
+| 190 | `amenorrhee` | 40 (ecoulement mammelonaire) | 94 (Troubles du cycle menstruel) | SDD 40 = ecoulement mammelonaire |
+| 191 | `infertilite` | 39 (examen nouveau-ne) | 33 (Difficulte a procreer) | SDD 39 = examen nouveau-ne |
+| 192 | `douleur pendant les rapports` | 56 (raideur articulaire) | 99 (Douleur pelvienne) | SDD 56 = raideur articulaire |
 
-#### A. Corriger ~20 mappings existants avec les bons numeros officiels
+**Batch 2 - Maladies (lignes 305-308) :**
 
-| Keyword actuel | Numero actuel (faux) | Numero correct | SDD officiel |
-|---|---|---|---|
-| `claudication` | 20 | 69 | Claudication intermittente d'un membre |
-| `douleur de l'epaule` | 69 | 71 | Douleur d'un membre |
-| `douleur du genou` | 70 | 67 | Douleurs articulaires |
-| `deformation du pied` | 75 | 70 | Deformation articulaire |
-| `deformation du rachis` | 76 | 65 | Deformation rachidienne |
-| `chute` | 66 | 27 | Chute de la personne agee |
-| `trouble de l'ongle` | 82 | 81 | Anomalies des ongles |
-| `fistule` | 90 | 5 | Douleur anale |
-| `lesion peri-anale` | 90 | 5 | Douleur anale |
-| `amenorrhee` | 40 | 94 | Troubles du cycle menstruel |
-| `infertilite` | 39 | 33 | Difficulte a procreer |
-| `douleur pendant les rapports` | 56 | 99 | Douleur pelvienne |
-| `grossesse normale` | 23 | 268 | Consultation de suivi grossesse |
-| `accouchement` | 30 | 98 | Contraction uterine femme enceinte |
-| `suites de couches` | 33 | 137 | Troubles psychiatriques post-partum |
-| `douleur post-operatoire` | 260 | 34 | Douleur aigue post-operatoire |
-| `intoxication aigue` | 49 | 340 | Prise de toxique |
+| Ligne | Keyword | Ancien | Nouveau | Raison |
+|-------|---------|--------|---------|--------|
+| 305 | `grossesse normale` | 23 (anomalie miction) | 268 (Consultation suivi grossesse) | SDD 23 = anomalie miction |
+| 306 | `accouchement` | 30 (denutrition) | 98 (Contraction uterine femme enceinte) | SDD 30 = denutrition |
+| 307 | `suites de couches` | 33 (difficulte procreer) | 137 (Troubles psychiatriques post-partum) | SDD 33 = difficulte procreer |
+| 308 | `douleur post-operatoire` | 260 (douleur chronique) | 34 (Douleur aigue post-operatoire) | SDD 260 = douleur chronique |
 
-#### B. Ajouter ~40 keywords manquants
+**Batch 4 (ligne 382) :**
 
-**Batch 2 (Maladies) :**
+| Ligne | Keyword | Ancien | Nouveau | Raison |
+|-------|---------|--------|---------|--------|
+| 382 | `intoxication aigue` | 49 (ivresse aigue) | 340 (Prise toxique) | SDD 49 = ivresse aigue specifiquement |
 
-| Keyword | SDD | Titre officiel |
-|---|---|---|
-| `troubles mictionnels` | 23 | Anomalie de la miction |
-| `hypoglycemie` | 209 | Hypoglycemie |
-| `acidocetose` | 208 | Hyperglycemie |
-| `decompenstation diabetique` | 208 | Hyperglycemie |
-| `hypercalcemie` | 200 | Dyscalcemie |
-| `hyponatremie` | 202 | Dysnatremie |
-| `hyperkalemie` | 201 | Dyskaliemie |
-| `polyglobulie` | 214 | Anomalie indices erythrocytaires |
-| `coagulopathie` | 213 | Allongement TCA |
-| `hemophilie` | 213 | Allongement TCA |
-| `troubles du rythme` | 166 | Tachycardie |
-| `bloc auriculo-ventriculaire` | 159 | Bradycardie |
-| `urticaire` | 88 | Prurit |
-| `eczema` | 85 | Erytheme |
-| `psoriasis` | 85 | Erytheme |
+### B. Ajout de ~40 keywords manquants (apres ligne 442, avant le `];`)
 
-**Batch 4 (Prise en charge) :**
+Nouveaux keywords a inserer :
 
-| Keyword | SDD | Titre officiel |
-|---|---|---|
-| `insulinotherapie` | 280 | Prescription insulinotherapie DT1 |
-| `fracture` | 173 | Traumatisme des membres |
-| `entorse` | 173 | Traumatisme des membres |
-| `luxation` | 173 | Traumatisme des membres |
-| `certificat de deces` | 333 | Demande certificat medical initial |
-| `certificat medical` | 333 | Demande certificat medical initial |
-| `refus de soins` | 343 | Refus de traitement |
-| `kinesitherapie` | 247 | Prescription reeducation |
-| `reeducation` | 247 | Prescription reeducation |
-| `consultation pre-anesthesique` | 300 | Consultation pre-anesthesique |
-| `nutrition artificielle` | 30 | Denutrition / malnutrition |
-| `nutrition enterale` | 30 | Denutrition / malnutrition |
-| `noyade` | 160 | Detresse respiratoire aigue |
-| `tentative de suicide` | 125 | Idees/conduites suicidaires |
-| `malaise du nourrisson` | 46 | Hypotonie/malaise nourrisson |
-| `maltraitance` | 321 | Suspicion maltraitance |
-| `arret de travail` | 339 | Prescrire arret de travail |
-| `fin de vie` | 337 | Patient en situation palliative |
-| `sepsis` | 43 | Decouverte hypotension arterielle |
-| `etat septique` | 43 | Decouverte hypotension arterielle |
-| `hemorragie digestive` | 10 | Melena / rectorragie |
+```text
+  // -- Batch 2: Maladies manquantes --
+  ['troubles mictionnels', 23],
+  ['hypoglycemie', 209],
+  ['acidocetose', 208],
+  ['decompensation diabetique', 208],
+  ['hypercalcemie', 200],
+  ['hypocalcemie', 200],
+  ['hyponatremie', 202],
+  ['hypernatremie', 202],
+  ['hyperkalemie', 201],
+  ['hypokalemie', 201],
+  ['polyglobulie', 214],
+  ['coagulopathie', 213],
+  ['hemophilie', 213],
+  ['troubles du rythme', 166],
+  ['bloc auriculo-ventriculaire', 159],
+  ['urticaire', 88],
+  ['eczema', 85],
+  ['psoriasis', 85],
+  ['ascite', 3],
+  ['coma', 28],
+  ['deshydratation', 32],
+  ['hemorragie digestive', 10],
 
-**Batch 5 (Maladies dans Famille V) :**
+  // -- Batch 4: Prise en charge manquantes --
+  ['insulinotherapie', 280],
+  ['fracture', 173],
+  ['entorse', 173],
+  ['luxation', 173],
+  ['certificat de deces', 333],
+  ['certificat medical', 333],
+  ['refus de soins', 343],
+  ['kinesitherapie', 247],
+  ['reeducation', 247],
+  ['consultation pre-anesthesique', 300],
+  ['nutrition artificielle', 30],
+  ['nutrition enterale', 30],
+  ['noyade', 160],
+  ['tentative de suicide', 125],
+  ['malaise du nourrisson', 46],
+  ['maltraitance', 321],
+  ['arret de travail', 339],
+  ['fin de vie', 337],
+  ['sepsis', 43],
+  ['etat septique', 43],
 
-| Keyword | SDD | Titre officiel |
-|---|---|---|
-| `thyroidite` | 194 | Analyse bilan thyroidien |
-| `pheochromocytome` | 42 | Hypertension arterielle |
-| `sclerose laterale amyotrophique` | 74 | Faiblesse musculaire |
-| `amylose` | 212 | Proteinurie |
-| `sjogren` | 91 | Anomalies des muqueuses |
-| `syndrome sec` | 91 | Anomalies des muqueuses |
-| `hemochromatose` | 207 | Ferritine baisse/augmentation |
+  // -- Batch 5: Maladies famille V --
+  ['thyroidite', 194],
+  ['pheochromocytome', 42],
+  ['sclerose laterale amyotrophique', 74],
+  ['amylose', 212],
+  ['sjogren', 91],
+  ['syndrome sec', 91],
+  ['hemochromatose', 207],
+```
 
-## Impact attendu
+### C. Resume des impacts
 
-- Les ~253 SDD videes retrouveront leur contenu enrichi apres reinitialisation
-- Les items R2C s'afficheront correctement (ex: SDD 161 n'affichera plus "Diabete")
-- Chaque fiche batch sera associee au bon numero officiel
-
-## Prerequis utilisateur
-
-Apres la mise a jour, il faudra reinitialiser la base via Parametres pour declencher un re-seed propre.
+- **20 corrections** de numeros errones sur des mappings existants
+- **~49 keywords ajoutes** pour couvrir les entries batch non mappees
+- Apres reinitialisation de la base (Parametres), les ~253 SDD videes retrouveront leur contenu enrichi
+- Les items R2C s'afficheront correctement (ex: SDD 161 affichera bien "Douleur thoracique" et non "Diabete")
