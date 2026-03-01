@@ -532,7 +532,8 @@ export function remapBatchEntries(entries: FicheSDD[]): FicheSDD[] {
     const official = officialMap.get(entry.numero);
 
     // If this numero already matches its content, keep as-is
-    if (official && isContentCoherent(entry, official.titre)) {
+    // Use STRICT check (no completeness bypass) to catch mismatched batch entries
+    if (official && isContentCoherentStrict(entry, official.titre)) {
       result.push(entry);
       continue;
     }
@@ -616,6 +617,30 @@ export function inferSourceValidation(sdd: FicheSDD): 'college' | 'ia_enrichi' |
 }
 
 /**
+ * STRICT content coherence check — no completeness bypass.
+ * Used by remapBatchEntries where we MUST verify title/content match.
+ */
+function isContentCoherentStrict(sdd: FicheSDD, officialTitre: string): boolean {
+  // If no content at all, it's a stub — coherent by default
+  if (!sdd.resumeRapide && sdd.tags.length === 0) return true;
+
+  // First: quick title similarity check — if batch titre is totally different from official, reject
+  const entryTitleNorm = sdd.titre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const officialTitleNorm = officialTitre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  // Check if titles share any significant word (>3 chars)
+  const entryWords = entryTitleNorm.split(/[\s/,()]+/).filter(w => w.length > 3).map(stemFr);
+  const officialWords = new Set(officialTitleNorm.split(/[\s/,()]+/).filter(w => w.length > 3).map(stemFr));
+  const titleOverlap = entryWords.filter(w => officialWords.has(w)).length;
+
+  // If titles share no significant word at all, the content is likely mismatched
+  if (entryWords.length > 0 && officialWords.size > 0 && titleOverlap === 0) return false;
+
+  // Fall through to content-based check
+  return isContentCoherentCore(sdd, officialTitre);
+}
+
+/**
  * Check if a SDD's content is coherent with its official title.
  * Uses stemmed word overlap between the title and content fields.
  * Returns true if content appears to match the title.
@@ -624,11 +649,14 @@ export function inferSourceValidation(sdd: FicheSDD): 'college' | 'ia_enrichi' |
  * because they were likely correctly remapped via the manual mapping table.
  */
 export function isContentCoherent(sdd: FicheSDD, officialTitre: string): boolean {
+  // Rich entries are trusted in dedup context
+  if (completenessScore(sdd) >= 8) return true;
+  return isContentCoherentCore(sdd, officialTitre);
+}
+
+function isContentCoherentCore(sdd: FicheSDD, officialTitre: string): boolean {
   // If no content at all, it's a stub — coherent by default
   if (!sdd.resumeRapide && sdd.tags.length === 0) return true;
-
-  // Rich entries are trusted — they have been manually mapped or come from curated seed data
-  if (completenessScore(sdd) >= 8) return true;
 
   // Extract key words from the official title (stemmed)
   const titleWords = officialTitre
