@@ -3,8 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>MedContext — Assistant Médical Contextuel</title>
-    <meta name="description" content="Assistant médical contextuel en temps réel. Écoute les conversations et affiche les fiches médicales pertinentes." />
+
+    <!-- Primary Meta Tags -->
+    <title>MedContext — Préparation ECOS & Révision des 356 SDD R2C</title>
+    <meta name="description" content="Plateforme de préparation aux ECOS et révision des 356 situations de départ (SDD) du référentiel R2C. Fiches médicales structurées, entraînement communication, scoring IA." />
+    <meta name="keywords" content="ECOS, SDD, R2C, médecine, révision, situations de départ, examen clinique, compétences cliniques, préparation ECOS, fiches médicales, communication médicale" />
+    <meta name="author" content="MedContext" />
+    <link rel="canonical" href="https://medcontext.lovable.app/" />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MedContext — Préparation ECOS & 356 SDD R2C" />
+    <meta property="og:description" content="Révisez les 356 situations de départ du R2C avec des fiches structurées, l'entraînement communication et le scoring IA. La plateforme de référence pour les ECOS." />
+    <meta property="og:url" content="https://medcontext.lovable.app/" />
+    <meta property="og:site_name" content="MedContext" />
+    <meta property="og:locale" content="fr_FR" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MedContext — Préparation ECOS & 356 SDD R2C" />
+    <meta name="twitter:description" content="Révisez les 356 situations de départ R2C. Fiches médicales, entraînement communication, scoring IA." />
+
+    <!-- PWA -->
     <meta name="theme-color" content="#0a0a0a" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" href="/favicon.ico" />
@@ -12,9 +32,98 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="MedContext" />
 
-    <meta property="og:title" content="MedContext" />
-    <meta property="og:description" content="Assistant médical contextuel en temps réel" />
-    <meta property="og:type" content="website" />
+    <!-- JSON-LD Structured Data for GEO (Generative Engine Optimization) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "MedContext",
+          "url": "https://medcontext.lovable.app/",
+          "description": "Plateforme de préparation aux ECOS couvrant les 356 situations de départ (SDD) du référentiel R2C. Fiches médicales structurées par famille, entraînement à la communication médicale avec scoring IA, et révision espacée.",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Web",
+          "inLanguage": "fr",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+          },
+          "audience": {
+            "@type": "EducationalAudience",
+            "educationalRole": "student",
+            "audienceType": "Étudiants en médecine préparant les ECOS"
+          },
+          "creator": {
+            "@type": "Organization",
+            "name": "MedContext"
+          }
+        },
+        {
+          "@type": "Course",
+          "name": "Préparation aux ECOS — 356 Situations de Départ R2C",
+          "description": "Cours complet couvrant les 356 situations de départ (SDD) du référentiel R2C, organisé en 5 familles : symptômes cliniques, données paracliniques, prise en charge aiguë/chronique, prévention, et situations diverses. Inclut les 11 domaines de compétences ECOS.",
+          "provider": {
+            "@type": "Organization",
+            "name": "MedContext"
+          },
+          "inLanguage": "fr",
+          "educationalLevel": "Études médicales — 2e cycle (externat)",
+          "teaches": [
+            "Examen clinique structuré (ECOS)",
+            "Communication médecin-patient",
+            "Raisonnement clinique à partir de situations de départ",
+            "Les 356 SDD du référentiel R2C",
+            "Annonce diagnostique et éducation thérapeutique"
+          ],
+          "numberOfCredits": "356",
+          "hasCourseInstance": {
+            "@type": "CourseInstance",
+            "courseMode": "online",
+            "courseWorkload": "PT200H"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Qu'est-ce qu'une SDD (Situation de Départ) en médecine ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Une Situation de Départ (SDD) est un motif de consultation, un symptôme, un résultat paraclinique ou une situation clinique qui constitue le point de départ du raisonnement médical dans le référentiel R2C. Il existe 356 SDD officielles, classées en 5 familles : symptômes/signes cliniques, données paracliniques, prise en charge, prévention et situations diverses."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Comment se préparer aux ECOS en médecine ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "La préparation aux ECOS (Examens Cliniques Objectifs Structurés) repose sur la maîtrise des 356 situations de départ du R2C, l'entraînement à la communication médecin-patient, la connaissance des réflexes cliniques et des pièges fréquents. MedContext propose des fiches structurées, un entraînement au téléprompteur et un scoring IA de la communication."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Quels sont les 11 domaines de compétences des ECOS ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Les 11 domaines ECOS couvrent : l'interrogatoire et l'anamnèse, l'examen clinique, la démarche diagnostique, l'annonce diagnostique, la prescription thérapeutique, l'éducation thérapeutique, l'urgence, la communication interdisciplinaire, la prévention, l'éthique et la déontologie, et le suivi du patient."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Qu'est-ce que le référentiel R2C ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Le R2C (Référentiel de 2e Cycle) est le programme officiel des études médicales en France pour l'externat. Il définit 356 situations de départ (SDD) que les étudiants doivent maîtriser, organisées en items de connaissance rattachés à des rangs A (indispensable) et B (approfondi)."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>

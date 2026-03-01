@@ -1,3 +1,4 @@
+# === Moteurs de recherche classiques ===
 User-agent: Googlebot
 Allow: /
 
@@ -10,5 +11,39 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
+# === Crawlers IA / GEO (Generative Engine Optimization) ===
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: GoogleOther
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+# === Tous les autres ===
 User-agent: *
 Allow: /
+
+Sitemap: https://medcontext.lovable.app/sitemap.xml

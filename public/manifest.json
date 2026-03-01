@@ -1,11 +1,13 @@
 {
-  "name": "MedContext",
+  "name": "MedContext — Préparation ECOS & 356 SDD R2C",
   "short_name": "MedContext",
-  "description": "Assistant médical contextuel en temps réel",
+  "description": "Plateforme de préparation aux ECOS couvrant les 356 situations de départ (SDD) du référentiel R2C. Fiches médicales, entraînement communication, scoring IA.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
+  "categories": ["education", "medical"],
+  "lang": "fr",
   "icons": [
     {
       "src": "/favicon.ico",
