@@ -1,3 +1,17 @@
+// ====== INTERFACES R2C ======
+export interface CompetenceGenerique {
+  code: 'clinicien' | 'communicateur' | 'cooperateur' | 'acteur_sante_publique' | 'praticien_reflexif' | 'scientifique' | 'responsable_ethique';
+  label: string;
+}
+
+export interface ItemConnaissanceR2C {
+  itemNumero: number;
+  itemTitre: string;
+  rang: 'A' | 'B';
+  rubrique: string;
+  intitule: string;
+}
+
 // ====== MODÈLE PRINCIPAL : FICHE SDD ======
 export interface FicheSDD {
   id?: number;
@@ -50,6 +64,9 @@ export interface FicheSDD {
   domainesECOS: string[];
   specialites: string[];
   itemsR2C: number[];
+  attendusApprentissage: string[];
+  competencesGeneriques: CompetenceGenerique[];
+  itemsConnaissanceR2C: ItemConnaissanceR2C[];
   difficulte: 1 | 2 | 3 | 4 | 5;
   tombabilite: 'haute' | 'moyenne' | 'basse';
 

@@ -22,7 +22,6 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Fetch ECOS rules for context
     const { data: rules } = await supabase
       .from("ecos_rules")
       .select("key, value")
@@ -44,6 +43,9 @@ IMPORTANT :
 - Réflexes ECOS = ce qu'il ne faut JAMAIS oublier en station
 - Phrases clés = formulations exactes à utiliser (avec PS ou PSS)
 - Pièges = erreurs fréquentes des étudiants
+- Attendus d'apprentissage = objectifs pédagogiques spécifiques à cette SDD
+- Compétences génériques = parmi clinicien, communicateur, cooperateur, acteur_sante_publique, praticien_reflexif, scientifique, responsable_ethique
+- Items de connaissance R2C = détails Rang A et Rang B rattachés aux items R2C de cette SDD
 
 Réponds UNIQUEMENT via l'appel de fonction.`;
 
@@ -66,7 +68,7 @@ Réponds UNIQUEMENT via l'appel de fonction.`;
               type: "function",
               function: {
                 name: "enrich_sdd",
-                description: "Retourne le contenu enrichi complet d'une fiche SDD ECOS",
+                description: "Retourne le contenu enrichi complet d'une fiche SDD ECOS avec attendus, compétences et items R2C",
                 parameters: {
                   type: "object",
                   properties: {
@@ -83,36 +85,65 @@ Réponds UNIQUEMENT via l'appel de fonction.`;
                     educationPatient: { type: "string", description: "Éducation thérapeutique du patient" },
                     urgenceVitale: { type: "string", description: "Conduite en urgence vitale si applicable" },
                     reflexesECOS: {
-                      type: "array",
-                      items: { type: "string" },
+                      type: "array", items: { type: "string" },
                       description: "5-8 réflexes ECOS incontournables"
                     },
                     phrasesCles: {
-                      type: "array",
-                      items: { type: "string" },
+                      type: "array", items: { type: "string" },
                       description: "5-8 phrases clés à dire en station"
                     },
                     piegesFrequents: {
-                      type: "array",
-                      items: { type: "string" },
+                      type: "array", items: { type: "string" },
                       description: "5-8 pièges fréquents des étudiants"
                     },
                     aNeJamaisOublier: {
-                      type: "array",
-                      items: { type: "string" },
+                      type: "array", items: { type: "string" },
                       description: "3-5 points critiques à ne jamais oublier"
                     },
                     presentationsTypiques: {
-                      type: "array",
-                      items: { type: "string" },
+                      type: "array", items: { type: "string" },
                       description: "3-5 présentations cliniques typiques en vignette ECOS"
+                    },
+                    attendusApprentissage: {
+                      type: "array", items: { type: "string" },
+                      description: "5-8 attendus d'apprentissage spécifiques à cette SDD"
+                    },
+                    competencesGeneriques: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          code: { type: "string", enum: ["clinicien", "communicateur", "cooperateur", "acteur_sante_publique", "praticien_reflexif", "scientifique", "responsable_ethique"] },
+                          label: { type: "string" }
+                        },
+                        required: ["code", "label"],
+                        additionalProperties: false
+                      },
+                      description: "Compétences génériques mobilisées par cette SDD"
+                    },
+                    itemsConnaissanceR2C: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          itemNumero: { type: "number", description: "Numéro de l'item R2C (1-367)" },
+                          itemTitre: { type: "string" },
+                          rang: { type: "string", enum: ["A", "B"] },
+                          rubrique: { type: "string", description: "Ex: Définition, Diagnostic, Prise en charge" },
+                          intitule: { type: "string", description: "L'intitulé de l'item de connaissance" }
+                        },
+                        required: ["itemNumero", "itemTitre", "rang", "rubrique", "intitule"],
+                        additionalProperties: false
+                      },
+                      description: "Items de connaissance R2C Rang A et B rattachés à cette SDD"
                     },
                   },
                   required: [
                     "definition", "resumeRapide", "interrogatoireCible",
                     "examenCliniqueCible", "bilanPremiereIntention",
                     "strategieDiagnostique", "principesTraitement",
-                    "reflexesECOS", "phrasesCles", "piegesFrequents", "aNeJamaisOublier"
+                    "reflexesECOS", "phrasesCles", "piegesFrequents", "aNeJamaisOublier",
+                    "attendusApprentissage", "competencesGeneriques", "itemsConnaissanceR2C"
                   ],
                   additionalProperties: false,
                 },

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { FicheSDD, FAMILLES_SDD, DOMAINES_ECOS } from '@/lib/ecos-types';
+import { COMPETENCES_GENERIQUES } from '@/lib/r2c-competences';
 import { countDueToday } from '@/lib/spaced-repetition';
 import { printSddSheet } from '@/lib/pdf-export';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,7 +51,21 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
       stub: fichesSDD.filter(f => f.sourceValidation === 'stub').length,
     };
 
-    return { total, vues, maitrisees, enCours, dueToday, parFamille, parDomaine, lacunes, sourceStats };
+    // Compétences génériques progression
+    const parCompetence = COMPETENCES_GENERIQUES.map(cg => {
+      const fiches = fichesSDD.filter(f => f.competencesGeneriques?.some(c => c.code === cg.code));
+      const total = fiches.length;
+      const maitrisees = fiches.filter(f => f.statutRevision === 'maitrisee').length;
+      const pct = total > 0 ? Math.round((maitrisees / total) * 100) : 0;
+      return { ...cg, total, maitrisees, pct };
+    });
+
+    // Items R2C coverage
+    const allItemsA = fichesSDD.flatMap(f => (f.itemsConnaissanceR2C || []).filter(i => i.rang === 'A'));
+    const allItemsB = fichesSDD.flatMap(f => (f.itemsConnaissanceR2C || []).filter(i => i.rang === 'B'));
+    const sddWithItems = fichesSDD.filter(f => (f.itemsConnaissanceR2C || []).length > 0).length;
+
+    return { total, vues, maitrisees, enCours, dueToday, parFamille, parDomaine, lacunes, sourceStats, parCompetence, itemsR2C: { rangA: allItemsA.length, rangB: allItemsB.length, sddCovered: sddWithItems } };
   }, [fichesSDD]);
 
   return (
@@ -184,6 +199,52 @@ export function EcosDashboard({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
               <div className="rounded-lg bg-secondary p-2">
                 <p className="text-lg font-bold text-muted-foreground">{stats.sourceStats.stub}</p>
                 <p className="text-[10px] text-muted-foreground">Minimal</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Compétences génériques */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">🏅 Compétences génériques</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {stats.parCompetence.map(c => (
+              <div key={c.code} className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.color }} />
+                    <span className="text-xs truncate">{c.label}</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground shrink-0">{c.maitrisees}/{c.total} ({c.pct}%)</span>
+                </div>
+                <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                  <div className="h-full rounded-full transition-all" style={{ width: `${c.pct}%`, backgroundColor: c.color }} />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Items R2C coverage */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">📚 Couverture Items R2C</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-green-500/10 p-2">
+                <p className="text-lg font-bold text-green-600">{stats.itemsR2C.rangA}</p>
+                <p className="text-[10px] text-muted-foreground">Rang A</p>
+              </div>
+              <div className="rounded-lg bg-blue-500/10 p-2">
+                <p className="text-lg font-bold text-blue-600">{stats.itemsR2C.rangB}</p>
+                <p className="text-[10px] text-muted-foreground">Rang B</p>
+              </div>
+              <div className="rounded-lg bg-secondary p-2">
+                <p className="text-lg font-bold text-muted-foreground">{stats.itemsR2C.sddCovered}</p>
+                <p className="text-[10px] text-muted-foreground">SDD couvertes</p>
               </div>
             </div>
           </CardContent>

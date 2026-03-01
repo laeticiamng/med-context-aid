@@ -79,6 +79,14 @@ class MedContextDB extends Dexie {
       fichesSDD: '++id, numero, titre, famille, *tags, *specialites, difficulte, tombabilite, statutRevision, nextReviewDate, sourceValidation',
       trainingSessions: '++id, date',
     });
+    this.version(5).stores({
+      fiches: '++id, titre, categorie, *tags',
+      invertedIndex: '++id, word, ficheId, source',
+      sessions: '++id, startedAt',
+      settings: '++id, &key',
+      fichesSDD: '++id, numero, titre, famille, *tags, *specialites, difficulte, tombabilite, statutRevision, nextReviewDate, sourceValidation',
+      trainingSessions: '++id, date',
+    });
   }
 }
 
