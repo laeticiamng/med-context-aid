@@ -64,9 +64,9 @@ export interface FicheSDD {
   domainesECOS: string[];
   specialites: string[];
   itemsR2C: number[];
-  attendusApprentissage: string[];
-  competencesGeneriques: CompetenceGenerique[];
-  itemsConnaissanceR2C: ItemConnaissanceR2C[];
+  attendusApprentissage?: string[];
+  competencesGeneriques?: CompetenceGenerique[];
+  itemsConnaissanceR2C?: ItemConnaissanceR2C[];
   difficulte: 1 | 2 | 3 | 4 | 5;
   tombabilite: 'haute' | 'moyenne' | 'basse';
 

@@ -4,7 +4,8 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "dexie": ["./src/typings/dexie.d.ts"]
     },
     "noImplicitAny": false,
     "noUnusedParameters": false,
