@@ -18,6 +18,12 @@ import { toast } from 'sonner';
 
 type ViewMode = 'list' | 'stats';
 
+/** Extract numeric prefix from title like "1. Constipation" → 1 */
+function extractNumericPrefix(titre: string): number {
+  const match = titre.match(/^(\d+)\./);
+  return match ? parseInt(match[1], 10) : Infinity;
+}
+
 export default function FichesPage() {
   const fiches = useLiveQuery(() => db.fiches.toArray()) ?? [];
   const [search, setSearch] = useState('');
@@ -45,7 +51,14 @@ export default function FichesPage() {
         f.tags.some(t => t.toLowerCase().includes(q))
       );
     }
-    return result.sort((a, b) => a.titre.localeCompare(b.titre));
+    return result.sort((a, b) => {
+      const na = extractNumericPrefix(a.titre);
+      const nb = extractNumericPrefix(b.titre);
+      if (na !== Infinity && nb !== Infinity) return na - nb;
+      if (na !== Infinity) return -1;
+      if (nb !== Infinity) return 1;
+      return a.titre.localeCompare(b.titre);
+    });
   }, [fiches, search, filterCat]);
 
   // Stats
