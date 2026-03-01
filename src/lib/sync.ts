@@ -41,7 +41,7 @@ async function ensureSyncIds() {
 
 // ============ FICHES SYNC ============
 
-async function syncFiches(userId: string) {
+async function syncFiches(userId: string): Promise<{ pushed: number; pulled: number }> {
   await ensureSyncIds();
   const local = await db.fiches.toArray();
 
@@ -79,6 +79,7 @@ async function syncFiches(userId: string) {
   await batchUpsert('user_fiches', toPush, 'user_id,sync_id');
 
   // Pull remote → local
+  let pulled = 0;
   for (const r of (remote || [])) {
     const l = localMap.get(r.sync_id);
     const remoteTime = new Date(r.updated_at).getTime();
@@ -95,6 +96,7 @@ async function syncFiches(userId: string) {
         createdAt: new Date(r.created_at),
         updatedAt: new Date(r.updated_at),
       });
+      pulled++;
     } else if (remoteTime > l.updatedAt.getTime()) {
       await db.fiches.update(l.id!, {
         titre: r.titre,
@@ -106,13 +108,13 @@ async function syncFiches(userId: string) {
         hits: r.hits,
         updatedAt: new Date(r.updated_at),
       });
+      pulled++;
     }
   }
+  return { pushed: toPush.length, pulled };
 }
 
-// ============ SESSIONS SYNC ============
-
-async function syncSessions(userId: string) {
+async function syncSessions(userId: string): Promise<{ pushed: number; pulled: number }> {
   const local = await db.sessions.toArray();
 
   const { data: remote, error } = await supabase
@@ -124,7 +126,6 @@ async function syncSessions(userId: string) {
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(s => s.syncId).map(s => [s.syncId!, s]));
 
-  // Collect rows to push
   const toPush: Record<string, unknown>[] = [];
   for (const s of local) {
     if (!s.syncId) continue;
@@ -145,7 +146,7 @@ async function syncSessions(userId: string) {
   }
   await batchUpsert('user_sessions', toPush, 'user_id,sync_id');
 
-  // Pull remote → local
+  let pulled = 0;
   for (const r of (remote || [])) {
     const l = localMap.get(r.sync_id);
     if (!l) {
@@ -158,13 +159,13 @@ async function syncSessions(userId: string) {
         duration: r.duration || undefined,
         updatedAt: new Date(r.updated_at),
       });
+      pulled++;
     }
   }
+  return { pushed: toPush.length, pulled };
 }
 
-// ============ SDD PROGRESS SYNC ============
-
-async function syncSddProgress(userId: string) {
+async function syncSddProgress(userId: string): Promise<{ pushed: number; pulled: number }> {
   const allSdd = await db.fichesSDD.toArray();
   const userProgress = allSdd.filter(s =>
     s.statutRevision !== 'non_vue' || s.notesPersonnelles || s.favori || (s.scoresMoyens?.length > 0)
@@ -178,7 +179,6 @@ async function syncSddProgress(userId: string) {
 
   const remoteMap = new Map((remote || []).map(r => [r.sdd_numero, r]));
 
-  // Collect rows to push
   const toPush: Record<string, unknown>[] = [];
   for (const sdd of userProgress) {
     const r = remoteMap.get(sdd.numero);
@@ -206,7 +206,7 @@ async function syncSddProgress(userId: string) {
   }
   await batchUpsert('user_sdd_progress', toPush, 'user_id,sdd_numero');
 
-  // Pull remote → local
+  let pulled = 0;
   for (const r of (remote || [])) {
     const local = allSdd.find(s => s.numero === r.sdd_numero);
     if (!local) continue;
@@ -228,13 +228,13 @@ async function syncSddProgress(userId: string) {
         interval: r.interval || undefined,
         nextReviewDate: r.next_review_date || undefined,
       });
+      pulled++;
     }
   }
+  return { pushed: toPush.length, pulled };
 }
 
-// ============ TRAINING SESSIONS SYNC ============
-
-async function syncTrainingSessions(userId: string) {
+async function syncTrainingSessions(userId: string): Promise<{ pushed: number; pulled: number }> {
   const local = await db.trainingSessions.toArray();
 
   const { data: remote, error } = await supabase
@@ -246,7 +246,6 @@ async function syncTrainingSessions(userId: string) {
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(t => (t as any).syncId).map(t => [(t as any).syncId!, t]));
 
-  // Collect rows to push
   const toPush: Record<string, unknown>[] = [];
   for (const t of local) {
     const syncId = (t as any).syncId;
@@ -268,7 +267,7 @@ async function syncTrainingSessions(userId: string) {
   }
   await batchUpsert('user_training_sessions', toPush, 'user_id,sync_id');
 
-  // Pull remote → local
+  let pulled = 0;
   for (const r of (remote || [])) {
     if (!localMap.has(r.sync_id)) {
       await db.trainingSessions.add({
@@ -280,8 +279,10 @@ async function syncTrainingSessions(userId: string) {
         scoreMax: r.score_max,
         dureeTotal: r.duree_total,
       } as any);
+      pulled++;
     }
   }
+  return { pushed: toPush.length, pulled };
 }
 
 // ============ MAIN SYNC ============
@@ -289,9 +290,14 @@ async function syncTrainingSessions(userId: string) {
 export type SyncStatus = 'idle' | 'syncing' | 'success' | 'error';
 
 export interface SyncProgress {
-  step: number;    // 0-based current step
+  step: number;
   totalSteps: number;
   label: string;
+}
+
+export interface SyncSummary {
+  pushed: number;
+  pulled: number;
 }
 
 const SYNC_STEPS = [
@@ -304,11 +310,16 @@ const SYNC_STEPS = [
 export async function syncAll(
   userId: string,
   onProgress?: (progress: SyncProgress) => void,
-): Promise<void> {
+): Promise<SyncSummary> {
   const totalSteps = SYNC_STEPS.length;
+  let totalPushed = 0;
+  let totalPulled = 0;
   for (let i = 0; i < SYNC_STEPS.length; i++) {
     onProgress?.({ step: i, totalSteps, label: SYNC_STEPS[i].label });
-    await SYNC_STEPS[i].fn(userId);
+    const { pushed, pulled } = await SYNC_STEPS[i].fn(userId);
+    totalPushed += pushed;
+    totalPulled += pulled;
   }
   onProgress?.({ step: totalSteps, totalSteps, label: 'Terminé' });
+  return { pushed: totalPushed, pulled: totalPulled };
 }
