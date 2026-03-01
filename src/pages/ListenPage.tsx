@@ -18,6 +18,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { OnboardingTutorial } from '@/components/OnboardingTutorial';
 
 // ─── Settings defaults ─────────────────
 const DEFAULTS = {
@@ -220,6 +221,7 @@ export default function ListenPage() {
       "flex flex-col flex-1 min-h-0 relative",
       isListening && "border-2 animate-border-pulse rounded-lg"
     )}>
+      <OnboardingTutorial />
       {/* ─── Zone 1: Sujet détecté (top) ─── */}
       <div className="shrink-0 px-4 py-3 border-b border-border min-h-[15vh] flex flex-col justify-center gap-2">
         {/* Source toggle */}
