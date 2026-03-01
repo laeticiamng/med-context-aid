@@ -190,6 +190,8 @@ function SddExplorer({ fichesSDD, initialSddNumero, domainFilter, onClearDomainF
               {FAMILLES_SDD.map(fam => (
                 <button
                   key={fam.id}
+                  aria-label={`Filtrer famille ${fam.id}: ${fam.label}`}
+                  aria-pressed={filterFamilles.includes(fam.id)}
                   className={cn(
                     "text-xs px-2 py-1 rounded-full border transition-colors",
                     filterFamilles.includes(fam.id)

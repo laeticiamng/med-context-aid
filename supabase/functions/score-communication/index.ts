@@ -12,7 +12,19 @@ serve(async (req) => {
   }
 
   try {
-    const { transcription, sddTitre, sddNumero, typeStation, dureeMinutes } = await req.json();
+    const body = await req.text();
+    if (body.length > 50_000) {
+      return new Response(JSON.stringify({ error: "Payload trop volumineux" }), {
+        status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { transcription, sddTitre, sddNumero, typeStation, dureeMinutes } = JSON.parse(body);
+
+    if (!sddTitre || !sddNumero || !typeStation) {
+      return new Response(JSON.stringify({ error: "Paramètres manquants: sddTitre, sddNumero, typeStation requis" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");

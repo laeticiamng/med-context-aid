@@ -13,8 +13,19 @@ serve(async (req) => {
   }
 
   try {
-    const { sddNumero, sddTitre, famille, specialites } = await req.json();
+    const body = await req.text();
+    if (body.length > 10_000) {
+      return new Response(JSON.stringify({ error: "Payload trop volumineux" }), {
+        status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { sddNumero, sddTitre, famille, specialites } = JSON.parse(body);
 
+    if (!sddNumero || !sddTitre || typeof sddNumero !== 'number' || typeof sddTitre !== 'string') {
+      return new Response(JSON.stringify({ error: "Paramètres invalides: sddNumero (number) et sddTitre (string) requis" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 

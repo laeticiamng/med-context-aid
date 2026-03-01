@@ -31,6 +31,7 @@ export default function HistoryPage() {
   const sessions = useLiveQuery(() => db.sessions.orderBy('startedAt').reverse().toArray()) ?? [];
   const [viewSession, setViewSession] = useState<ListeningSession | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ListeningSession | null>(null);
+  const [deleteAllOpen, setDeleteAllOpen] = useState(false);
 
   const confirmDelete = async () => {
     if (!deleteTarget?.id) return;
@@ -69,7 +70,7 @@ export default function HistoryPage() {
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-bold">Historique</h1>
           {sessions.length > 0 && (
-            <Button size="sm" variant="outline" className="text-xs text-destructive" onClick={() => setDeleteTarget({ id: -1 } as any)}>
+            <Button size="sm" variant="outline" className="text-xs text-destructive" onClick={() => setDeleteAllOpen(true)}>
               Tout effacer
             </Button>
           )}
@@ -169,25 +170,34 @@ export default function HistoryPage() {
         </Dialog>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Single Confirmation */}
       <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {deleteTarget?.id === -1 ? 'Effacer tout l\'historique ?' : 'Supprimer cette session ?'}
-            </AlertDialogTitle>
+            <AlertDialogTitle>Supprimer cette session ?</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleteTarget?.id === -1
-                ? 'Toutes les sessions seront supprimées définitivement.'
-                : 'Cette session sera définitivement supprimée.'
-              }
+              Cette session sera définitivement supprimée.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={deleteTarget?.id === -1 ? clearAll : confirmDelete}>
-              Supprimer
-            </AlertDialogAction>
+            <AlertDialogAction onClick={confirmDelete}>Supprimer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete All Confirmation */}
+      <AlertDialog open={deleteAllOpen} onOpenChange={setDeleteAllOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Effacer tout l'historique ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Toutes les sessions seront supprimées définitivement.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { clearAll(); setDeleteAllOpen(false); }}>Supprimer</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

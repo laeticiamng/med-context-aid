@@ -156,11 +156,14 @@ export function OnboardingTutorial() {
             </div>
 
             {/* Progress dots */}
-            <div className="flex justify-center gap-1.5 py-3">
+            <div className="flex justify-center gap-1.5 py-3" role="tablist" aria-label="Étapes du tutoriel">
               {steps.map((_, i) => (
                 <button
                   key={i}
                   onClick={() => goTo(i)}
+                  aria-label={`Étape ${i + 1} sur ${steps.length}`}
+                  aria-selected={i === step}
+                  role="tab"
                   className="relative h-2 rounded-full bg-muted-foreground/20"
                   style={{ width: i === step ? 24 : 8, transition: 'width 0.3s' }}
                 >

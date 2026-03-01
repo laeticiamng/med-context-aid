@@ -17,7 +17,7 @@ import {
   Play, Pause, Mic, MicOff, Maximize, Minimize, Search,
   ChevronLeft, Settings, Type, Gauge, X, Zap, GraduationCap, FileText,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, extractNumericPrefix } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import EcosFlashReview from '@/components/ecos/EcosFlashReview';
 
@@ -52,12 +52,6 @@ function sddToContent(sdd: FicheSDD): TeleprompterContent {
     resumeRapide: sdd.resumeRapide,
     source: 'sdd',
   };
-}
-
-/** Extract numeric prefix from title like "1. Constipation" → 1 */
-function extractNumericPrefix(titre: string): number {
-  const match = titre.match(/^(\d+)\./);
-  return match ? parseInt(match[1], 10) : Infinity;
 }
 
 export default function TeleprompterPage() {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, MedFiche } from '@/lib/db';
 import { rebuildIndexForFiche } from '@/lib/indexing';
@@ -31,14 +31,14 @@ export function FicheForm({ fiche, open, onClose, categories }: Props) {
   const [saving, setSaving] = useState(false);
 
   // Reset when fiche changes
-  useState(() => {
+  useEffect(() => {
     setTitre(fiche?.titre ?? '');
     setCategorie(fiche?.categorie ?? '');
     setTags(fiche?.tags ?? []);
     setContenu(fiche?.contenu ?? '');
     setResumeRapide(fiche?.resumeRapide ?? '');
     setPriorite(fiche?.priorite ?? 3);
-  });
+  }, [fiche]);
 
   const addTag = () => {
     const t = tagInput.trim().toLowerCase();
@@ -51,9 +51,9 @@ export function FicheForm({ fiche, open, onClose, categories }: Props) {
   const removeTag = (tag: string) => setTags(tags.filter(t => t !== tag));
 
   const save = async () => {
-    if (!titre.trim() || !contenu.trim()) return;
-    setSaving(true);
     const cat = newCat.trim() || categorie;
+    if (!titre.trim() || !contenu.trim() || !cat || cat === '__new__') return;
+    setSaving(true);
     const now = new Date();
     try {
       if (fiche?.id) {
@@ -160,7 +160,7 @@ export function FicheForm({ fiche, open, onClose, categories }: Props) {
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose}>Annuler</Button>
-          <Button onClick={save} disabled={saving || !titre.trim() || !contenu.trim()}>
+          <Button onClick={save} disabled={saving || !titre.trim() || !contenu.trim() || (!newCat.trim() && (!categorie || categorie === '__new__'))}>
             {saving ? 'Enregistrement...' : fiche?.id ? 'Mettre à jour' : 'Créer'}
           </Button>
         </DialogFooter>
