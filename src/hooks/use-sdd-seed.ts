@@ -12,7 +12,7 @@ import { rebuildIndexForSDD } from '@/lib/indexing';
 import { CLINICAL_PATTERNS } from '@/lib/ecos-clinical-patterns';
 import { deduplicateAndAudit, generateMissingSdd, inferSourceValidation, remapBatchEntries } from '@/lib/sdd-audit';
 import { getAttendusForSdd, getCompetencesForSdd } from '@/lib/r2c-competences';
-import { getItemsConnaissanceForSdd } from '@/lib/r2c-items-connaissance';
+import { getItemsConnaissanceForSdd, getDefaultItemsR2CForSdd } from '@/lib/r2c-items-connaissance';
 import { toast } from 'sonner';
 
 let seedPromise: Promise<void> | null = null;
@@ -73,13 +73,17 @@ async function initSddData() {
   const { cleaned, report } = deduplicateAndAudit(raw);
   const stubs = generateMissingSdd(report.missing);
   const allSdd = [...cleaned, ...stubs]
-    .map(s => ({
-      ...s,
-      sourceValidation: s.sourceValidation || inferSourceValidation(s),
-      attendusApprentissage: s.attendusApprentissage?.length ? s.attendusApprentissage : getAttendusForSdd(s.famille),
-      competencesGeneriques: s.competencesGeneriques?.length ? s.competencesGeneriques : getCompetencesForSdd(s.numero, s.famille, s.domainesECOS || []),
-      itemsConnaissanceR2C: s.itemsConnaissanceR2C?.length ? s.itemsConnaissanceR2C : getItemsConnaissanceForSdd(s.itemsR2C || []),
-    }))
+    .map(s => {
+      const effectiveItemsR2C = s.itemsR2C?.length ? s.itemsR2C : getDefaultItemsR2CForSdd(s.numero);
+      return {
+        ...s,
+        sourceValidation: s.sourceValidation || inferSourceValidation(s),
+        attendusApprentissage: s.attendusApprentissage?.length ? s.attendusApprentissage : getAttendusForSdd(s.famille),
+        competencesGeneriques: s.competencesGeneriques?.length ? s.competencesGeneriques : getCompetencesForSdd(s.numero, s.famille, s.domainesECOS || []),
+        itemsR2C: effectiveItemsR2C,
+        itemsConnaissanceR2C: s.itemsConnaissanceR2C?.length ? s.itemsConnaissanceR2C : getItemsConnaissanceForSdd(effectiveItemsR2C),
+      };
+    })
     .sort((a, b) => a.numero - b.numero);
 
   await db.fichesSDD.bulkAdd(allSdd);
