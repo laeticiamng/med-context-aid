@@ -136,6 +136,40 @@ Deno.serve(async (req) => {
       shares: shareDaily[d.date] || 0,
     }));
 
+    // Retention: for each day, count new vs returning sessions
+    const sessionFirstSeen: Record<string, string> = {}; // session_id -> first day
+    for (const e of events || []) {
+      if (e.session_id) {
+        const day = e.created_at.slice(0, 10);
+        if (!sessionFirstSeen[e.session_id] || day < sessionFirstSeen[e.session_id]) {
+          sessionFirstSeen[e.session_id] = day;
+        }
+      }
+    }
+    const retentionDaily: Record<string, { newUsers: number; returning: number }> = {};
+    const sessionCounted: Record<string, Set<string>> = {}; // day -> set of session_ids already counted
+    for (const e of events || []) {
+      if (!e.session_id) continue;
+      const day = e.created_at.slice(0, 10);
+      if (!sessionCounted[day]) sessionCounted[day] = new Set();
+      if (sessionCounted[day].has(e.session_id)) continue;
+      sessionCounted[day].add(e.session_id);
+      if (!retentionDaily[day]) retentionDaily[day] = { newUsers: 0, returning: 0 };
+      if (sessionFirstSeen[e.session_id] === day) {
+        retentionDaily[day].newUsers++;
+      } else {
+        retentionDaily[day].returning++;
+      }
+    }
+    const retention = Object.entries(retentionDaily)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, d]) => ({
+        date,
+        newUsers: d.newUsers,
+        returning: d.returning,
+        retentionRate: d.newUsers + d.returning > 0 ? Math.round((d.returning / (d.newUsers + d.returning)) * 100) : 0,
+      }));
+
     // Totals
     const totalPageviews = (events || []).filter(e => e.event_type === "pageview").length;
     const totalConversions = (events || []).filter(e => e.event_type.startsWith("conversion_")).length;
@@ -151,6 +185,7 @@ Deno.serve(async (req) => {
         eventBreakdown,
         referrers,
         shareBreakdown,
+        retention,
         leads: (leads || []).map(l => ({ created_at: l.created_at, source: l.source })),
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

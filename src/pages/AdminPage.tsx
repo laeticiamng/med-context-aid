@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area, Legend } from 'recharts';
 import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw, Share2, Download, Filter } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -16,6 +16,7 @@ interface AnalyticsData {
   eventBreakdown: { type: string; count: number }[];
   referrers: { referrer: string; count: number }[];
   shareBreakdown: { type: string; count: number }[];
+  retention: { date: string; newUsers: number; returning: number; retentionRate: number }[];
 }
 
 const COLORS = [
@@ -281,6 +282,36 @@ export default function AdminPage() {
                       <Bar dataKey="shares" fill="hsl(262 83% 58%)" name="Partages" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Retention chart */}
+            {data.retention.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Rétention : nouveaux vs récurrents</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <AreaChart data={data.retention}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => v.slice(5)} />
+                      <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <Tooltip contentStyle={tooltipStyle} formatter={(value: number, name: string) => [value, name === 'returning' ? 'Récurrents' : name === 'newUsers' ? 'Nouveaux' : name]} />
+                      <Legend formatter={(value) => value === 'returning' ? 'Récurrents' : value === 'newUsers' ? 'Nouveaux' : value} />
+                      <Area type="monotone" dataKey="returning" stackId="1" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.4)" name="returning" />
+                      <Area type="monotone" dataKey="newUsers" stackId="1" stroke="hsl(142 71% 45%)" fill="hsl(142 71% 45% / 0.4)" name="newUsers" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                  <div className="mt-3 flex items-center justify-center gap-4 text-xs text-muted-foreground">
+                    {(() => {
+                      const totalR = data.retention.reduce((a, d) => a + d.returning, 0);
+                      const totalN = data.retention.reduce((a, d) => a + d.newUsers, 0);
+                      const avgRate = totalR + totalN > 0 ? Math.round((totalR / (totalR + totalN)) * 100) : 0;
+                      return <span>Taux de rétention moyen : <strong className="text-foreground">{avgRate}%</strong></span>;
+                    })()}
+                  </div>
                 </CardContent>
               </Card>
             )}
