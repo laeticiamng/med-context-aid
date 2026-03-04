@@ -9,6 +9,7 @@ import { Progress } from '@/components/ui/progress';
 import { BatchEnrichment } from '@/components/ecos/BatchEnrichment';
 
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -35,11 +36,13 @@ export default function SettingsPage() {
   const [resetOpen, setResetOpen] = useState(false);
   const [ficheCount, setFicheCount] = useState(0);
   const [sessionCount, setSessionCount] = useState(0);
+  const [retentionAlertsEnabled, setRetentionAlertsEnabled] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getSetting('theme').then(t => { if (t) setTheme(t as ThemeName); });
     getSetting('lang').then(l => { if (l) setLang(l); });
+    getSetting('retention_alerts_disabled').then(v => { if (v === 'true') setRetentionAlertsEnabled(false); });
     db.fiches.count().then(setFicheCount);
     db.sessions.count().then(setSessionCount);
   }, []);
@@ -344,6 +347,34 @@ export default function SettingsPage() {
                 <span className="text-muted-foreground">Sessions d'écoute</span>
                 <span className="font-medium">{sessionCount}</span>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Notifications */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <AlertCircle className="h-4 w-4" /> Notifications
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="retention-alerts" className="text-sm cursor-pointer">
+                  Alertes de rétention faible
+                </Label>
+                <Switch
+                  id="retention-alerts"
+                  checked={retentionAlertsEnabled}
+                  onCheckedChange={async (checked) => {
+                    setRetentionAlertsEnabled(checked);
+                    await setSetting('retention_alerts_disabled', checked ? 'false' : 'true');
+                    toast.success(checked ? 'Alertes activées' : 'Alertes désactivées');
+                  }}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Affiche une notification lorsque le taux de rétention moyen est faible.
+              </p>
             </CardContent>
           </Card>
 
