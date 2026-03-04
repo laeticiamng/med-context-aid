@@ -21,6 +21,7 @@ import AuthPage from './pages/AuthPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import NotFound from "./pages/NotFound";
 import SddPublicPage from "./pages/SddPublicPage";
+import SddIndexPage from "./pages/SddIndexPage";
 import { Loader2 } from 'lucide-react';
 import { usePageviewTracker } from './hooks/use-analytics';
 
@@ -43,7 +44,7 @@ function AppShell() {
   usePageviewTracker();
   const location = useLocation();
   const isLanding = location.pathname === '/';
-  const isPublic = ['/', '/auth', '/reset-password'].includes(location.pathname) || location.pathname.startsWith('/sdd/');
+  const isPublic = ['/', '/auth', '/reset-password', '/sdd'].includes(location.pathname) || location.pathname.startsWith('/sdd/');
 
   return (
     <>
@@ -51,6 +52,7 @@ function AppShell() {
       <div className={`flex flex-col min-h-screen ${isPublic ? '' : 'pb-16'}`}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/sdd" element={<SddIndexPage />} />
           <Route path="/sdd/:id" element={<SddPublicPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
