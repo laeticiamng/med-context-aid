@@ -1,0 +1,141 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    // Verify the user is authenticated
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Non autorisé" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+    // Verify token
+    const anonClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!);
+    const { data: { user }, error: authError } = await anonClient.auth.getUser(
+      authHeader.replace("Bearer ", "")
+    );
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Non autorisé" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const url = new URL(req.url);
+    const days = parseInt(url.searchParams.get("days") || "30", 10);
+    const since = new Date(Date.now() - days * 86_400_000).toISOString();
+
+    // Fetch analytics events
+    const { data: events, error: eventsError } = await supabase
+      .from("analytics_events")
+      .select("event_type, page_path, created_at, referrer, screen_width, session_id")
+      .gte("created_at", since)
+      .order("created_at", { ascending: true });
+
+    if (eventsError) throw eventsError;
+
+    // Fetch email leads
+    const { data: leads, error: leadsError } = await supabase
+      .from("email_leads")
+      .select("created_at, source")
+      .gte("created_at", since)
+      .order("created_at", { ascending: true });
+
+    if (leadsError) throw leadsError;
+
+    // Aggregate by day
+    const dailyMap: Record<string, { pageviews: number; conversions: number; cta_clicks: number; unique_sessions: Set<string> }> = {};
+    
+    for (const e of events || []) {
+      const day = e.created_at.slice(0, 10);
+      if (!dailyMap[day]) {
+        dailyMap[day] = { pageviews: 0, conversions: 0, cta_clicks: 0, unique_sessions: new Set() };
+      }
+      if (e.session_id) dailyMap[day].unique_sessions.add(e.session_id);
+      if (e.event_type === "pageview") dailyMap[day].pageviews++;
+      if (e.event_type.startsWith("conversion_")) dailyMap[day].conversions++;
+      if (e.event_type.startsWith("cta_click")) dailyMap[day].cta_clicks++;
+    }
+
+    const daily = Object.entries(dailyMap)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, d]) => ({
+        date,
+        pageviews: d.pageviews,
+        conversions: d.conversions,
+        cta_clicks: d.cta_clicks,
+        sessions: d.unique_sessions.size,
+      }));
+
+    // Top pages
+    const pageMap: Record<string, number> = {};
+    for (const e of events || []) {
+      if (e.event_type === "pageview") {
+        pageMap[e.page_path] = (pageMap[e.page_path] || 0) + 1;
+      }
+    }
+    const topPages = Object.entries(pageMap)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 15)
+      .map(([path, views]) => ({ path, views }));
+
+    // Event type breakdown
+    const eventMap: Record<string, number> = {};
+    for (const e of events || []) {
+      eventMap[e.event_type] = (eventMap[e.event_type] || 0) + 1;
+    }
+    const eventBreakdown = Object.entries(eventMap)
+      .sort(([, a], [, b]) => b - a)
+      .map(([type, count]) => ({ type, count }));
+
+    // Referrers
+    const refMap: Record<string, number> = {};
+    for (const e of events || []) {
+      const ref = e.referrer || "(direct)";
+      refMap[ref] = (refMap[ref] || 0) + 1;
+    }
+    const referrers = Object.entries(refMap)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 10)
+      .map(([referrer, count]) => ({ referrer, count }));
+
+    // Totals
+    const totalPageviews = (events || []).filter(e => e.event_type === "pageview").length;
+    const totalConversions = (events || []).filter(e => e.event_type.startsWith("conversion_")).length;
+    const totalCtaClicks = (events || []).filter(e => e.event_type.startsWith("cta_click")).length;
+    const uniqueSessions = new Set((events || []).map(e => e.session_id).filter(Boolean)).size;
+    const totalLeads = (leads || []).length;
+
+    return new Response(
+      JSON.stringify({
+        totals: { pageviews: totalPageviews, conversions: totalConversions, cta_clicks: totalCtaClicks, sessions: uniqueSessions, leads: totalLeads },
+        daily,
+        topPages,
+        eventBreakdown,
+        referrers,
+        leads: (leads || []).map(l => ({ created_at: l.created_at, source: l.source })),
+      }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (err) {
+    return new Response(JSON.stringify({ error: String(err) }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
