@@ -39,6 +39,9 @@ export function BottomTabs() {
         const { avgRetention, threshold, timestamp } = JSON.parse(raw);
         if (Date.now() - timestamp > 86_400_000) return;
         if (typeof avgRetention === 'number' && avgRetention < threshold) {
+          // Check if user already dismissed this specific alert
+          const dismissedTs = localStorage.getItem('retention_badge_dismissed_ts');
+          if (dismissedTs && Number(dismissedTs) >= timestamp) return;
           setHasRetentionAlert(true);
         }
       } catch { /* ignore */ }
@@ -84,7 +87,18 @@ export function BottomTabs() {
           {tabs.slice(2).map(t => <TabLink key={t.to} {...t} />)}
 
           {/* More dropdown */}
-          <DropdownMenu onOpenChange={(open) => { if (open && hasRetentionAlert) setHasRetentionAlert(false); }}>
+          <DropdownMenu onOpenChange={(open) => {
+            if (open && hasRetentionAlert) {
+              setHasRetentionAlert(false);
+              try {
+                const raw = localStorage.getItem('admin_retention_alert');
+                if (raw) {
+                  const { timestamp } = JSON.parse(raw);
+                  localStorage.setItem('retention_badge_dismissed_ts', String(timestamp));
+                }
+              } catch { /* ignore */ }
+            }
+          }}>
             <DropdownMenuTrigger asChild>
               <button
                 className={cn(
