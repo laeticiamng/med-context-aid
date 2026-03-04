@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 /**
@@ -8,12 +8,11 @@ import { toast } from 'sonner';
  */
 export function RetentionAlert() {
   const location = useLocation();
+  const navigate = useNavigate();
   const shownRef = useRef(false);
 
   useEffect(() => {
-    // Don't show on /admin (already has its own banner)
     if (location.pathname === '/admin') return;
-    // Show only once per session
     if (shownRef.current) return;
 
     const raw = localStorage.getItem('admin_retention_alert');
@@ -21,20 +20,23 @@ export function RetentionAlert() {
 
     try {
       const { avgRetention, threshold, timestamp } = JSON.parse(raw);
-      // Ignore stale data (older than 24h)
       if (Date.now() - timestamp > 86_400_000) return;
       if (typeof avgRetention === 'number' && avgRetention < threshold) {
         shownRef.current = true;
         toast.warning('Rétention faible', {
           description: `Le taux de rétention moyen (${avgRetention}%) est inférieur au seuil de ${threshold}%.`,
-          duration: 10_000,
+          duration: 30_000,
           id: 'retention-alert',
+          action: {
+            label: 'Voir le dashboard',
+            onClick: () => navigate('/admin'),
+          },
         });
       }
     } catch {
       // ignore malformed data
     }
-  }, [location.pathname]);
+  }, [location.pathname, navigate]);
 
   return null;
 }
