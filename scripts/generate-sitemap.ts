@@ -18,6 +18,7 @@ function slugify(titre: string): string {
 
 const staticPages = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
+  { path: '/sdd', priority: '0.9', changefreq: 'weekly' },
   { path: '/ecos', priority: '0.9', changefreq: 'weekly' },
   { path: '/ecoute', priority: '0.7', changefreq: 'monthly' },
   { path: '/fiches', priority: '0.7', changefreq: 'monthly' },

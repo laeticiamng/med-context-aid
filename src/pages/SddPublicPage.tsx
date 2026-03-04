@@ -7,7 +7,8 @@ import { db } from '@/lib/db';
 import { useSddSeed } from '@/hooks/use-sdd-seed';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, ArrowRight, GraduationCap, BookOpen, AlertTriangle, Stethoscope, ClipboardList, FlaskConical, Brain, Pill, Eye, HeartPulse } from 'lucide-react';
+import { ArrowLeft, ArrowRight, GraduationCap, BookOpen, AlertTriangle, Stethoscope, ClipboardList, FlaskConical, Brain, Pill, Eye, HeartPulse, Share2 } from 'lucide-react';
+import { trackEvent } from '@/hooks/use-analytics';
 import { motion } from 'framer-motion';
 
 const FAMILLE_LABELS: Record<string, string> = {
@@ -276,15 +277,33 @@ export default function SddPublicPage() {
             <p className="text-sm text-muted-foreground mb-4">
               Passez une station ECOS simulée avec scoring IA, répétition espacée et gamification.
             </p>
-            <Button onClick={() => navigate('/auth')} className="gap-2">
-              <GraduationCap className="h-4 w-4" /> Commencer gratuitement
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button onClick={() => { trackEvent('cta_click_sdd'); navigate('/auth'); }} className="gap-2">
+                <GraduationCap className="h-4 w-4" /> Commencer gratuitement
+              </Button>
+              {typeof navigator.share === 'function' && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    trackEvent('share_sdd', `/sdd/${numero}`);
+                    navigator.share({ title: pageTitle, url: window.location.href }).catch(() => {});
+                  }}
+                  className="gap-2"
+                >
+                  <Share2 className="h-4 w-4" /> Partager cette fiche
+                </Button>
+              )}
+            </div>
           </div>
         </article>
 
         {/* Footer */}
-        <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground">
+        <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground space-y-2">
           <p>⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
+          <div className="flex items-center justify-center gap-4">
+            <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
+            <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
+          </div>
         </footer>
       </div>
     </>
