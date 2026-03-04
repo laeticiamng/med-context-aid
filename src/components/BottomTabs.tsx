@@ -12,7 +12,7 @@ import {
 
 const tabs = [
   { to: '/ecoute', label: 'Écoute', icon: Mic },
-  { to: '/teleprompter', label: 'Téléprompt.', icon: Monitor },
+  { to: '/teleprompter', label: 'Prompteur', icon: Monitor },
   { to: '/ecos', label: 'ECOS', icon: GraduationCap },
   { to: '/historique', label: 'Historique', icon: History },
 ] as const;
