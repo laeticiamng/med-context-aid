@@ -27,6 +27,7 @@ export function RetentionAlert() {
           description: `Le taux de rétention moyen (${avgRetention}%) est inférieur au seuil de ${threshold}%.`,
           duration: 30_000,
           id: 'retention-alert',
+          closeButton: true,
           action: {
             label: 'Voir le dashboard',
             onClick: () => navigate('/admin'),
