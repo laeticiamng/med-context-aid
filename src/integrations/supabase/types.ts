@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      analytics_events: {
+        Row: {
+          country: string | null
+          created_at: string
+          event_type: string
+          id: string
+          page_path: string
+          referrer: string | null
+          screen_width: number | null
+          session_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          page_path: string
+          referrer?: string | null
+          screen_width?: number | null
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          page_path?: string
+          referrer?: string | null
+          screen_width?: number | null
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       communication_scores: {
         Row: {
           clarte_commentaire: string

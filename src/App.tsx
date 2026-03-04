@@ -20,6 +20,7 @@ import AuthPage from './pages/AuthPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import NotFound from "./pages/NotFound";
 import { Loader2 } from 'lucide-react';
+import { usePageviewTracker } from './hooks/use-analytics';
 
 const queryClient = new QueryClient();
 
@@ -37,6 +38,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function AppShell() {
+  usePageviewTracker();
   const location = useLocation();
   const isLanding = location.pathname === '/';
   const isPublic = ['/', '/auth', '/reset-password'].includes(location.pathname);
