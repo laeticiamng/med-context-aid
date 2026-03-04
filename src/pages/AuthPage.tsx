@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Mail, Lock, Loader2, Stethoscope } from 'lucide-react';
+import { trackEvent } from '@/hooks/use-analytics';
 
 export default function AuthPage() {
   const { user, loading } = useAuth();
@@ -40,6 +41,7 @@ export default function AuthPage() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
+        trackEvent('conversion_signup');
         toast.success('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -47,6 +49,7 @@ export default function AuthPage() {
           password,
         });
         if (error) throw error;
+        trackEvent('conversion_login');
         toast.success('Connexion réussie');
       }
     } catch (err: any) {
