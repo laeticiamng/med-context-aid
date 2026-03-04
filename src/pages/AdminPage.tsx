@@ -313,7 +313,7 @@ export default function AdminPage() {
             )}
 
             {/* Retention chart */}
-            {data.retention.length > 0 && (
+            {(
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">Rétention : nouveaux vs récurrents</CardTitle>
