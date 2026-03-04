@@ -25,6 +25,7 @@ import SddPublicPage from "./pages/SddPublicPage";
 import SddIndexPage from "./pages/SddIndexPage";
 import { Loader2 } from 'lucide-react';
 import { usePageviewTracker } from './hooks/use-analytics';
+import { RetentionAlert } from './components/RetentionAlert';
 
 const queryClient = new QueryClient();
 
@@ -50,6 +51,7 @@ function AppShell() {
   return (
     <>
       {!isPublic && <DisclaimerModal />}
+      {!isPublic && <RetentionAlert />}
       <div className={`flex flex-col min-h-screen ${isPublic ? '' : 'pb-16'}`}>
         <Routes>
           <Route path="/" element={<LandingPage />} />

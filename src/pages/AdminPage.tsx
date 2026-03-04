@@ -71,6 +71,17 @@ export default function AdminPage() {
 
   const retentionAlert = avgRetention !== null && avgRetention < retentionThreshold;
 
+  // Cache retention status for global toast on other pages
+  useEffect(() => {
+    if (avgRetention !== null) {
+      localStorage.setItem('admin_retention_alert', JSON.stringify({
+        avgRetention,
+        threshold: retentionThreshold,
+        timestamp: Date.now(),
+      }));
+    }
+  }, [avgRetention, retentionThreshold]);
+
   const fetchData = async () => {
     setLoading(true);
     setError(null);
