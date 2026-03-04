@@ -92,6 +92,27 @@ export default function AdminPage() {
     URL.revokeObjectURL(url);
   };
 
+  const downloadCsv = (content: string, filename: string) => {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportDetailsCsv = () => {
+    if (!data) return;
+    const dateSuffix = new Date().toISOString().slice(0, 10);
+    // Top pages
+    const pagesRows = ['page,vues', ...data.topPages.map(p => `"${p.path}",${p.views}`)].join('\n');
+    downloadCsv(pagesRows, `top-pages-${days}j-${dateSuffix}.csv`);
+    // Referrers
+    const refRows = ['source,count', ...data.referrers.map(r => `"${r.referrer}",${r.count}`)].join('\n');
+    setTimeout(() => downloadCsv(refRows, `sources-trafic-${days}j-${dateSuffix}.csv`), 100);
+  };
+
   useEffect(() => {
     if (user) fetchData();
   }, [user, days]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -140,8 +161,11 @@ export default function AdminPage() {
                 <SelectItem value="90">90 derniers jours</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" size="icon" onClick={() => exportCsv()} disabled={!data} title="Exporter CSV">
+            <Button variant="outline" size="icon" onClick={() => exportCsv()} disabled={!data} title="Export CSV tendances">
               <Download className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => exportDetailsCsv()} disabled={!data} title="Export CSV pages & sources" className="text-xs gap-1">
+              <Download className="h-3.5 w-3.5" /> Détails
             </Button>
             <Button variant="outline" size="icon" onClick={fetchData} disabled={loading}>
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
