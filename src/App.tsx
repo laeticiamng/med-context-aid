@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -19,6 +20,7 @@ import SettingsPage from './pages/SettingsPage';
 import AuthPage from './pages/AuthPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import NotFound from "./pages/NotFound";
+import SddPublicPage from "./pages/SddPublicPage";
 import { Loader2 } from 'lucide-react';
 import { usePageviewTracker } from './hooks/use-analytics';
 
@@ -41,7 +43,7 @@ function AppShell() {
   usePageviewTracker();
   const location = useLocation();
   const isLanding = location.pathname === '/';
-  const isPublic = ['/', '/auth', '/reset-password'].includes(location.pathname);
+  const isPublic = ['/', '/auth', '/reset-password'].includes(location.pathname) || location.pathname.startsWith('/sdd/');
 
   return (
     <>
@@ -49,6 +51,7 @@ function AppShell() {
       <div className={`flex flex-col min-h-screen ${isPublic ? '' : 'pb-16'}`}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/sdd/:id" element={<SddPublicPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/ecoute" element={<ProtectedRoute><ListenPage /></ProtectedRoute>} />
@@ -71,17 +74,19 @@ const App = () => {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AuthProvider>
-            <AppShell />
-          </AuthProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <HelmetProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AuthProvider>
+              <AppShell />
+            </AuthProvider>
+          </BrowserRouter>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </HelmetProvider>
   );
 };
 
