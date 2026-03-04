@@ -37,6 +37,7 @@ export default function SettingsPage() {
   const [ficheCount, setFicheCount] = useState(0);
   const [sessionCount, setSessionCount] = useState(0);
   const [retentionAlertsEnabled, setRetentionAlertsEnabled] = useState(true);
+  const [retentionData, setRetentionData] = useState<{ avgRetention: number; threshold: number; timestamp: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -45,6 +46,16 @@ export default function SettingsPage() {
     getSetting('retention_alerts_disabled').then(v => { if (v === 'true') setRetentionAlertsEnabled(false); });
     db.fiches.count().then(setFicheCount);
     db.sessions.count().then(setSessionCount);
+    // Load retention data from localStorage
+    try {
+      const raw = localStorage.getItem('admin_retention_alert');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.timestamp < 86_400_000) {
+          setRetentionData(parsed);
+        }
+      }
+    } catch { /* ignore */ }
   }, []);
 
   const changeTheme = async (t: ThemeName) => {
@@ -375,6 +386,33 @@ export default function SettingsPage() {
               <p className="text-xs text-muted-foreground mt-2">
                 Affiche une notification lorsque le taux de rétention moyen est faible.
               </p>
+
+              {/* Retention stats summary */}
+              {retentionData ? (
+                <div className="mt-3 p-3 rounded-md border border-border bg-muted/30 space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Rétention moyenne</span>
+                    <span className={`font-semibold ${retentionData.avgRetention < retentionData.threshold ? 'text-destructive' : 'text-primary'}`}>
+                      {retentionData.avgRetention}%
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Seuil d'alerte</span>
+                    <span className="font-medium">{retentionData.threshold}%</span>
+                  </div>
+                  <Progress
+                    value={Math.min(retentionData.avgRetention, 100)}
+                    className={`h-2 ${retentionData.avgRetention < retentionData.threshold ? '[&>div]:bg-destructive' : ''}`}
+                  />
+                  <p className="text-[10px] text-muted-foreground">
+                    Mis à jour le {new Date(retentionData.timestamp).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} à {new Date(retentionData.timestamp).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground mt-3 italic">
+                  Aucune donnée de rétention disponible. Visitez le dashboard admin pour générer les statistiques.
+                </p>
+              )}
             </CardContent>
           </Card>
 
