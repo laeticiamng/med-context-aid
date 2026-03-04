@@ -1,8 +1,82 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3, Check, X, ChevronDown } from 'lucide-react';
+import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3, Check, X, ChevronDown, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+
+/* ── ECOS Countdown Banner ── */
+// Prochaine session ECOS — mettre à jour chaque année
+const NEXT_ECOS_DATE = new Date('2026-06-16T08:00:00+02:00');
+const ECOS_LABEL = 'ECOS 2026';
+
+function useCountdown(target: Date) {
+  const calc = () => {
+    const diff = Math.max(0, target.getTime() - Date.now());
+    return {
+      days: Math.floor(diff / 86_400_000),
+      hours: Math.floor((diff % 86_400_000) / 3_600_000),
+      minutes: Math.floor((diff % 3_600_000) / 60_000),
+      seconds: Math.floor((diff % 60_000) / 1_000),
+      passed: diff === 0,
+    };
+  };
+  const [t, setT] = useState(calc);
+  useEffect(() => {
+    const id = setInterval(() => setT(calc), 1_000);
+    return () => clearInterval(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return t;
+}
+
+function CountdownUnit({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex flex-col items-center min-w-[3rem]">
+      <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums leading-none">
+        {String(value).padStart(2, '0')}
+      </span>
+      <span className="text-[10px] uppercase tracking-wider opacity-80 mt-0.5">{label}</span>
+    </div>
+  );
+}
+
+function EcosCountdownBanner() {
+  const navigate = useNavigate();
+  const t = useCountdown(NEXT_ECOS_DATE);
+
+  if (t.passed) return null;
+
+  return (
+    <div className="relative bg-primary text-primary-foreground overflow-hidden">
+      {/* Subtle animated pulse */}
+      <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/80 to-primary animate-pulse opacity-30 pointer-events-none" />
+      <div className="relative mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <Clock className="h-4 w-4 shrink-0" />
+          <span>{ECOS_LABEL} dans</span>
+        </div>
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <CountdownUnit value={t.days} label="jours" />
+          <span className="text-xl font-bold opacity-50">:</span>
+          <CountdownUnit value={t.hours} label="heures" />
+          <span className="text-xl font-bold opacity-50">:</span>
+          <CountdownUnit value={t.minutes} label="min" />
+          <span className="text-xl font-bold opacity-50">:</span>
+          <CountdownUnit value={t.seconds} label="sec" />
+        </div>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => navigate('/ecos')}
+          className="text-xs font-semibold px-4 shrink-0"
+        >
+          Réviser maintenant
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 
 const features = [
   {
@@ -156,6 +230,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+      <EcosCountdownBanner />
       {/* Hero */}
       <header className="relative flex flex-col items-center justify-center px-6 pt-20 pb-16 text-center">
         <motion.div
