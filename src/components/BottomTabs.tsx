@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { getSetting } from '@/lib/db';
 import { Mic, FileText, GraduationCap, History, Search, MoreHorizontal, Monitor, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlobalSearch } from './GlobalSearch';
@@ -26,6 +27,24 @@ export function BottomTabs() {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [hasRetentionAlert, setHasRetentionAlert] = useState(false);
+
+  useEffect(() => {
+    const check = async () => {
+      const disabled = await getSetting('retention_alerts_disabled');
+      if (disabled === 'true') { setHasRetentionAlert(false); return; }
+      try {
+        const raw = localStorage.getItem('admin_retention_alert');
+        if (!raw) return;
+        const { avgRetention, threshold, timestamp } = JSON.parse(raw);
+        if (Date.now() - timestamp > 86_400_000) return;
+        if (typeof avgRetention === 'number' && avgRetention < threshold) {
+          setHasRetentionAlert(true);
+        }
+      } catch { /* ignore */ }
+    };
+    check();
+  }, [location.pathname]);
 
   const moreActive = moreItems.some(m => location.pathname === m.to);
 
@@ -69,13 +88,16 @@ export function BottomTabs() {
             <DropdownMenuTrigger asChild>
               <button
                 className={cn(
-                  'flex flex-col items-center gap-0.5 px-2 py-1 text-xs transition-colors min-w-0',
+                  'relative flex flex-col items-center gap-0.5 px-2 py-1 text-xs transition-colors min-w-0',
                   moreActive ? 'text-[hsl(var(--mc-tab-active))]' : 'text-[hsl(var(--mc-tab-inactive))]'
                 )}
                 aria-label="Plus"
               >
                 <MoreHorizontal className="h-5 w-5" />
                 <span>Plus</span>
+                {hasRetentionAlert && (
+                  <span className="absolute top-0.5 right-1 h-2.5 w-2.5 rounded-full bg-destructive ring-2 ring-background animate-pulse" />
+                )}
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" side="top" className="mb-2">
