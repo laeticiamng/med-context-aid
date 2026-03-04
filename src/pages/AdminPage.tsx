@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw, Share2, Download } from 'lucide-react';
+import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw, Share2, Download, Filter } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 interface AnalyticsData {
   totals: { pageviews: number; conversions: number; cta_clicks: number; sessions: number; leads: number; shares: number };
@@ -52,6 +53,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [days, setDays] = useState('30');
+  const [eventFilter, setEventFilter] = useState<string>('all');
 
   const fetchData = async () => {
     setLoading(true);
@@ -176,61 +178,88 @@ export default function AdminPage() {
               <StatCard icon={Share2} label="Partages" value={data.totals.shares} />
             </div>
 
+            {/* Event type filter */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground mr-1">Filtrer :</span>
+              {[
+                { value: 'all', label: 'Tout' },
+                { value: 'traffic', label: 'Trafic' },
+                { value: 'cta', label: 'CTA & Conversions' },
+                { value: 'shares', label: 'Partages' },
+              ].map(f => (
+                <Badge
+                  key={f.value}
+                  variant={eventFilter === f.value ? 'default' : 'outline'}
+                  className="cursor-pointer select-none"
+                  onClick={() => setEventFilter(f.value)}
+                >
+                  {f.label}
+                </Badge>
+              ))}
+            </div>
+
             {/* Pageviews + Sessions over time */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Pages vues & sessions par jour</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={data.daily}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => v.slice(5)} />
-                    <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Line type="monotone" dataKey="pageviews" stroke="hsl(var(--primary))" strokeWidth={2} name="Pages vues" dot={false} />
-                    <Line type="monotone" dataKey="sessions" stroke="hsl(142 71% 45%)" strokeWidth={2} name="Sessions" dot={false} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
+            {(eventFilter === 'all' || eventFilter === 'traffic') && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Pages vues & sessions par jour</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={data.daily}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => v.slice(5)} />
+                      <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <Tooltip contentStyle={tooltipStyle} />
+                      <Line type="monotone" dataKey="pageviews" stroke="hsl(var(--primary))" strokeWidth={2} name="Pages vues" dot={false} />
+                      <Line type="monotone" dataKey="sessions" stroke="hsl(142 71% 45%)" strokeWidth={2} name="Sessions" dot={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            )}
 
             {/* CTA Clicks + Conversions */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Clics CTA & conversions par jour</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <BarChart data={data.daily}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => v.slice(5)} />
-                    <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="cta_clicks" fill="hsl(var(--primary))" name="Clics CTA" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="conversions" fill="hsl(48 96% 53%)" name="Conversions" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
+            {(eventFilter === 'all' || eventFilter === 'cta') && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Clics CTA & conversions par jour</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={data.daily}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => v.slice(5)} />
+                      <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <Tooltip contentStyle={tooltipStyle} />
+                      <Bar dataKey="cta_clicks" fill="hsl(var(--primary))" name="Clics CTA" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="conversions" fill="hsl(48 96% 53%)" name="Conversions" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Shares over time */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Partages par jour</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={data.daily}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => v.slice(5)} />
-                    <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="shares" fill="hsl(262 83% 58%)" name="Partages" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
+            {(eventFilter === 'all' || eventFilter === 'shares') && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Partages par jour</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <BarChart data={data.daily}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => v.slice(5)} />
+                      <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                      <Tooltip contentStyle={tooltipStyle} />
+                      <Bar dataKey="shares" fill="hsl(262 83% 58%)" name="Partages" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            )}
 
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Top pages */}
