@@ -20,6 +20,7 @@ import SettingsPage from './pages/SettingsPage';
 import AuthPage from './pages/AuthPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import NotFound from "./pages/NotFound";
+import AdminPage from "./pages/AdminPage";
 import SddPublicPage from "./pages/SddPublicPage";
 import SddIndexPage from "./pages/SddIndexPage";
 import { Loader2 } from 'lucide-react';
@@ -62,6 +63,7 @@ function AppShell() {
           <Route path="/ecos" element={<ProtectedRoute><EcosPage /></ProtectedRoute>} />
           <Route path="/historique" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
           <Route path="/parametres" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         {!isPublic && <BottomTabs />}
