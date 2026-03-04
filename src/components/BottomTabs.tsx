@@ -84,7 +84,7 @@ export function BottomTabs() {
           {tabs.slice(2).map(t => <TabLink key={t.to} {...t} />)}
 
           {/* More dropdown */}
-          <DropdownMenu>
+          <DropdownMenu onOpenChange={(open) => { if (open && hasRetentionAlert) setHasRetentionAlert(false); }}>
             <DropdownMenuTrigger asChild>
               <button
                 className={cn(
