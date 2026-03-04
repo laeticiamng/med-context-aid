@@ -7,9 +7,49 @@ import { db } from '@/lib/db';
 import { useSddSeed } from '@/hooks/use-sdd-seed';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, ArrowRight, GraduationCap, BookOpen, AlertTriangle, Stethoscope, ClipboardList, FlaskConical, Brain, Pill, Eye, HeartPulse, Share2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, GraduationCap, BookOpen, AlertTriangle, Stethoscope, ClipboardList, FlaskConical, Brain, Pill, Eye, HeartPulse, Share2, Twitter, Linkedin, Copy, Check } from 'lucide-react';
 import { trackEvent } from '@/hooks/use-analytics';
 import { motion } from 'framer-motion';
+import { toast } from 'sonner';
+
+function ShareButtons({ title, trackLabel }: { title: string; trackLabel: string }) {
+  const [copied, setCopied] = useState(false);
+  const url = window.location.href;
+  const text = encodeURIComponent(title);
+  const encodedUrl = encodeURIComponent(url);
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    trackEvent('share_copy', trackLabel);
+    toast.success('Lien copié !');
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="flex items-center justify-center gap-2 mt-4">
+      <span className="text-xs text-muted-foreground mr-1">Partager :</span>
+      {typeof navigator.share === 'function' && (
+        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { trackEvent('share_native', trackLabel); navigator.share({ title, url }).catch(() => {}); }}>
+          <Share2 className="h-4 w-4" />
+        </Button>
+      )}
+      <Button size="icon" variant="ghost" className="h-8 w-8" asChild>
+        <a href={`https://twitter.com/intent/tweet?text=${text}&url=${encodedUrl}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('share_twitter', trackLabel)}>
+          <Twitter className="h-4 w-4" />
+        </a>
+      </Button>
+      <Button size="icon" variant="ghost" className="h-8 w-8" asChild>
+        <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('share_linkedin', trackLabel)}>
+          <Linkedin className="h-4 w-4" />
+        </a>
+      </Button>
+      <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCopy}>
+        {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
+      </Button>
+    </div>
+  );
+}
 
 const FAMILLE_LABELS: Record<string, string> = {
   I: 'Symptômes et signes cliniques',
@@ -281,19 +321,8 @@ export default function SddPublicPage() {
               <Button onClick={() => { trackEvent('cta_click_sdd'); navigate('/auth'); }} className="gap-2">
                 <GraduationCap className="h-4 w-4" /> Commencer gratuitement
               </Button>
-              {typeof navigator.share === 'function' && (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    trackEvent('share_sdd', `/sdd/${numero}`);
-                    navigator.share({ title: pageTitle, url: window.location.href }).catch(() => {});
-                  }}
-                  className="gap-2"
-                >
-                  <Share2 className="h-4 w-4" /> Partager cette fiche
-                </Button>
-              )}
             </div>
+            <ShareButtons title={pageTitle} trackLabel={`/sdd/${numero}`} />
           </div>
         </article>
 
@@ -303,6 +332,8 @@ export default function SddPublicPage() {
           <div className="flex items-center justify-center gap-4">
             <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
             <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
+            <a href="https://twitter.com/medcontext" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Twitter</a>
+            <a href="https://discord.gg/medcontext" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Discord</a>
           </div>
         </footer>
       </div>
