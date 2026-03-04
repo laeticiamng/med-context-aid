@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { getSetting } from '@/lib/db';
 
 /**
  * Reads cached retention data from localStorage (written by AdminPage)
  * and shows a persistent sonner toast on all pages when retention is low.
+ * Respects the user setting 'retention_alerts_disabled'.
  */
 export function RetentionAlert() {
   const location = useLocation();
@@ -15,7 +17,11 @@ export function RetentionAlert() {
     if (location.pathname === '/admin') return;
     if (shownRef.current) return;
 
-    const raw = localStorage.getItem('admin_retention_alert');
+    const checkAndShow = async () => {
+      const disabled = await getSetting('retention_alerts_disabled');
+      if (disabled === 'true') return;
+
+      const raw = localStorage.getItem('admin_retention_alert');
     if (!raw) return;
 
     try {
@@ -34,9 +40,12 @@ export function RetentionAlert() {
           },
         });
       }
-    } catch {
-      // ignore malformed data
-    }
+      } catch {
+        // ignore malformed data
+      }
+    };
+
+    checkAndShow();
   }, [location.pathname, navigate]);
 
   return null;
