@@ -15,9 +15,10 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut, RefreshCw, CheckCircle, AlertCircle,
+  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut, RefreshCw, CheckCircle, AlertCircle, ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -31,6 +32,7 @@ const THEME_PREVIEW_COLORS: Record<ThemeName, { bg: string; fg: string; card: st
 
 export default function SettingsPage() {
   const { user, signOut, syncStatus, syncProgress, lastSyncedAt, triggerSync } = useAuth();
+  const navigate = useNavigate();
   const [theme, setTheme] = useState<ThemeName>('glasses');
   const [lang, setLang] = useState('fr-FR');
   const [resetOpen, setResetOpen] = useState(false);
@@ -406,13 +408,29 @@ export default function SettingsPage() {
                   />
                   <p className="text-[10px] text-muted-foreground">
                     Mis à jour le {new Date(retentionData.timestamp).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} à {new Date(retentionData.timestamp).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                  </p>
+                   </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full gap-2 mt-2"
+                    onClick={() => navigate('/admin')}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" /> Voir le dashboard admin
+                  </Button>
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground mt-3 italic">
                   Aucune donnée de rétention disponible. Visitez le dashboard admin pour générer les statistiques.
                 </p>
               )}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full gap-2 mt-3 text-muted-foreground"
+                onClick={() => navigate('/admin')}
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> Dashboard admin
+              </Button>
             </CardContent>
           </Card>
 
