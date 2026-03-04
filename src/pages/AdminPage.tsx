@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw, Share2 } from 'lucide-react';
+import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw, Share2, Download } from 'lucide-react';
 
 interface AnalyticsData {
   totals: { pageviews: number; conversions: number; cta_clicks: number; sessions: number; leads: number; shares: number };
@@ -75,6 +75,21 @@ export default function AdminPage() {
     }
   };
 
+  const exportCsv = () => {
+    if (!data) return;
+    // Daily CSV
+    const headers = ['date', 'pageviews', 'sessions', 'cta_clicks', 'conversions', 'shares'];
+    const rows = data.daily.map(d => [d.date, d.pageviews, d.sessions, d.cta_clicks, d.conversions, d.shares].join(','));
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analytics-${days}j-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     if (user) fetchData();
   }, [user, days]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -123,6 +138,9 @@ export default function AdminPage() {
                 <SelectItem value="90">90 derniers jours</SelectItem>
               </SelectContent>
             </Select>
+            <Button variant="outline" size="icon" onClick={() => exportCsv()} disabled={!data} title="Exporter CSV">
+              <Download className="h-4 w-4" />
+            </Button>
             <Button variant="outline" size="icon" onClick={fetchData} disabled={loading}>
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </Button>
