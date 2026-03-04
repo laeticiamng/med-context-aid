@@ -114,6 +114,28 @@ Deno.serve(async (req) => {
       .slice(0, 10)
       .map(([referrer, count]) => ({ referrer, count }));
 
+    // Share breakdown
+    const shareTypes = ["share_copy", "share_native", "share_twitter", "share_linkedin"];
+    const shareMap: Record<string, number> = {};
+    const shareDaily: Record<string, number> = {};
+    for (const e of events || []) {
+      if (shareTypes.includes(e.event_type)) {
+        shareMap[e.event_type] = (shareMap[e.event_type] || 0) + 1;
+        const day = e.created_at.slice(0, 10);
+        shareDaily[day] = (shareDaily[day] || 0) + 1;
+      }
+    }
+    const shareBreakdown = Object.entries(shareMap)
+      .sort(([, a], [, b]) => b - a)
+      .map(([type, count]) => ({ type: type.replace("share_", ""), count }));
+    const totalShares = Object.values(shareMap).reduce((a, b) => a + b, 0);
+
+    // Inject shares into daily
+    const dailyWithShares = daily.map(d => ({
+      ...d,
+      shares: shareDaily[d.date] || 0,
+    }));
+
     // Totals
     const totalPageviews = (events || []).filter(e => e.event_type === "pageview").length;
     const totalConversions = (events || []).filter(e => e.event_type.startsWith("conversion_")).length;
@@ -123,11 +145,12 @@ Deno.serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        totals: { pageviews: totalPageviews, conversions: totalConversions, cta_clicks: totalCtaClicks, sessions: uniqueSessions, leads: totalLeads },
-        daily,
+        totals: { pageviews: totalPageviews, conversions: totalConversions, cta_clicks: totalCtaClicks, sessions: uniqueSessions, leads: totalLeads, shares: totalShares },
+        daily: dailyWithShares,
         topPages,
         eventBreakdown,
         referrers,
+        shareBreakdown,
         leads: (leads || []).map(l => ({ created_at: l.created_at, source: l.source })),
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

@@ -6,14 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw, Share2 } from 'lucide-react';
 
 interface AnalyticsData {
-  totals: { pageviews: number; conversions: number; cta_clicks: number; sessions: number; leads: number };
-  daily: { date: string; pageviews: number; conversions: number; cta_clicks: number; sessions: number }[];
+  totals: { pageviews: number; conversions: number; cta_clicks: number; sessions: number; leads: number; shares: number };
+  daily: { date: string; pageviews: number; conversions: number; cta_clicks: number; sessions: number; shares: number }[];
   topPages: { path: string; views: number }[];
   eventBreakdown: { type: string; count: number }[];
   referrers: { referrer: string; count: number }[];
+  shareBreakdown: { type: string; count: number }[];
 }
 
 const COLORS = [
@@ -148,12 +149,13 @@ export default function AdminPage() {
         {data && (
           <>
             {/* KPI Cards */}
-            <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-4 grid-cols-2 lg:grid-cols-6">
               <StatCard icon={Eye} label="Pages vues" value={data.totals.pageviews} />
               <StatCard icon={Users} label="Sessions" value={data.totals.sessions} />
               <StatCard icon={MousePointerClick} label="Clics CTA" value={data.totals.cta_clicks} />
               <StatCard icon={UserPlus} label="Conversions" value={data.totals.conversions} />
               <StatCard icon={Mail} label="Leads email" value={data.totals.leads} />
+              <StatCard icon={Share2} label="Partages" value={data.totals.shares} />
             </div>
 
             {/* Pageviews + Sessions over time */}
@@ -189,6 +191,24 @@ export default function AdminPage() {
                     <Tooltip contentStyle={tooltipStyle} />
                     <Bar dataKey="cta_clicks" fill="hsl(var(--primary))" name="Clics CTA" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="conversions" fill="hsl(48 96% 53%)" name="Conversions" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            {/* Shares over time */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Partages par jour</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={data.daily}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={v => v.slice(5)} />
+                    <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Bar dataKey="shares" fill="hsl(262 83% 58%)" name="Partages" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -281,6 +301,35 @@ export default function AdminPage() {
                       </div>
                     ))}
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* Share breakdown */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Partages par canal</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {data.shareBreakdown.length > 0 ? (
+                    <div className="space-y-3">
+                      {data.shareBreakdown.map(s => {
+                        const pct = data.totals.shares > 0 ? Math.round((s.count / data.totals.shares) * 100) : 0;
+                        return (
+                          <div key={s.type} className="space-y-1">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="capitalize text-muted-foreground">{s.type}</span>
+                              <span className="font-bold tabular-nums">{s.count} <span className="text-muted-foreground font-normal">({pct}%)</span></span>
+                            </div>
+                            <div className="h-2 rounded-full bg-muted overflow-hidden">
+                              <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Aucun partage</p>
+                  )}
                 </CardContent>
               </Card>
             </div>
