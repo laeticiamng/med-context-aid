@@ -6,8 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area, Legend } from 'recharts';
-import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw, Share2, Download, Filter } from 'lucide-react';
+import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, RefreshCw, Share2, Download, Filter, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Slider } from '@/components/ui/slider';
 
 interface AnalyticsData {
   totals: { pageviews: number; conversions: number; cta_clicks: number; sessions: number; leads: number; shares: number };
@@ -55,6 +57,19 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [days, setDays] = useState('30');
   const [eventFilter, setEventFilter] = useState<string>('all');
+  const [retentionThreshold, setRetentionThreshold] = useState(() => {
+    const saved = localStorage.getItem('admin_retention_threshold');
+    return saved ? parseInt(saved, 10) : 20;
+  });
+
+  const avgRetention = data?.retention.length
+    ? Math.round(
+        data.retention.reduce((a, d) => a + d.returning, 0) /
+        (data.retention.reduce((a, d) => a + d.returning + d.newUsers, 0) || 1) * 100
+      )
+    : null;
+
+  const retentionAlert = avgRetention !== null && avgRetention < retentionThreshold;
 
   const fetchData = async () => {
     setLoading(true);
@@ -193,6 +208,17 @@ export default function AdminPage() {
 
         {data && (
           <>
+            {/* Retention alert */}
+            {retentionAlert && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Rétention faible</AlertTitle>
+                <AlertDescription>
+                  Le taux de rétention moyen ({avgRetention}%) est inférieur au seuil configuré ({retentionThreshold}%). Envisagez des actions pour fidéliser vos utilisateurs.
+                </AlertDescription>
+              </Alert>
+            )}
+
             {/* KPI Cards */}
             <div className="grid gap-4 grid-cols-2 lg:grid-cols-6">
               <StatCard icon={Eye} label="Pages vues" value={data.totals.pageviews} />
@@ -304,13 +330,20 @@ export default function AdminPage() {
                       <Area type="monotone" dataKey="newUsers" stackId="1" stroke="hsl(142 71% 45%)" fill="hsl(142 71% 45% / 0.4)" name="newUsers" />
                     </AreaChart>
                   </ResponsiveContainer>
-                  <div className="mt-3 flex items-center justify-center gap-4 text-xs text-muted-foreground">
-                    {(() => {
-                      const totalR = data.retention.reduce((a, d) => a + d.returning, 0);
-                      const totalN = data.retention.reduce((a, d) => a + d.newUsers, 0);
-                      const avgRate = totalR + totalN > 0 ? Math.round((totalR / (totalR + totalN)) * 100) : 0;
-                      return <span>Taux de rétention moyen : <strong className="text-foreground">{avgRate}%</strong></span>;
-                    })()}
+                  <div className="mt-3 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-muted-foreground">
+                    <span>Taux de rétention moyen : <strong className="text-foreground">{avgRetention ?? 0}%</strong></span>
+                    <div className="flex items-center gap-2">
+                      <span>Seuil d'alerte :</span>
+                      <Slider
+                        value={[retentionThreshold]}
+                        onValueChange={([v]) => { setRetentionThreshold(v); localStorage.setItem('admin_retention_threshold', String(v)); }}
+                        min={0}
+                        max={50}
+                        step={5}
+                        className="w-24"
+                      />
+                      <span className="font-bold text-foreground w-8">{retentionThreshold}%</span>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
