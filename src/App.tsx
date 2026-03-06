@@ -53,7 +53,7 @@ function AppShell() {
 
   return (
     <>
-      {!isPublic && <DisclaimerModal />}
+      {/* DisclaimerModal removed — merged into OnboardingTutorial */}
       {!isPublic && <RetentionAlert />}
       <div className={`flex flex-col min-h-screen ${isPublic ? '' : 'pb-16'}`}>
         <Routes>

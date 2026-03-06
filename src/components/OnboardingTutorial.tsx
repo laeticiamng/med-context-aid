@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { getSetting, setSetting } from '@/lib/db';
+import { db } from '@/lib/db';
+import { buildSeedFiches } from '@/lib/seed-data';
 import { Button } from '@/components/ui/button';
-import { Mic, FileText, GraduationCap, Search, Keyboard, Pin, X, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Mic, FileText, GraduationCap, Search, Keyboard, Pin, X, ChevronRight, ChevronLeft, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -15,6 +17,12 @@ interface Step {
 }
 
 const steps: Step[] = [
+  {
+    icon: <ShieldCheck className="h-8 w-8" />,
+    title: 'Bienvenue sur MedContext',
+    description: 'MedContext est un outil d\'aide-mémoire et d\'entraînement pour professionnels de santé. Il ne remplace en aucun cas le jugement clinique. Les informations affichées sont issues de fiches créées par l\'utilisateur et n\'ont pas été validées par l\'application.',
+    hint: '⚕️ En continuant, vous acceptez ces conditions',
+  },
   {
     icon: <Mic className="h-8 w-8" />,
     title: 'Écoute contextuelle',
@@ -72,6 +80,14 @@ export function OnboardingTutorial() {
 
   const complete = async () => {
     await setSetting(ONBOARDING_KEY, 'true');
+    // Also mark disclaimer as accepted (merged into onboarding)
+    await setSetting('disclaimerAccepted', 'true');
+    // Seed demo fiches if DB is empty
+    const count = await db.fiches.count();
+    if (count === 0) {
+      const fiches = buildSeedFiches();
+      await db.fiches.bulkAdd(fiches);
+    }
     setShow(false);
   };
 
@@ -93,6 +109,7 @@ export function OnboardingTutorial() {
 
   const current = steps[step];
   const isLast = step === steps.length - 1;
+  const isFirst = step === 0;
 
   return (
     <AnimatePresence>
@@ -111,11 +128,13 @@ export function OnboardingTutorial() {
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className="w-full max-w-md mx-4 mb-20 sm:mb-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden"
           >
-            {/* Close */}
+            {/* Close — hidden on first step (disclaimer must be acknowledged) */}
             <div className="flex justify-end p-3 pb-0">
-              <button onClick={complete} className="text-muted-foreground hover:text-foreground transition-colors">
-                <X className="h-5 w-5" />
-              </button>
+              {!isFirst && (
+                <button onClick={complete} className="text-muted-foreground hover:text-foreground transition-colors">
+                  <X className="h-5 w-5" />
+                </button>
+              )}
             </div>
 
             {/* Animated content */}
@@ -180,16 +199,18 @@ export function OnboardingTutorial() {
 
             {/* Actions */}
             <div className="flex items-center justify-between px-6 pb-6">
-              <Button variant="ghost" size="sm" onClick={prev} disabled={step === 0} className="gap-1">
+              <Button variant="ghost" size="sm" onClick={prev} disabled={isFirst} className="gap-1">
                 <ChevronLeft className="h-4 w-4" />
                 Précédent
               </Button>
-              <Button variant="ghost" size="sm" onClick={complete} className="text-muted-foreground">
-                Passer
-              </Button>
+              {!isFirst && (
+                <Button variant="ghost" size="sm" onClick={complete} className="text-muted-foreground">
+                  Passer
+                </Button>
+              )}
               <Button size="sm" onClick={next} className="gap-1">
-                {isLast ? 'Commencer' : 'Suivant'}
-                {!isLast && <ChevronRight className="h-4 w-4" />}
+                {isFirst ? 'J\'accepte et je continue' : isLast ? 'Commencer' : 'Suivant'}
+                {!isLast && !isFirst && <ChevronRight className="h-4 w-4" />}
               </Button>
             </div>
           </motion.div>

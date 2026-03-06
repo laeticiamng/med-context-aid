@@ -8,8 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Mail, Lock, Loader2, Stethoscope } from 'lucide-react';
+import { Mail, Lock, Loader2, Stethoscope, ArrowLeft } from 'lucide-react';
 import { trackEvent } from '@/hooks/use-analytics';
+import { Link } from 'react-router-dom';
 
 export default function AuthPage() {
   const { user, loading } = useAuth();
@@ -117,6 +118,9 @@ export default function AuthPage() {
               ? 'Connectez-vous à votre compte'
               : 'Créez votre compte'}
           </CardDescription>
+          <p className="text-xs text-muted-foreground mt-2">
+            Accédez aux 356 SDD, à l'entraînement ECOS avec scoring IA et à la répétition espacée — 100% gratuit.
+          </p>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
@@ -177,6 +181,9 @@ export default function AuthPage() {
                 ? 'Pas encore de compte ? S\'inscrire'
                 : 'Déjà un compte ? Se connecter'}
             </button>
+            <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1">
+              <ArrowLeft className="h-3.5 w-3.5" /> Retour à l'accueil
+            </Link>
           </CardFooter>
         </form>
       </Card>
