@@ -18,6 +18,7 @@ import {
   Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut, RefreshCw, CheckCircle, AlertCircle, ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
+import { useIsAdmin } from '@/hooks/use-admin';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -32,6 +33,7 @@ const THEME_PREVIEW_COLORS: Record<ThemeName, { bg: string; fg: string; card: st
 
 export default function SettingsPage() {
   const { user, signOut, syncStatus, syncProgress, lastSyncedAt, triggerSync } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
   const [theme, setTheme] = useState<ThemeName>('glasses');
   const [lang, setLang] = useState('fr-FR');
@@ -389,8 +391,8 @@ export default function SettingsPage() {
                 Affiche une notification lorsque le taux de rétention moyen est faible.
               </p>
 
-              {/* Retention stats summary */}
-              {retentionData ? (
+              {/* Retention stats summary - admin only */}
+              {isAdmin && retentionData ? (
                 <div className="mt-3 p-3 rounded-md border border-border bg-muted/30 space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Rétention moyenne</span>
@@ -418,24 +420,26 @@ export default function SettingsPage() {
                     <ExternalLink className="h-3.5 w-3.5" /> Voir le dashboard admin
                   </Button>
                 </div>
-              ) : (
+              ) : !isAdmin ? null : (
                 <p className="text-xs text-muted-foreground mt-3 italic">
                   Aucune donnée de rétention disponible. Visitez le dashboard admin pour générer les statistiques.
                 </p>
               )}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full gap-2 mt-3 text-muted-foreground"
-                onClick={() => navigate('/admin')}
-              >
-                <ExternalLink className="h-3.5 w-3.5" /> Dashboard admin
-              </Button>
+              {isAdmin && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full gap-2 mt-3 text-muted-foreground"
+                  onClick={() => navigate('/admin')}
+                >
+                  <ExternalLink className="h-3.5 w-3.5" /> Dashboard admin
+                </Button>
+              )}
             </CardContent>
           </Card>
 
-          {/* Batch AI Enrichment */}
-          <BatchEnrichment />
+          {/* Batch AI Enrichment - admin only */}
+          {isAdmin && <BatchEnrichment />}
 
 
           {/* Export/Import */}
