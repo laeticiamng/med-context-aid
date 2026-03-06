@@ -102,15 +102,16 @@ const competitors = [
   { feature: 'Répétition espacée SM-2', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Entraînement ECOS simulé', medcontext: true, anki: false, ecni: false, prepEcos: true },
   { feature: 'Mode hors-ligne (PWA)', medcontext: true, anki: true, ecni: false, prepEcos: false },
-  { feature: 'Gratuit & sans inscription', medcontext: true, anki: true, ecni: false, prepEcos: false },
+  { feature: 'Gratuit (pages publiques sans inscription)', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Gamification (streaks, badges)', medcontext: true, anki: false, ecni: false, prepEcos: false },
 ];
 
-const testimonials = [
-  { quote: "MedContext m'a permis de structurer mes révisions ECOS comme jamais. Le scoring IA est bluffant de pertinence.", name: 'Camille', year: 'DFASM2', speciality: 'Médecine interne' },
-  { quote: "Enfin un outil gratuit qui couvre TOUTES les SDD. La répétition espacée a transformé ma mémorisation.", name: 'Thomas', year: 'DFASM3', speciality: 'Pédiatrie' },
-  { quote: "Le téléprompteur d'entraînement est génial pour s'exercer seul à la communication. Je me sens bien plus prête.", name: 'Léa', year: 'DFASM2', speciality: 'Médecine générale' },
-  { quote: "J'utilise MedContext tous les jours depuis 3 mois. Les badges et streaks me motivent à réviser régulièrement.", name: 'Romain', year: 'DFASM1', speciality: 'Chirurgie' },
+/* Replaced fake testimonials with real stats */
+const platformStats = [
+  { icon: '📚', value: '356', label: 'Situations de départ couvertes' },
+  { icon: '🧠', value: '11', label: 'Domaines de compétences ECOS' },
+  { icon: '🔄', value: 'SM-2', label: 'Algorithme de répétition espacée' },
+  { icon: '🎯', value: '100%', label: 'Gratuit et open-source' },
 ];
 
 // SDD populaires à haute tombabilité
@@ -124,7 +125,7 @@ const faqs = [
   { q: "Comment se préparer efficacement aux ECOS ?", a: "La préparation aux ECOS repose sur la maîtrise des 356 SDD, l'entraînement à la communication médecin-patient et la connaissance des réflexes cliniques. MedContext propose des fiches structurées, un téléprompteur d'entraînement et un scoring IA." },
   { q: "Quels sont les 11 domaines de compétences ECOS ?", a: "Ils couvrent : l'anamnèse, l'examen clinique, la démarche diagnostique, l'annonce diagnostique, la prescription thérapeutique, l'éducation thérapeutique, l'urgence, la communication interdisciplinaire, la prévention, l'éthique, et le suivi du patient." },
   { q: "Qu'est-ce que le référentiel R2C ?", a: "Le R2C (Référentiel de 2e Cycle) est le programme officiel de l'externat en médecine en France. Il définit 356 SDD que les étudiants doivent maîtriser, organisées en items de connaissance de rangs A et B." },
-  { q: "MedContext est-il gratuit ?", a: "Oui, MedContext est entièrement gratuit, sans inscription requise. L'application fonctionne aussi hors-ligne grâce à la technologie PWA." },
+  { q: "MedContext est-il gratuit ?", a: "Oui, MedContext est entièrement gratuit. Les pages publiques (index SDD, fiches SDD) sont accessibles sans inscription. Un compte gratuit est nécessaire pour accéder aux fonctionnalités avancées (entraînement ECOS, scoring IA, répétition espacée, synchronisation). L'application fonctionne aussi hors-ligne grâce à la technologie PWA." },
   { q: "Comment fonctionne le scoring IA ?", a: "Vous dictez votre réponse à une station ECOS simulée. L'IA analyse la clarté, l'empathie et la structure de votre communication, puis vous donne un score détaillé avec des suggestions d'amélioration." },
   { q: "Puis-je utiliser MedContext sur mobile ?", a: "Absolument. MedContext est une Progressive Web App (PWA) optimisée pour mobile. Vous pouvez l'installer sur votre écran d'accueil et l'utiliser même sans connexion internet." },
   { q: "La répétition espacée, c'est quoi ?", a: "C'est un algorithme (SM-2) qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les SDD que vous maîtrisez moins bien reviennent plus souvent, optimisant ainsi votre mémorisation à long terme." },
@@ -346,35 +347,28 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Témoignages — Preuve sociale */}
+      {/* La plateforme en chiffres */}
       <section className="py-16 px-6">
         <div className="mx-auto max-w-4xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <h2 className="text-center text-2xl font-bold mb-3">Ce qu'en disent les étudiants</h2>
-            <p className="text-center text-muted-foreground mb-10">Des externes qui utilisent MedContext au quotidien.</p>
+            <h2 className="text-center text-2xl font-bold mb-3">La plateforme en chiffres</h2>
+            <p className="text-center text-muted-foreground mb-10">Un outil complet conçu pour la réussite aux ECOS.</p>
           </motion.div>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {testimonials.map((t, i) => (
-              <motion.blockquote
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {platformStats.map((s, i) => (
+              <motion.div
                 key={i}
                 custom={i}
                 variants={fadeUp}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                className="rounded-xl border border-border bg-card p-5 flex flex-col"
+                className="rounded-xl border border-border bg-card p-6 text-center"
               >
-                <p className="text-sm text-muted-foreground leading-relaxed flex-1 italic">"{t.quote}"</p>
-                <footer className="mt-4 flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
-                    {t.name[0]}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.year} — {t.speciality}</p>
-                  </div>
-                </footer>
-              </motion.blockquote>
+                <span className="text-3xl">{s.icon}</span>
+                <p className="text-2xl font-bold text-primary mt-2">{s.value}</p>
+                <p className="text-sm text-muted-foreground mt-1">{s.label}</p>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -404,9 +398,9 @@ export default function LandingPage() {
       <section className="py-16 px-6 text-center">
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
           <h2 className="text-2xl font-bold mb-3">Prêt à commencer ?</h2>
-          <p className="text-muted-foreground mb-6">Gratuit, sans inscription, utilisable hors-ligne.</p>
-          <Button size="lg" onClick={() => { trackEvent('cta_click_bottom'); navigate('/ecos'); }} className="gap-2 text-base px-10">
-            Commencer maintenant <ArrowRight className="h-4 w-4" />
+          <p className="text-muted-foreground mb-6">Créez un compte gratuit pour débloquer toutes les fonctionnalités.</p>
+          <Button size="lg" onClick={() => { trackEvent('cta_click_bottom'); navigate('/auth'); }} className="gap-2 text-base px-10">
+            Créer un compte gratuit <ArrowRight className="h-4 w-4" />
           </Button>
           <div className="mt-8">
             <p className="text-xs text-muted-foreground mb-1">📩 Recevez un rappel de révision avant les ECOS</p>
@@ -418,10 +412,12 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground space-y-2">
         <p>⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex items-center justify-center gap-4 flex-wrap">
           <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
-          <a href="https://twitter.com/medcontext" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Twitter</a>
-          <a href="https://discord.gg/medcontext" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Discord</a>
+          <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
+          <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
+          <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
+          <a href="mailto:contact@medcontext.fr" className="hover:text-foreground transition-colors">Contact</a>
         </div>
       </footer>
     </div>

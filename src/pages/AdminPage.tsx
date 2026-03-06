@@ -10,6 +10,7 @@ import { ArrowLeft, Eye, MousePointerClick, UserPlus, Mail, Users, Loader2, Refr
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Slider } from '@/components/ui/slider';
+import { useIsAdmin } from '@/hooks/use-admin';
 
 interface AnalyticsData {
   totals: { pageviews: number; conversions: number; cta_clicks: number; sessions: number; leads: number; shares: number };
@@ -51,6 +52,7 @@ function StatCard({ icon: Icon, label, value, sub }: { icon: any; label: string;
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
+  const { isAdmin, loading: adminLoading } = useIsAdmin();
   const navigate = useNavigate();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -144,7 +146,7 @@ export default function AdminPage() {
     if (user) fetchData();
   }, [user, days]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (authLoading) {
+  if (authLoading || adminLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -155,6 +157,16 @@ export default function AdminPage() {
   if (!user) {
     navigate('/auth');
     return null;
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4 px-4 text-center">
+        <h1 className="text-xl font-bold">Accès restreint</h1>
+        <p className="text-muted-foreground">Cette page est réservée aux administrateurs.</p>
+        <Button onClick={() => navigate(-1)}>Retour</Button>
+      </div>
+    );
   }
 
   const tooltipStyle = {

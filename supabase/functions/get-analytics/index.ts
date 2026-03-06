@@ -11,7 +11,6 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Verify the user is authenticated
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Non autorisé" }), {
@@ -24,7 +23,7 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Verify token
+    // Verify token and get user
     const anonClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!);
     const { data: { user }, error: authError } = await anonClient.auth.getUser(
       authHeader.replace("Bearer ", "")
@@ -32,6 +31,21 @@ Deno.serve(async (req) => {
     if (authError || !user) {
       return new Response(JSON.stringify({ error: "Non autorisé" }), {
         status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Check admin role
+    const { data: roleData } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    if (!roleData) {
+      return new Response(JSON.stringify({ error: "Accès réservé aux administrateurs" }), {
+        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -130,14 +144,13 @@ Deno.serve(async (req) => {
       .map(([type, count]) => ({ type: type.replace("share_", ""), count }));
     const totalShares = Object.values(shareMap).reduce((a, b) => a + b, 0);
 
-    // Inject shares into daily
     const dailyWithShares = daily.map(d => ({
       ...d,
       shares: shareDaily[d.date] || 0,
     }));
 
-    // Retention: for each day, count new vs returning sessions
-    const sessionFirstSeen: Record<string, string> = {}; // session_id -> first day
+    // Retention
+    const sessionFirstSeen: Record<string, string> = {};
     for (const e of events || []) {
       if (e.session_id) {
         const day = e.created_at.slice(0, 10);
@@ -147,7 +160,7 @@ Deno.serve(async (req) => {
       }
     }
     const retentionDaily: Record<string, { newUsers: number; returning: number }> = {};
-    const sessionCounted: Record<string, Set<string>> = {}; // day -> set of session_ids already counted
+    const sessionCounted: Record<string, Set<string>> = {};
     for (const e of events || []) {
       if (!e.session_id) continue;
       const day = e.created_at.slice(0, 10);
