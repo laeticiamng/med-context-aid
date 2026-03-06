@@ -1,31 +1,55 @@
 
 
-# OG Image & Meta Tags Audit Results
+# Plan: Audit fixes to reach production-grade (20/20)
 
-## Findings
+Based on the security scan and code review, here are the remaining issues and the plan to fix them all.
 
-### Critical: URL mismatch in meta tags
-The `index.html` references `https://medcontext.lovable.app/` throughout (canonical, og:url, og:image, twitter:image, JSON-LD), but the actual published URL is `https://med-context-ear.lovable.app/`. This means:
-- Social media previews may fail to load the OG image
-- Google sees a canonical URL that doesn't match the actual domain
-- JSON-LD structured data references the wrong domain
+## Current Issues Found
 
-### OG image file
-The `public/og-image.png` file exists and was generated previously. The blank screenshot is a limitation of the fetch tool (can't render raw PNG). The image itself should be fine if accessed directly.
+### P0 — Security (3 findings)
+1. **`email_leads` publicly readable** — no SELECT policy, emails exposed
+2. **`analytics_events` publicly readable** — user tracking data exposed  
+3. **Leaked password protection still disabled** — despite previous attempt to enable it
+4. **2x RLS "always true" policies** — `analytics_events` INSERT and `email_leads` INSERT use `WITH CHECK (true)` (acceptable for anonymous inserts but flagged)
 
-## Plan
+### P1 — UX/Credibility
+5. **Auth page lacks value proposition** — no explanation of why to sign up
+6. **Landing hero CTAs redirect to /auth without warning** — "Réviser maintenant" feels deceptive
+7. **Jargon unexplained** — TF-IDF, SM-2 in features section
+8. **"Plateforme en chiffres" section redundant** — duplicates the stats section above
+9. **No back-to-landing link on Auth page**
 
-### 1. Fix all URL references in `index.html`
-Replace every occurrence of `https://medcontext.lovable.app/` with `https://med-context-ear.lovable.app/`:
-- `<link rel="canonical">`
-- `<meta property="og:url">`
-- `<meta property="og:image">`
-- `<meta name="twitter:image">`
-- All JSON-LD `url` and `item` fields in the structured data
+### P2 — UX Polish
+10. **ECOS tabs labels unclear** — "Entraîn." and "Défis" need full labels
+11. **Listen page empty state** — no guidance for novice
+12. **Disclaimer + Onboarding double modal fatigue**
 
-### 2. Verify after fix
-Re-fetch the published page to confirm meta tags serve the correct URLs.
+## Implementation Plan
 
-## Technical details
-All changes are in a single file: `index.html`. Approximately 10 URL replacements using find-and-replace.
+### 1. Database migration — Fix RLS policies
+- Add SELECT policy on `email_leads`: admin-only via `has_role()`
+- Add SELECT policy on `analytics_events`: admin-only via `has_role()`
+- Enable leaked password protection via auth config tool
+
+### 2. Landing page improvements (`LandingPage.tsx`)
+- Remove jargon: replace "TF-IDF" with "analyse sémantique", "SM-2" with "algorithme scientifique"
+- Remove redundant "Plateforme en chiffres" section (stats section already exists above)
+- Change hero CTA "Réviser maintenant" to "Commencer gratuitement" pointing to `/auth`
+- Keep second CTA "Explorer les SDD" pointing to `/sdd` (public, no auth needed)
+
+### 3. Auth page improvements (`AuthPage.tsx`)
+- Add value proposition subtitle under card description: "Accédez aux 356 SDD, à l'entraînement ECOS avec scoring IA et à la répétition espacée — 100% gratuit."
+- Add "Retour à l'accueil" link
+
+### 4. ECOS page labels (`EcosPage.tsx`)
+- Rename "Entraîn." → "S'entraîner"
+- Rename "🔥 Défis" → "Progression"
+
+### 5. Listen page empty state (`ListenPage.tsx`)
+- Add a brief 3-step explanation when no match is displayed and mic is off
+
+### 6. Merge disclaimer into onboarding (`DisclaimerModal.tsx` + `OnboardingTutorial.tsx`)
+- Make the disclaimer the first step of the onboarding tutorial instead of a separate modal, eliminating double-modal fatigue
+
+This plan addresses all remaining security vulnerabilities (P0), credibility issues (P1), and UX polish (P2) identified in the audit.
 
