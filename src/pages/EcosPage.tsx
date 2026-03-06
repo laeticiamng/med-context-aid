@@ -56,8 +56,8 @@ export default function EcosPage() {
           <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
           <TabsList className="w-full">
             <TabsTrigger value="base" className="flex-1 text-xs">Base SDD</TabsTrigger>
-            <TabsTrigger value="entrainement" className="flex-1 text-xs">Entraîn.</TabsTrigger>
-            <TabsTrigger value="gamification" className="flex-1 text-xs">🔥 Défis</TabsTrigger>
+            <TabsTrigger value="entrainement" className="flex-1 text-xs">S'entraîner</TabsTrigger>
+            <TabsTrigger value="gamification" className="flex-1 text-xs">Progression</TabsTrigger>
             <TabsTrigger value="dashboard" className="flex-1 text-xs">Dashboard</TabsTrigger>
             <TabsTrigger value="historique" className="flex-1 text-xs">Historique</TabsTrigger>
           </TabsList>

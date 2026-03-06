@@ -83,9 +83,9 @@ function EcosCountdownBanner() {
 
 const features = [
   { icon: GraduationCap, title: '356 SDD complètes', description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.' },
-  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce au TF-IDF.' },
+  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce à l\'analyse sémantique.' },
   { icon: Brain, title: 'Scoring IA', description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.' },
-  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme SM-2 pour optimiser vos révisions et mémoriser durablement.' },
+  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme scientifique pour planifier vos révisions et mémoriser durablement.' },
 ];
 
 const stats = [
@@ -99,20 +99,14 @@ const competitors = [
   { feature: '356 SDD R2C couvertes', medcontext: true, anki: false, ecni: false, prepEcos: false },
   { feature: 'Fiches structurées par SDD', medcontext: true, anki: false, ecni: true, prepEcos: false },
   { feature: 'Scoring IA communication', medcontext: true, anki: false, ecni: false, prepEcos: false },
-  { feature: 'Répétition espacée SM-2', medcontext: true, anki: true, ecni: false, prepEcos: false },
+  { feature: 'Répétition espacée scientifique', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Entraînement ECOS simulé', medcontext: true, anki: false, ecni: false, prepEcos: true },
   { feature: 'Mode hors-ligne (PWA)', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Gratuit (pages publiques sans inscription)', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Gamification (streaks, badges)', medcontext: true, anki: false, ecni: false, prepEcos: false },
 ];
 
-/* Replaced fake testimonials with real stats */
-const platformStats = [
-  { icon: '📚', value: '356', label: 'Situations de départ couvertes' },
-  { icon: '🧠', value: '11', label: 'Domaines de compétences ECOS' },
-  { icon: '🔄', value: 'SM-2', label: 'Algorithme de répétition espacée' },
-  { icon: '🎯', value: '100%', label: 'Gratuit et open-source' },
-];
+/* platformStats removed — redundant with stats section */
 
 // SDD populaires à haute tombabilité
 const POPULAR_SDD_NUMEROS = [4, 44, 56, 76, 162, 178, 247, 291];
@@ -219,11 +213,11 @@ export default function LandingPage() {
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.4 }} className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button size="lg" onClick={() => { trackEvent('cta_click_hero'); navigate('/ecos'); }} className="gap-2 text-base px-8">
-            Réviser maintenant <ArrowRight className="h-4 w-4" />
+          <Button size="lg" onClick={() => { trackEvent('cta_click_hero'); navigate('/auth'); }} className="gap-2 text-base px-8">
+            Commencer gratuitement <ArrowRight className="h-4 w-4" />
           </Button>
-          <Button size="lg" variant="outline" onClick={() => { trackEvent('cta_click_hero_listen'); navigate('/ecoute'); }} className="gap-2 text-base px-8">
-            <Mic className="h-4 w-4" /> Essayer l'écoute
+          <Button size="lg" variant="outline" onClick={() => { trackEvent('cta_click_hero_sdd'); navigate('/sdd'); }} className="gap-2 text-base px-8">
+            <BookOpen className="h-4 w-4" /> Explorer les SDD
           </Button>
         </motion.div>
       </header>
@@ -268,7 +262,7 @@ export default function LandingPage() {
             {[
               { icon: BookOpen, step: '1', title: 'Explorez', desc: 'Parcourez les 356 SDD classées par famille et spécialité.' },
               { icon: Mic, step: '2', title: 'Entraînez-vous', desc: 'Passez des stations ECOS avec timer et correction détaillée.' },
-              { icon: BarChart3, step: '3', title: 'Progressez', desc: 'Suivez votre progression avec la répétition espacée SM-2.' },
+              { icon: BarChart3, step: '3', title: 'Progressez', desc: 'Suivez votre progression avec la répétition espacée scientifique.' },
             ].map((s, i) => (
               <motion.div key={s.step} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="flex flex-col items-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-lg mb-3">{s.step}</div>
@@ -347,32 +341,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* La plateforme en chiffres */}
-      <section className="py-16 px-6">
-        <div className="mx-auto max-w-4xl">
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <h2 className="text-center text-2xl font-bold mb-3">La plateforme en chiffres</h2>
-            <p className="text-center text-muted-foreground mb-10">Un outil complet conçu pour la réussite aux ECOS.</p>
-          </motion.div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {platformStats.map((s, i) => (
-              <motion.div
-                key={i}
-                custom={i}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="rounded-xl border border-border bg-card p-6 text-center"
-              >
-                <span className="text-3xl">{s.icon}</span>
-                <p className="text-2xl font-bold text-primary mt-2">{s.value}</p>
-                <p className="text-sm text-muted-foreground mt-1">{s.label}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* FAQ */}
       <section className="border-t border-border bg-muted/20 py-16 px-6" id="faq">

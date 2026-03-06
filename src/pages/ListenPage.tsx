@@ -300,17 +300,32 @@ export default function ListenPage() {
                 </div>
               )}
             </div>
-          ) : (
-            <div className="flex items-center justify-center h-full min-h-[30vh]">
-              <p className="text-muted-foreground text-sm text-center">
-                {isListening
-                  ? 'Aucune fiche pertinente détectée'
-                  : manualMode
-                    ? 'Tapez des mots-clés ci-dessous'
-                    : `${ficheCount} fiches disponibles`
-                }
-              </p>
-            </div>
+        ) : (
+          <div className="flex items-center justify-center h-full min-h-[30vh]">
+            {isListening ? (
+              <p className="text-muted-foreground text-sm text-center">Aucune fiche pertinente détectée</p>
+            ) : manualMode ? (
+              <p className="text-muted-foreground text-sm text-center">Tapez des mots-clés ci-dessous</p>
+            ) : (
+              <div className="text-center space-y-4 max-w-xs mx-auto">
+                <p className="text-muted-foreground text-sm font-medium">{ficheCount} fiches disponibles</p>
+                <div className="space-y-3 text-left">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">1</span>
+                    <p className="text-xs text-muted-foreground">Appuyez sur le <strong className="text-foreground">bouton micro vert</strong> en bas à droite</p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">2</span>
+                    <p className="text-xs text-muted-foreground">Parlez naturellement — MedContext <strong className="text-foreground">détecte automatiquement</strong> le sujet médical</p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">3</span>
+                    <p className="text-xs text-muted-foreground">La <strong className="text-foreground">fiche correspondante</strong> s'affiche ici en temps réel</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
           )}
         </div>
       </ScrollArea>
