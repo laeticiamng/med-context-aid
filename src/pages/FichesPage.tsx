@@ -254,9 +254,23 @@ export default function FichesPage() {
         ) : (
           <div className="space-y-2">
             {filtered.length === 0 && (
-              <p className="text-center text-muted-foreground py-8">
-                {search || filterCat ? 'Aucune fiche trouvée' : 'Aucune fiche. Créez-en une !'}
-              </p>
+              <div className="text-center py-12 space-y-3">
+                {search || filterCat ? (
+                  <p className="text-muted-foreground">Aucune fiche trouvée</p>
+                ) : (
+                  <>
+                    <FileText className="h-10 w-10 mx-auto text-muted-foreground" />
+                    <p className="font-medium">Aucune fiche personnelle</p>
+                    <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+                      Créez vos propres fiches médicales ou importez-en depuis un fichier JSON, TXT ou Markdown. Elles seront automatiquement indexées pour la recherche vocale.
+                    </p>
+                    <div className="flex gap-2 justify-center mt-2">
+                      <Button size="sm" onClick={openCreate} className="gap-1"><Plus className="h-4 w-4" /> Créer une fiche</Button>
+                      <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} className="gap-1"><Upload className="h-4 w-4" /> Importer</Button>
+                    </div>
+                  </>
+                )}
+              </div>
             )}
             {filtered.map(f => (
               <Card key={f.id} className="overflow-hidden">
