@@ -70,7 +70,7 @@ function EcosCountdownBanner() {
         <Button
           size="sm"
           variant="secondary"
-          onClick={() => { trackEvent('cta_click_countdown'); navigate('/ecos'); }}
+          onClick={() => { trackEvent('cta_click_countdown'); navigate('/sdd'); }}
           className="text-xs font-semibold px-4 shrink-0"
         >
           Réviser maintenant
@@ -122,7 +122,7 @@ const faqs = [
   { q: "MedContext est-il gratuit ?", a: "Oui, MedContext est entièrement gratuit. Les pages publiques (index SDD, fiches SDD) sont accessibles sans inscription. Un compte gratuit est nécessaire pour accéder aux fonctionnalités avancées (entraînement ECOS, scoring IA, répétition espacée, synchronisation). L'application fonctionne aussi hors-ligne grâce à la technologie PWA." },
   { q: "Comment fonctionne le scoring IA ?", a: "Vous dictez votre réponse à une station ECOS simulée. L'IA analyse la clarté, l'empathie et la structure de votre communication, puis vous donne un score détaillé avec des suggestions d'amélioration." },
   { q: "Puis-je utiliser MedContext sur mobile ?", a: "Absolument. MedContext est une Progressive Web App (PWA) optimisée pour mobile. Vous pouvez l'installer sur votre écran d'accueil et l'utiliser même sans connexion internet." },
-  { q: "La répétition espacée, c'est quoi ?", a: "C'est un algorithme (SM-2) qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les SDD que vous maîtrisez moins bien reviennent plus souvent, optimisant ainsi votre mémorisation à long terme." },
+  { q: "La répétition espacée, c'est quoi ?", a: "C'est un algorithme scientifique qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les SDD que vous maîtrisez moins bien reviennent plus souvent, optimisant ainsi votre mémorisation à long terme." },
   { q: "Quelles sont les 5 familles de SDD ?", a: "Les 356 SDD sont classées en 5 familles : symptômes et signes cliniques, données paracliniques, prise en charge aiguë et chronique, prévention et dépistage, et situations diverses (urgence, éthique, annonce…)." },
   { q: "Comment fonctionne la gamification ?", a: "MedContext attribue des points d'XP et des badges à chaque révision, station ECOS terminée ou série de jours consécutifs. Un classement et des défis hebdomadaires stimulent la régularité et la progression." },
 ];

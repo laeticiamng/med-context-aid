@@ -365,67 +365,66 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          {/* Notifications */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <AlertCircle className="h-4 w-4" /> Notifications
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="retention-alerts" className="text-sm cursor-pointer">
-                  Alertes de rétention faible
-                </Label>
-                <Switch
-                  id="retention-alerts"
-                  checked={retentionAlertsEnabled}
-                  onCheckedChange={async (checked) => {
-                    setRetentionAlertsEnabled(checked);
-                    await setSetting('retention_alerts_disabled', checked ? 'false' : 'true');
-                    toast.success(checked ? 'Alertes activées' : 'Alertes désactivées');
-                  }}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Affiche une notification lorsque le taux de rétention moyen est faible.
-              </p>
-
-              {/* Retention stats summary - admin only */}
-              {isAdmin && retentionData ? (
-                <div className="mt-3 p-3 rounded-md border border-border bg-muted/30 space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Rétention moyenne</span>
-                    <span className={`font-semibold ${retentionData.avgRetention < retentionData.threshold ? 'text-destructive' : 'text-primary'}`}>
-                      {retentionData.avgRetention}%
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Seuil d'alerte</span>
-                    <span className="font-medium">{retentionData.threshold}%</span>
-                  </div>
-                  <Progress
-                    value={Math.min(retentionData.avgRetention, 100)}
-                    className={`h-2 ${retentionData.avgRetention < retentionData.threshold ? '[&>div]:bg-destructive' : ''}`}
+          {/* Notifications — admin only */}
+          {isAdmin && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4" /> Notifications
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="retention-alerts" className="text-sm cursor-pointer">
+                    Alertes de rétention faible
+                  </Label>
+                  <Switch
+                    id="retention-alerts"
+                    checked={retentionAlertsEnabled}
+                    onCheckedChange={async (checked) => {
+                      setRetentionAlertsEnabled(checked);
+                      await setSetting('retention_alerts_disabled', checked ? 'false' : 'true');
+                      toast.success(checked ? 'Alertes activées' : 'Alertes désactivées');
+                    }}
                   />
-                  <p className="text-[10px] text-muted-foreground">
-                    Mis à jour le {new Date(retentionData.timestamp).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} à {new Date(retentionData.timestamp).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                   </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-2 mt-2"
-                    onClick={() => navigate('/admin')}
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" /> Voir le dashboard admin
-                  </Button>
                 </div>
-              ) : !isAdmin ? null : (
-                <p className="text-xs text-muted-foreground mt-3 italic">
-                  Aucune donnée de rétention disponible. Visitez le dashboard admin pour générer les statistiques.
+                <p className="text-xs text-muted-foreground mt-2">
+                  Affiche une notification lorsque le taux de rétention moyen est faible.
                 </p>
-              )}
-              {isAdmin && (
+
+                {retentionData ? (
+                  <div className="mt-3 p-3 rounded-md border border-border bg-muted/30 space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Rétention moyenne</span>
+                      <span className={`font-semibold ${retentionData.avgRetention < retentionData.threshold ? 'text-destructive' : 'text-primary'}`}>
+                        {retentionData.avgRetention}%
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Seuil d'alerte</span>
+                      <span className="font-medium">{retentionData.threshold}%</span>
+                    </div>
+                    <Progress
+                      value={Math.min(retentionData.avgRetention, 100)}
+                      className={`h-2 ${retentionData.avgRetention < retentionData.threshold ? '[&>div]:bg-destructive' : ''}`}
+                    />
+                    <p className="text-[10px] text-muted-foreground">
+                      Mis à jour le {new Date(retentionData.timestamp).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} à {new Date(retentionData.timestamp).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full gap-2 mt-2"
+                      onClick={() => navigate('/admin')}
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" /> Voir le dashboard admin
+                    </Button>
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-3 italic">
+                    Aucune donnée de rétention disponible. Visitez le dashboard admin pour générer les statistiques.
+                  </p>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -434,9 +433,9 @@ export default function SettingsPage() {
                 >
                   <ExternalLink className="h-3.5 w-3.5" /> Dashboard admin
                 </Button>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Batch AI Enrichment - admin only */}
           {isAdmin && <BatchEnrichment />}

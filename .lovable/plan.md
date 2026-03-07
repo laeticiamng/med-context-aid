@@ -1,21 +1,31 @@
 
 
-# Plan: Complete Remaining Audit Fixes
+# OG Image & Meta Tags Audit Results
 
-## 3 targeted fixes to close all remaining audit findings:
+## Findings
 
-### 1. Countdown Banner CTA — Protected Route Fix (P1)
-**File:** `src/pages/LandingPage.tsx` line 73
-- Change `navigate('/ecos')` to `navigate('/sdd')` so unauthenticated visitors land on the public SDD index instead of being silently redirected to `/auth`
+### Critical: URL mismatch in meta tags
+The `index.html` references `https://medcontext.lovable.app/` throughout (canonical, og:url, og:image, twitter:image, JSON-LD), but the actual published URL is `https://med-context-ear.lovable.app/`. This means:
+- Social media previews may fail to load the OG image
+- Google sees a canonical URL that doesn't match the actual domain
+- JSON-LD structured data references the wrong domain
 
-### 2. FAQ "SM-2" Jargon Removal (P1)
-**File:** `src/pages/LandingPage.tsx` line 125
-- Replace `"C'est un algorithme (SM-2) qui planifie..."` with `"C'est un algorithme scientifique qui planifie..."`
+### OG image file
+The `public/og-image.png` file exists and was generated previously. The blank screenshot is a limitation of the fetch tool (can't render raw PNG). The image itself should be fine if accessed directly.
 
-### 3. Notifications Card — Hide for Non-Admins (P2)
-**File:** `src/pages/SettingsPage.tsx` lines 368-438
-- The entire "Notifications" card (retention alerts toggle + admin stats) is visible to all users. The retention toggle is meaningless for regular users.
-- Wrap lines 368-438 in `{isAdmin && (...)}` to hide the entire card from non-admin users.
+## Plan
 
-All 3 fixes are independent single-line or small block edits. No database changes needed.
+### 1. Fix all URL references in `index.html`
+Replace every occurrence of `https://medcontext.lovable.app/` with `https://med-context-ear.lovable.app/`:
+- `<link rel="canonical">`
+- `<meta property="og:url">`
+- `<meta property="og:image">`
+- `<meta name="twitter:image">`
+- All JSON-LD `url` and `item` fields in the structured data
+
+### 2. Verify after fix
+Re-fetch the published page to confirm meta tags serve the correct URLs.
+
+## Technical details
+All changes are in a single file: `index.html`. Approximately 10 URL replacements using find-and-replace.
 
