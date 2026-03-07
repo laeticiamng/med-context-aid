@@ -149,7 +149,7 @@ function EmailCapture() {
     }
     setLoading(true);
     try {
-      await supabase.from('email_leads' as any).insert({ email: trimmed, source: 'landing_cta' });
+      await supabase.from('email_leads').insert({ email: trimmed, source: 'landing_cta' });
       trackEvent('email_lead_captured');
       setDone(true);
       toast.success('Inscription réussie !');

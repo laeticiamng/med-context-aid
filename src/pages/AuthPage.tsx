@@ -156,6 +156,9 @@ export default function AuthPage() {
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 />
               </div>
+              {mode === 'signup' && (
+                <p className="text-xs text-muted-foreground">6 caractères minimum</p>
+              )}
             </div>
             {mode === 'login' && (
               <button
