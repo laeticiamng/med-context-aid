@@ -470,7 +470,7 @@ export default function LandingPage() {
             </Accordion>
           </motion.div>
         </div>
-      </section>
+      </ParallaxSection>
 
       {/* CTA bottom + Email capture */}
       <section className="hero-mesh relative py-20 px-6 text-center">
