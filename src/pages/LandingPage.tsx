@@ -407,7 +407,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-4xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-10">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-              SDD les plus <span className="gradient-text">tombables</span> aux ECOS
+              Situations les plus <span className="gradient-text">tombables</span> aux ECOS
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Commencez par réviser ces situations de départ fréquemment retrouvées aux examens.
@@ -429,7 +429,7 @@ export default function LandingPage() {
           </div>
           <div className="text-center mt-8">
             <Link to="/sdd" onClick={() => trackEvent('cta_click_sdd_hub')} className="text-sm text-primary font-semibold hover:underline inline-flex items-center gap-1">
-              Voir les 356 Sssituationsations<ArrowRight className="h-3.5 w-3.5" />
+              Voir les 356 situations <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
@@ -558,7 +558,7 @@ export default function LandingPage() {
               <span className="text-sm font-semibold">MedContext</span>
             </div>
             <div className="flex items-center gap-4 flex-wrap text-xs text-muted-foreground">
-              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutesituationses SDD</Link>
+              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les situations</Link>
               <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
               <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
               <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
