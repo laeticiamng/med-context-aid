@@ -96,8 +96,8 @@ const features = [
 const stats = [
   { value: '356', label: 'Situations de départ' },
   { value: '11', label: 'Domaines ECOS' },
-  { value: '5', label: 'Familles R2C' },
-  { value: '∞', label: 'Entraînements' },
+  { value: '5', label: 'Familles de situations' },
+  { value: '100%', label: 'Gratuit' },
 ];
 
 const competitors = [
