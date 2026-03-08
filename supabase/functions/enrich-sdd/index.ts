@@ -1,18 +1,75 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const ALLOWED_ORIGINS = [
+  "https://med-context-ear.lovable.app",
+  "https://id-preview--550d5cef-885d-4b87-8318-ac5e5c4c1886.lovable.app",
+];
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  };
+}
+
+// Simple in-memory rate limiter: max 5 calls per user per 60s
+const rateLimitMap = new Map<string, number[]>();
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const timestamps = (rateLimitMap.get(userId) || []).filter(t => now - t < RATE_LIMIT_WINDOW_MS);
+  if (timestamps.length >= RATE_LIMIT_MAX) {
+    rateLimitMap.set(userId, timestamps);
+    return false;
+  }
+  timestamps.push(now);
+  rateLimitMap.set(userId, timestamps);
+  return true;
+}
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // ── Auth check ──
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Non autorisé" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const anonClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data, error: claimsError } = await anonClient.auth.getClaims(authHeader.replace("Bearer ", ""));
+    if (claimsError || !data?.claims?.sub) {
+      return new Response(JSON.stringify({ error: "Non autorisé" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userId = data.claims.sub as string;
+
+    // ── Rate limit ──
+    if (!checkRateLimit(userId)) {
+      return new Response(JSON.stringify({ error: "Trop de requêtes. Réessayez dans une minute." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── Payload validation ──
     const body = await req.text();
     if (body.length > 10_000) {
       return new Response(JSON.stringify({ error: "Payload trop volumineux" }), {
@@ -27,7 +84,6 @@ serve(async (req) => {
     }
     const { sddNumero, sddTitre, famille, specialites } = parsed;
 
-    // Strict validation: only expected fields, correct types
     const allowedKeys = new Set(["sddNumero", "sddTitre", "famille", "specialites"]);
     const extraKeys = Object.keys(parsed).filter(k => !allowedKeys.has(k));
     if (extraKeys.length > 0) {
@@ -51,10 +107,10 @@ serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
@@ -120,30 +176,12 @@ Réponds UNIQUEMENT via l'appel de fonction.`;
                     surveillance: { type: "string", description: "Éléments de surveillance" },
                     educationPatient: { type: "string", description: "Éducation thérapeutique du patient" },
                     urgenceVitale: { type: "string", description: "Conduite en urgence vitale si applicable" },
-                    reflexesECOS: {
-                      type: "array", items: { type: "string" },
-                      description: "5-8 réflexes ECOS incontournables"
-                    },
-                    phrasesCles: {
-                      type: "array", items: { type: "string" },
-                      description: "5-8 phrases clés à dire en station"
-                    },
-                    piegesFrequents: {
-                      type: "array", items: { type: "string" },
-                      description: "5-8 pièges fréquents des étudiants"
-                    },
-                    aNeJamaisOublier: {
-                      type: "array", items: { type: "string" },
-                      description: "3-5 points critiques à ne jamais oublier"
-                    },
-                    presentationsTypiques: {
-                      type: "array", items: { type: "string" },
-                      description: "3-5 présentations cliniques typiques en vignette ECOS"
-                    },
-                    attendusApprentissage: {
-                      type: "array", items: { type: "string" },
-                      description: "5-8 attendus d'apprentissage spécifiques à cette SDD"
-                    },
+                    reflexesECOS: { type: "array", items: { type: "string" }, description: "5-8 réflexes ECOS incontournables" },
+                    phrasesCles: { type: "array", items: { type: "string" }, description: "5-8 phrases clés à dire en station" },
+                    piegesFrequents: { type: "array", items: { type: "string" }, description: "5-8 pièges fréquents des étudiants" },
+                    aNeJamaisOublier: { type: "array", items: { type: "string" }, description: "3-5 points critiques à ne jamais oublier" },
+                    presentationsTypiques: { type: "array", items: { type: "string" }, description: "3-5 présentations cliniques typiques en vignette ECOS" },
+                    attendusApprentissage: { type: "array", items: { type: "string" }, description: "5-8 attendus d'apprentissage spécifiques à cette SDD" },
                     competencesGeneriques: {
                       type: "array",
                       items: {
@@ -209,8 +247,8 @@ Réponds UNIQUEMENT via l'appel de fonction.`;
       throw new Error(`AI gateway error: ${response.status}`);
     }
 
-    const data = await response.json();
-    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
+    const aiData = await response.json();
+    const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
 
     if (!toolCall?.function?.arguments) {
       throw new Error("No structured response from AI");
@@ -222,6 +260,7 @@ Réponds UNIQUEMENT via l'appel de fonction.`;
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
+    const corsHeaders = getCorsHeaders(req);
     console.error("enrich-sdd error:", e);
     return new Response(
       JSON.stringify({ error: e instanceof Error ? e.message : "Erreur inconnue" }),

@@ -46,4 +46,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://medcontext.lovable.app/sitemap.xml
+Sitemap: https://med-context-ear.lovable.app/sitemap.xml

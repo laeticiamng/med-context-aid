@@ -12,7 +12,7 @@ function sitemapPlugin(): Plugin {
       // Dynamic import won't work in closeBundle, so we read the source directly
       const src = fs.readFileSync(path.resolve(__dirname, 'src/lib/sdd-official-list.ts'), 'utf-8');
       const matches = [...src.matchAll(/\{\s*numero:\s*(\d+),\s*titre:\s*'([^']+)'/g)];
-      const BASE = 'https://medcontext.lovable.app';
+      const BASE = 'https://med-context-ear.lovable.app';
       const TODAY = new Date().toISOString().slice(0, 10);
 
       function slugify(t: string) {
