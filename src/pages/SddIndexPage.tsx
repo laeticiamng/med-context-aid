@@ -47,8 +47,8 @@ export default function SddIndexPage() {
   return (
     <>
       <Helmet>
-        <title>356 Situations de Départ (SDD) R2C — MedContext</title>
-        <meta name="description" content="Liste complète des 356 situations de départ du référentiel R2C pour la préparation aux ECOS. Classées par famille avec fiches détaillées." />
+        <title>356 Situations de Départ — Référentiel médecine | MedContext</title>
+        <meta name="description" content="Liste complète des 356 situations de départ du programme officiel de médecine pour la préparation aux ECOS. Classées par famille avec fiches détaillées." />
         <link rel="canonical" href="https://med-context-ear.lovable.app/sdd" />
       </Helmet>
 
