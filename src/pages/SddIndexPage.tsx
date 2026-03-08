@@ -5,10 +5,12 @@ import { OFFICIAL_SDD_LIST } from '@/lib/sdd-official-list';
 import { FAMILLES_SDD } from '@/lib/ecos-types';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Search, GraduationCap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { generateSddPath } from './SddPublicPage';
 import { trackEvent } from '@/hooks/use-analytics';
+import { Link } from 'react-router-dom';
 
 const FAMILLE_LABELS: Record<string, string> = {
   I: 'Symptômes et signes cliniques',
