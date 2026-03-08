@@ -357,7 +357,7 @@ export default function LandingPage() {
       </section>
 
       {/* SDD populaires — Maillage interne */}
-      <section className="py-20 px-6">
+      <ParallaxSection className="py-20 px-6" offset={25}>
         <div className="mx-auto max-w-4xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-10">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
