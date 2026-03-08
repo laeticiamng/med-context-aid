@@ -195,7 +195,14 @@ function EmailCapture() {
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const [liveStats, setLiveStats] = useState<{ users: number; stations: number; trainings: number } | null>(null);
 
+  useEffect(() => {
+    fetch(`https://${import.meta.env.VITE_SUPABASE_PROJECT_ID || 'sjsojiwoopezmxnmbvno'}.supabase.co/functions/v1/get-public-stats`)
+      .then(r => r.json())
+      .then(setLiveStats)
+      .catch(() => {});
+  }, []);
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <EcosCountdownBanner />
