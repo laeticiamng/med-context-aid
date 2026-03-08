@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { db, getSetting, setSetting } from '@/lib/db';
 import { rebuildAllIndices } from '@/lib/indexing';
 import { THEMES, ThemeName, applyTheme, setupAutoThemeListener } from '@/lib/themes';
