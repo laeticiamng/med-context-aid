@@ -255,7 +255,7 @@ function SddExplorer({ fichesSDD, initialSddNumero, domainFilter, onClearDomainF
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground">{filtered.length} / {fichesSDD.length} SDD</p>
+        <p className="text-xs text-muted-foreground">{filtered.length} / {fichesSDD.length} situations</p>
       </div>
 
       {/* Results — virtualized */}
