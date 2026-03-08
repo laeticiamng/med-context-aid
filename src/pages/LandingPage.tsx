@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3, Check, X, Clock, Share2, Mail } from 'lucide-react';
+import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3, Check, X, Clock, Mail, Sparkles, Zap, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion } from 'framer-motion';
@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { OFFICIAL_SDD_LIST } from '@/lib/sdd-official-list';
 import { generateSddPath } from './SddPublicPage';
 import { checkClientRateLimit } from '@/lib/rate-limit';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 
 /* ── ECOS Countdown Banner ── */
 const NEXT_ECOS_DATE = new Date('2026-06-16T08:00:00+02:00');
@@ -83,10 +84,10 @@ function EcosCountdownBanner() {
 
 
 const features = [
-  { icon: GraduationCap, title: '356 SDD complètes', description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.' },
-  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce à l\'analyse sémantique.' },
-  { icon: Brain, title: 'Scoring IA', description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.' },
-  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme scientifique pour planifier vos révisions et mémoriser durablement.' },
+  { icon: GraduationCap, title: '356 SDD complètes', description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.', accent: 'from-blue-500/20 to-indigo-500/20' },
+  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce à l\'analyse sémantique.', accent: 'from-emerald-500/20 to-teal-500/20' },
+  { icon: Brain, title: 'Scoring IA', description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.', accent: 'from-purple-500/20 to-pink-500/20' },
+  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme scientifique pour planifier vos révisions et mémoriser durablement.', accent: 'from-amber-500/20 to-orange-500/20' },
 ];
 
 const stats = [
@@ -106,8 +107,6 @@ const competitors = [
   { feature: 'Gratuit (pages publiques sans inscription)', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Gamification (streaks, badges)', medcontext: true, anki: false, ecni: false, prepEcos: false },
 ];
-
-/* platformStats removed — redundant with stats section */
 
 // SDD populaires à haute tombabilité
 const POPULAR_SDD_NUMEROS = [4, 44, 56, 76, 162, 178, 247, 291];
@@ -203,62 +202,99 @@ export default function LandingPage() {
       .then(setLiveStats)
       .catch(() => {});
   }, []);
+
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <EcosCountdownBanner />
 
-      {/* Hero */}
-      <header className="relative flex flex-col items-center justify-center px-6 pt-20 pb-16 text-center">
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }} className="mb-6">
-          <img src="/icon-512.png" alt="MedContext — Préparation ECOS" className="mx-auto h-20 w-20 rounded-2xl mb-4 shadow-lg" />
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Med<span className="text-primary">Context</span>
-          </h1>
-          <p className="mt-2 text-lg font-medium text-muted-foreground">La plateforme de préparation aux ECOS</p>
-        </motion.div>
+      {/* Hero — 21st.dev inspired mesh gradient */}
+      <header className="hero-mesh relative flex flex-col items-center justify-center px-6 pt-24 pb-20 text-center">
+        <div className="relative z-10">
+          {/* Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="mb-6"
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full glass-card px-4 py-1.5 text-xs font-semibold text-primary">
+              <Sparkles className="h-3.5 w-3.5" />
+              Préparation ECOS 2026 — 100% gratuit
+            </span>
+          </motion.div>
 
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }} className="max-w-xl text-base text-muted-foreground leading-relaxed">
-          Révisez les <strong className="text-foreground">356 situations de départ</strong> du référentiel R2C.
-          Entraînez-vous à la communication médicale avec un{' '}
-          <strong className="text-foreground">scoring par IA</strong>. Progressez avec la{' '}
-          <strong className="text-foreground">répétition espacée</strong>.
-        </motion.p>
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
+            <img src="/icon-512.png" alt="MedContext — Préparation ECOS" className="mx-auto h-20 w-20 rounded-2xl mb-6 shadow-lg animate-float" />
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1]">
+              Med<span className="gradient-text">Context</span>
+            </h1>
+            <p className="mt-3 text-lg sm:text-xl font-medium text-muted-foreground">
+              La plateforme de préparation aux ECOS
+            </p>
+          </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.4 }} className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button size="lg" onClick={() => { trackEvent('cta_click_hero'); navigate('/auth'); }} className="gap-2 text-base px-8">
-            Commencer gratuitement <ArrowRight className="h-4 w-4" />
-          </Button>
-          <Button size="lg" variant="outline" onClick={() => { trackEvent('cta_click_hero_sdd'); navigate('/sdd'); }} className="gap-2 text-base px-8">
-            <BookOpen className="h-4 w-4" /> Explorer les SDD
-          </Button>
-        </motion.div>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }} className="max-w-2xl mx-auto mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed">
+            Révisez les <strong className="text-foreground">356 situations de départ</strong> du référentiel R2C.
+            Entraînez-vous à la communication médicale avec un{' '}
+            <strong className="text-foreground">scoring par IA</strong>. Progressez avec la{' '}
+            <strong className="text-foreground">répétition espacée</strong>.
+          </motion.p>
+
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.4 }} className="mt-10 flex flex-col gap-3 sm:flex-row justify-center">
+            <Button
+              size="lg"
+              onClick={() => { trackEvent('cta_click_hero'); navigate('/auth'); }}
+              className="gap-2 text-base px-8 shadow-lg glow-border"
+            >
+              Commencer gratuitement <ArrowRight className="h-4 w-4" />
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => { trackEvent('cta_click_hero_sdd'); navigate('/sdd'); }} className="gap-2 text-base px-8 glass-card">
+              <BookOpen className="h-4 w-4" /> Explorer les SDD
+            </Button>
+          </motion.div>
+        </div>
       </header>
 
-      {/* Stats */}
-      <section className="border-y border-border bg-muted/30 py-10">
-        <div className="mx-auto grid max-w-3xl grid-cols-2 gap-6 px-6 sm:grid-cols-4">
+      {/* Stats — animated counters */}
+      <section className="border-y border-border bg-muted/30 py-12">
+        <div className="mx-auto grid max-w-3xl grid-cols-2 gap-8 px-6 sm:grid-cols-4">
           {stats.map((s, i) => (
-            <motion.div key={s.label} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center">
-              <p className="text-3xl font-bold text-primary">{s.value}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
-            </motion.div>
+            <AnimatedCounter key={s.label} value={s.value} label={s.label} index={i} />
           ))}
         </div>
       </section>
 
-      {/* Features */}
-      <section className="py-16 px-6">
+      {/* Features — glassmorphism cards */}
+      <section className="py-20 px-6">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-center text-2xl font-bold mb-10">Tout ce qu'il faut pour réussir les ECOS</h2>
-          <div className="grid gap-8 sm:grid-cols-2">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-14">
+            <span className="inline-flex items-center gap-1.5 rounded-full glass-card px-3 py-1 text-xs font-semibold text-primary mb-4">
+              <Zap className="h-3.5 w-3.5" /> Fonctionnalités
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Tout ce qu'il faut pour{' '}
+              <span className="gradient-text">réussir les ECOS</span>
+            </h2>
+          </motion.div>
+          <div className="grid gap-6 sm:grid-cols-2">
             {features.map((f, i) => (
-              <motion.div key={f.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="flex gap-4 rounded-xl border border-border bg-card p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <f.icon className="h-5 w-5 text-primary" />
+              <motion.div
+                key={f.title}
+                custom={i}
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="group relative flex gap-4 rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300"
+              >
+                {/* Gradient background on hover */}
+                <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${f.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                  <f.icon className="h-6 w-6 text-primary" />
                 </div>
-                <div>
-                  <h3 className="font-semibold">{f.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{f.description}</p>
+                <div className="relative">
+                  <h3 className="font-bold text-lg">{f.title}</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{f.description}</p>
                 </div>
               </motion.div>
             ))}
@@ -267,19 +303,28 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section className="border-t border-border bg-muted/20 py-16 px-6">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-2xl font-bold mb-8">Comment ça marche ?</h2>
-          <div className="grid gap-6 sm:grid-cols-3">
+      <section className="hero-mesh border-t border-border py-20 px-6">
+        <div className="relative z-10 mx-auto max-w-3xl text-center">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-12">
+            <span className="inline-flex items-center gap-1.5 rounded-full glass-card px-3 py-1 text-xs font-semibold text-primary mb-4">
+              <Shield className="h-3.5 w-3.5" /> Méthode
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Comment ça <span className="gradient-text">marche ?</span>
+            </h2>
+          </motion.div>
+          <div className="grid gap-8 sm:grid-cols-3">
             {[
               { icon: BookOpen, step: '1', title: 'Explorez', desc: 'Parcourez les 356 SDD classées par famille et spécialité.' },
               { icon: Mic, step: '2', title: 'Entraînez-vous', desc: 'Passez des stations ECOS avec timer et correction détaillée.' },
               { icon: BarChart3, step: '3', title: 'Progressez', desc: 'Suivez votre progression avec la répétition espacée scientifique.' },
             ].map((s, i) => (
               <motion.div key={s.step} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="flex flex-col items-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-lg mb-3">{s.step}</div>
-                <h3 className="font-semibold">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold text-xl mb-4 shadow-lg glow-border">
+                  {s.step}
+                </div>
+                <h3 className="font-bold text-lg">{s.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -287,11 +332,13 @@ export default function LandingPage() {
       </section>
 
       {/* SDD populaires — Maillage interne */}
-      <section className="py-16 px-6">
+      <section className="py-20 px-6">
         <div className="mx-auto max-w-4xl">
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <h2 className="text-center text-2xl font-bold mb-3">SDD les plus tombables aux ECOS</h2>
-            <p className="text-center text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-10">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+              SDD les plus <span className="gradient-text">tombables</span> aux ECOS
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
               Commencez par réviser ces situations de départ fréquemment retrouvées aux examens.
             </p>
           </motion.div>
@@ -301,15 +348,15 @@ export default function LandingPage() {
                 <Link
                   to={generateSddPath(s.numero, s.titre)}
                   onClick={() => trackEvent('cta_click_popular_sdd', `/sdd/${s.numero}`)}
-                  className="block rounded-xl border border-border bg-card p-4 hover:border-primary/50 hover:shadow-sm transition-all"
+                  className="group block rounded-2xl border border-border bg-card p-5 hover:glow-border hover:border-primary/30 transition-all duration-300"
                 >
-                  <span className="text-xs font-mono text-primary font-bold">SDD {s.numero}</span>
-                  <p className="font-semibold text-sm mt-1">{s.titre}</p>
+                  <span className="text-xs font-mono gradient-text font-bold">SDD {s.numero}</span>
+                  <p className="font-semibold text-sm mt-1.5 group-hover:text-primary transition-colors">{s.titre}</p>
                 </Link>
               </motion.div>
             ))}
           </div>
-          <div className="text-center mt-6">
+          <div className="text-center mt-8">
             <Link to="/sdd" onClick={() => trackEvent('cta_click_sdd_hub')} className="text-sm text-primary font-semibold hover:underline inline-flex items-center gap-1">
               Voir les 356 SDD <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -318,15 +365,17 @@ export default function LandingPage() {
       </section>
 
       {/* Comparatif concurrents */}
-      <section className="border-t border-border bg-muted/20 py-16 px-6">
+      <section className="border-t border-border bg-muted/20 py-20 px-6">
         <div className="mx-auto max-w-4xl">
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <h2 className="text-center text-2xl font-bold mb-3">Pourquoi choisir MedContext ?</h2>
-            <p className="text-center text-muted-foreground mb-10 max-w-2xl mx-auto">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+              Pourquoi choisir <span className="gradient-text">MedContext</span> ?
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
               Comparatif avec les alternatives populaires pour la préparation aux ECOS et la révision du R2C.
             </p>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.1 }} className="overflow-x-auto rounded-xl border border-border">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.1 }} className="overflow-x-auto rounded-2xl border border-border glass-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40">
@@ -339,7 +388,7 @@ export default function LandingPage() {
               </thead>
               <tbody>
                 {competitors.map((row, i) => (
-                  <tr key={row.feature} className={`border-b border-border last:border-0 ${i % 2 === 0 ? 'bg-card' : 'bg-muted/10'}`}>
+                  <tr key={row.feature} className={`border-b border-border last:border-0 ${i % 2 === 0 ? 'bg-card/50' : 'bg-muted/10'}`}>
                     <td className="p-4 font-medium">{row.feature}</td>
                     <td className="p-4 bg-primary/5"><CellIcon value={row.medcontext} /></td>
                     <td className="p-4"><CellIcon value={row.anki} /></td>
@@ -355,29 +404,22 @@ export default function LandingPage() {
 
       {/* Social proof dynamique */}
       {liveStats && (liveStats.users > 0 || liveStats.stations > 0) && (
-        <section className="border-t border-border py-12 px-6">
+        <section className="border-t border-border py-16 px-6">
           <div className="mx-auto max-w-3xl">
             <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-              <h2 className="text-center text-2xl font-bold mb-2">La communauté MedContext</h2>
-              <p className="text-center text-muted-foreground mb-8">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
+              <h2 className="text-center text-3xl font-extrabold mb-2">
+                La communauté <span className="gradient-text">MedContext</span>
+              </h2>
+              <p className="text-center text-muted-foreground mb-10">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
               <div className="grid grid-cols-3 gap-6 text-center">
                 {liveStats.users > 0 && (
-                  <div>
-                    <p className="text-3xl font-bold text-primary">{liveStats.users.toLocaleString('fr-FR')}</p>
-                    <p className="text-sm text-muted-foreground mt-1">Étudiants actifs</p>
-                  </div>
+                  <AnimatedCounter value={String(liveStats.users)} label="Étudiants actifs" index={0} />
                 )}
                 {liveStats.stations > 0 && (
-                  <div>
-                    <p className="text-3xl font-bold text-primary">{liveStats.stations.toLocaleString('fr-FR')}</p>
-                    <p className="text-sm text-muted-foreground mt-1">Stations ECOS évaluées</p>
-                  </div>
+                  <AnimatedCounter value={String(liveStats.stations)} label="Stations ECOS évaluées" index={1} />
                 )}
                 {liveStats.trainings > 0 && (
-                  <div>
-                    <p className="text-3xl font-bold text-primary">{liveStats.trainings.toLocaleString('fr-FR')}</p>
-                    <p className="text-sm text-muted-foreground mt-1">Sessions d'entraînement</p>
-                  </div>
+                  <AnimatedCounter value={String(liveStats.trainings)} label="Sessions d'entraînement" index={2} />
                 )}
               </div>
             </motion.div>
@@ -386,17 +428,17 @@ export default function LandingPage() {
       )}
 
       {/* FAQ */}
-      <section className="border-t border-border bg-muted/20 py-16 px-6" id="faq">
+      <section className="border-t border-border bg-muted/20 py-20 px-6" id="faq">
         <div className="mx-auto max-w-3xl">
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <h2 className="text-center text-2xl font-bold mb-3">Questions fréquentes</h2>
-            <p className="text-center text-muted-foreground mb-10">Tout ce que vous devez savoir sur MedContext et la préparation aux ECOS.</p>
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Questions fréquentes</h2>
+            <p className="text-muted-foreground">Tout ce que vous devez savoir sur MedContext et la préparation aux ECOS.</p>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.1 }}>
             <Accordion type="multiple" className="space-y-3">
               {faqs.map((faq, i) => (
-                <AccordionItem key={i} value={`faq-${i}`} className="rounded-xl border border-border bg-card px-5 data-[state=open]:shadow-sm">
-                  <AccordionTrigger className="text-left font-medium py-4 hover:no-underline">{faq.q}</AccordionTrigger>
+                <AccordionItem key={i} value={`faq-${i}`} className="rounded-2xl border border-border bg-card px-5 data-[state=open]:glow-border transition-all duration-300">
+                  <AccordionTrigger className="text-left font-semibold py-4 hover:no-underline">{faq.q}</AccordionTrigger>
                   <AccordionContent className="text-muted-foreground pb-4 leading-relaxed">{faq.a}</AccordionContent>
                 </AccordionItem>
               ))}
@@ -406,29 +448,41 @@ export default function LandingPage() {
       </section>
 
       {/* CTA bottom + Email capture */}
-      <section className="py-16 px-6 text-center">
-        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-          <h2 className="text-2xl font-bold mb-3">Prêt à commencer ?</h2>
-          <p className="text-muted-foreground mb-6">Créez un compte gratuit pour débloquer toutes les fonctionnalités.</p>
-          <Button size="lg" onClick={() => { trackEvent('cta_click_bottom'); navigate('/auth'); }} className="gap-2 text-base px-10">
-            Créer un compte gratuit <ArrowRight className="h-4 w-4" />
-          </Button>
-          <div className="mt-8">
-            <p className="text-xs text-muted-foreground mb-1">📩 Recevez un rappel de révision avant les ECOS</p>
-            <EmailCapture />
-          </div>
-        </motion.div>
+      <section className="hero-mesh relative py-20 px-6 text-center">
+        <div className="relative z-10">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+              Prêt à <span className="gradient-text">commencer</span> ?
+            </h2>
+            <p className="text-muted-foreground mb-8 text-lg">Créez un compte gratuit pour débloquer toutes les fonctionnalités.</p>
+            <Button size="lg" onClick={() => { trackEvent('cta_click_bottom'); navigate('/auth'); }} className="gap-2 text-base px-10 shadow-lg glow-border">
+              Créer un compte gratuit <ArrowRight className="h-4 w-4" />
+            </Button>
+            <div className="mt-10">
+              <p className="text-xs text-muted-foreground mb-1">📩 Recevez un rappel de révision avant les ECOS</p>
+              <EmailCapture />
+            </div>
+          </motion.div>
+        </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground space-y-2">
-        <p>⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
-        <div className="flex items-center justify-center gap-4 flex-wrap">
-          <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
-          <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
-          <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
-          <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
-          <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
+      <footer className="border-t border-border py-8 px-6">
+        <div className="mx-auto max-w-4xl">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <img src="/icon-192.png" alt="MedContext" className="h-6 w-6 rounded-md" />
+              <span className="text-sm font-semibold">MedContext</span>
+            </div>
+            <div className="flex items-center gap-4 flex-wrap text-xs text-muted-foreground">
+              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
+              <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+              <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
+              <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
+              <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
+            </div>
+          </div>
+          <p className="text-center text-xs text-muted-foreground mt-4">⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
         </div>
       </footer>
     </div>
