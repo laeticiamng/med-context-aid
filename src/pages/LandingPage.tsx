@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { OFFICIAL_SDD_LIST } from '@/lib/sdd-official-list';
 import { generateSddPath } from './SddPublicPage';
+import { checkClientRateLimit } from '@/lib/rate-limit';
 
 /* ── ECOS Countdown Banner ── */
 const NEXT_ECOS_DATE = new Date('2026-06-16T08:00:00+02:00');
@@ -147,6 +148,10 @@ function EmailCapture() {
       toast.error('Adresse email invalide');
       return;
     }
+    if (!checkClientRateLimit('email_lead', 3, 300_000)) {
+      toast.error('Trop de tentatives. Réessayez dans quelques minutes.');
+      return;
+    }
     setLoading(true);
     try {
       await supabase.from('email_leads').insert({ email: trimmed, source: 'landing_cta' });
@@ -190,7 +195,14 @@ function EmailCapture() {
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const [liveStats, setLiveStats] = useState<{ users: number; stations: number; trainings: number } | null>(null);
 
+  useEffect(() => {
+    fetch(`https://${import.meta.env.VITE_SUPABASE_PROJECT_ID || 'sjsojiwoopezmxnmbvno'}.supabase.co/functions/v1/get-public-stats`)
+      .then(r => r.json())
+      .then(setLiveStats)
+      .catch(() => {});
+  }, []);
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <EcosCountdownBanner />
@@ -341,6 +353,37 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Social proof dynamique */}
+      {liveStats && (liveStats.users > 0 || liveStats.stations > 0) && (
+        <section className="border-t border-border py-12 px-6">
+          <div className="mx-auto max-w-3xl">
+            <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+              <h2 className="text-center text-2xl font-bold mb-2">La communauté MedContext</h2>
+              <p className="text-center text-muted-foreground mb-8">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
+              <div className="grid grid-cols-3 gap-6 text-center">
+                {liveStats.users > 0 && (
+                  <div>
+                    <p className="text-3xl font-bold text-primary">{liveStats.users.toLocaleString('fr-FR')}</p>
+                    <p className="text-sm text-muted-foreground mt-1">Étudiants actifs</p>
+                  </div>
+                )}
+                {liveStats.stations > 0 && (
+                  <div>
+                    <p className="text-3xl font-bold text-primary">{liveStats.stations.toLocaleString('fr-FR')}</p>
+                    <p className="text-sm text-muted-foreground mt-1">Stations ECOS évaluées</p>
+                  </div>
+                )}
+                {liveStats.trainings > 0 && (
+                  <div>
+                    <p className="text-3xl font-bold text-primary">{liveStats.trainings.toLocaleString('fr-FR')}</p>
+                    <p className="text-sm text-muted-foreground mt-1">Sessions d'entraînement</p>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      )}
 
       {/* FAQ */}
       <section className="border-t border-border bg-muted/20 py-16 px-6" id="faq">
@@ -382,10 +425,10 @@ export default function LandingPage() {
         <p>⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
         <div className="flex items-center justify-center gap-4 flex-wrap">
           <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
+          <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
           <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
           <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
           <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
-          <a href="mailto:contact@medcontext.fr" className="hover:text-foreground transition-colors">Contact</a>
         </div>
       </footer>
     </div>

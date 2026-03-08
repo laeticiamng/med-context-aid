@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { Mail, Lock, Loader2, Stethoscope, ArrowLeft } from 'lucide-react';
 import { trackEvent } from '@/hooks/use-analytics';
 import { Link } from 'react-router-dom';
+import { checkClientRateLimit } from '@/lib/rate-limit';
 
 export default function AuthPage() {
   const { user, loading } = useAuth();
@@ -32,6 +33,10 @@ export default function AuthPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) return;
+    if (!checkClientRateLimit('auth_submit', 5, 60_000)) {
+      toast.error('Trop de tentatives. Réessayez dans 1 minute.');
+      return;
+    }
     setSubmitting(true);
 
     try {

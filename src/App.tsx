@@ -26,6 +26,7 @@ import SddIndexPage from "./pages/SddIndexPage";
 import MentionsLegalesPage from "./pages/MentionsLegalesPage";
 import CguPage from "./pages/CguPage";
 import ConfidentialitePage from "./pages/ConfidentialitePage";
+import ContactPage from "./pages/ContactPage";
 import { Loader2 } from 'lucide-react';
 import { usePageviewTracker } from './hooks/use-analytics';
 import { RetentionAlert } from './components/RetentionAlert';
@@ -49,7 +50,7 @@ function AppShell() {
   usePageviewTracker();
   const location = useLocation();
   const isLanding = location.pathname === '/';
-  const isPublic = ['/', '/auth', '/reset-password', '/sdd', '/mentions-legales', '/cgu', '/confidentialite'].includes(location.pathname) || location.pathname.startsWith('/sdd/');
+  const isPublic = ['/', '/auth', '/reset-password', '/sdd', '/mentions-legales', '/cgu', '/confidentialite', '/contact'].includes(location.pathname) || location.pathname.startsWith('/sdd/');
 
   return (
     <>
@@ -65,6 +66,7 @@ function AppShell() {
           <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
           <Route path="/cgu" element={<CguPage />} />
           <Route path="/confidentialite" element={<ConfidentialitePage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/ecoute" element={<ProtectedRoute><ListenPage /></ProtectedRoute>} />
           <Route path="/fiches" element={<ProtectedRoute><FichesPage /></ProtectedRoute>} />
           <Route path="/teleprompter" element={<ProtectedRoute><TeleprompterPage /></ProtectedRoute>} />
