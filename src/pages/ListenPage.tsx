@@ -315,7 +315,7 @@ export default function ListenPage() {
                 <div className="space-y-3 text-left">
                   <div className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">1</span>
-                    <p className="text-xs text-muted-foreground">Appuyez sur le <strong className="text-foreground">bouton micro vert</strong> en bas à droite</p>
+                    <p className="text-xs text-muted-foreground">Appuyez sur le <strong className="text-foreground">bouton micro</strong> en bas à droite</p>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">2</span>
