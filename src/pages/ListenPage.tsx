@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { db, MedFiche, MatchSource } from '@/lib/db';
 import { useSddSeed } from '@/hooks/use-sdd-seed';
