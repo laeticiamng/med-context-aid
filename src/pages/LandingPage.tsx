@@ -315,7 +315,7 @@ export default function LandingPage() {
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.4 }} className="mt-10 flex flex-col gap-3 sm:flex-row justify-center">
             <Button
               size="lg"
-              onClick={() => { trackEvent('cta_click_hero'); navigate('/auth'); }}
+              onClick={() => { trackEvent('cta_click_hero'); navigate('/auth?mode=signup'); }}
               className="gap-2 text-base px-8 shadow-lg glow-border"
             >
               Commencer gratuitement <ArrowRight className="h-4 w-4" />
