@@ -10,7 +10,6 @@ import { ArrowLeft, Search, GraduationCap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { generateSddPath } from './SddPublicPage';
 import { trackEvent } from '@/hooks/use-analytics';
-import { Link } from 'react-router-dom';
 
 const FAMILLE_LABELS: Record<string, string> = {
   I: 'Symptômes et signes cliniques',
