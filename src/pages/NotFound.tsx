@@ -24,7 +24,7 @@ const NotFound = () => {
               <Link to="/"><Home className="h-4 w-4" /> Accueil</Link>
             </Button>
             <Button asChild variant="outline" className="gap-2">
-              <Link to="/sdd"><ArrowLeft className="h-4 w-4" /> Index des SDD</Link>
+              <Link to="/sdd"><ArrowLeft className="h-4 w-4" /> Toutes les situations</Link>
             </Button>
           </div>
         </div>
