@@ -44,6 +44,10 @@ export default function ContactPage() {
       toast.error('Sujet trop long (max 200 caractères)');
       return;
     }
+    if (!checkClientRateLimit('contact_form', 3, 300_000)) {
+      toast.error('Trop de tentatives. Réessayez dans quelques minutes.');
+      return;
+    }
 
     setLoading(true);
     try {
