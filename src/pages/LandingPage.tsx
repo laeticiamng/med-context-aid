@@ -530,7 +530,7 @@ export default function LandingPage() {
               Créer un compte gratuit <ArrowRight className="h-4 w-4" />
             </Button>
             <div className="mt-10">
-              <p className="text-xs text-muted-foreground mb-1">📩 Recevez un rappel de révision avant les ECOS</p>
+              <p className="text-xs text-muted-foreground mb-1">📩 Recevez un email de rappel 1 semaine avant les ECOS 2026</p>
               <EmailCapture />
             </div>
           </motion.div>
