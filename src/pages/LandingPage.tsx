@@ -136,7 +136,7 @@ const blurReveal = {
   hidden: { opacity: 0, y: 30, filter: 'blur(12px)', scale: 0.95 },
   visible: (i: number) => ({
     opacity: 1, y: 0, filter: 'blur(0px)', scale: 1,
-    transition: { delay: 0.15 + i * 0.12, duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { delay: 0.15 + i * 0.12, duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
   }),
 };
 
