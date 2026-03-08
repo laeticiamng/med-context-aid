@@ -223,7 +223,7 @@ export default function ListenPage() {
       "flex flex-col flex-1 min-h-0 relative",
       isListening && "border-2 animate-border-pulse rounded-lg"
     )}>
-      <Helmet><title>Écoute — MedContext</title></Helmet>
+      <Helmet><title>Dictée — MedContext</title></Helmet>
       <OnboardingTutorial />
       {/* ─── Zone 1: Sujet détecté (top) ─── */}
       <div className="shrink-0 px-4 py-3 border-b border-border min-h-[15vh] flex flex-col justify-center gap-2">
@@ -231,10 +231,10 @@ export default function ListenPage() {
         <div className="flex flex-col items-center gap-1">
           <ToggleGroup type="single" value={matchSource} onValueChange={v => v && setMatchSource(v as MatchSource)} className="self-center">
             <ToggleGroupItem value="fiches" className="text-xs px-3 h-7">Mes fiches</ToggleGroupItem>
-            <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">356 situationsuationsuations</ToggleGroupItem>
+            <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">356 situations</ToggleGroupItem>
             <ToggleGroupItem value="both" className="text-xs px-3 h-7">Tout</ToggleGroupItem>
           </ToggleGroup>
-          <p className="text-[10px] text-muted-foreground">Source de recherche : vos fiches personnesituationss, lsituations356 SDD officielles, ou les deux</p>
+          <p className="text-[10px] text-muted-foreground">Source de recherche : vos fiches personnelles, les 356 situations officielles, ou les deux</p>
         </div>
         {currentMatch ? (
           <div className="space-y-2">
@@ -264,7 +264,7 @@ export default function ListenPage() {
             {currentMatch.sourceType === 'sdd' && currentMatch.sddFiche && (
               <div className="flex gap-1.5">
                 <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => navigate(`/ecos?sdd=${currentMatch.sddFiche!.numero}`)}>
-                  <GraduationCap className="h-3la fiche3" /> Voir SDD
+                  <GraduationCap className="h-3 w-3" /> Voir la situation
                 </Button>
                 <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => navigate(`/teleprompter?sdd=${currentMatch.sddFiche!.numero}`)}>
                   <Monitor className="h-3 w-3" /> Téléprompteur
