@@ -72,7 +72,7 @@ export default function SddIndexPage() {
               Les <span className="text-primary">356</span> Situations de Départ
             </h1>
             <p className="text-muted-foreground mb-6">
-              Référentiel R2C complet — Cliquez sur une SDD pour accéder à sa fiche détaillée.
+              Programme officiel complet — Cliquez sur une situation pour accéder à sa fiche détaillée.
             </p>
           </motion.div>
 
