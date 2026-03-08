@@ -294,11 +294,8 @@ export default function LandingPage() {
               <motion.div
                 key={f.title}
                 custom={i}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="group relative flex gap-4 rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300"
+                variants={blurReveal}
+                className="group relative flex gap-4 rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter]"
               >
                 {/* Gradient background on hover */}
                 <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${f.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
