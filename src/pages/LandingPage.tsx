@@ -250,6 +250,13 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const [liveStats, setLiveStats] = useState<{ users: number; stations: number; trainings: number } | null>(null);
 
+  // Hero parallax hooks (must be at top level)
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroImgY = useTransform(heroProgress, [0, 1], [0, -80]);
+  const heroTextY = useTransform(heroProgress, [0, 1], [0, -40]);
+  const heroOpacity = useTransform(heroProgress, [0, 0.8], [1, 0]);
+
   useEffect(() => {
     fetch(`https://${import.meta.env.VITE_SUPABASE_PROJECT_ID || 'sjsojiwoopezmxnmbvno'}.supabase.co/functions/v1/get-public-stats`)
       .then(r => r.json())
@@ -261,63 +268,48 @@ export default function LandingPage() {
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <EcosCountdownBanner />
 
-      {/* Hero — 21st.dev inspired mesh gradient with parallax */}
-      {(() => {
-        const heroRef = useRef<HTMLDivElement>(null);
-        const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-        const heroImgY = useTransform(heroProgress, [0, 1], [0, -80]);
-        const heroTextY = useTransform(heroProgress, [0, 1], [0, -40]);
-        const heroOpacity = useTransform(heroProgress, [0, 0.8], [1, 0]);
-        return (
-          <header ref={heroRef} className="hero-mesh relative flex flex-col items-center justify-center px-6 pt-24 pb-20 text-center overflow-hidden">
-            <ParticleField />
-            <motion.div className="relative z-10" style={{ y: heroTextY, opacity: heroOpacity }}>
-              {/* Badge */}
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="mb-6"
-              >
-                <span className="inline-flex items-center gap-1.5 rounded-full glass-card px-4 py-1.5 text-xs font-semibold text-primary">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Préparation ECOS 2026 — 100% gratuit
-                </span>
-              </motion.div>
+      {/* Hero — parallax */}
+      <header ref={heroRef} className="hero-mesh relative flex flex-col items-center justify-center px-6 pt-24 pb-20 text-center overflow-hidden">
+        <ParticleField />
+        <motion.div className="relative z-10" style={{ y: heroTextY, opacity: heroOpacity }}>
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="mb-6">
+            <span className="inline-flex items-center gap-1.5 rounded-full glass-card px-4 py-1.5 text-xs font-semibold text-primary">
+              <Sparkles className="h-3.5 w-3.5" />
+              Préparation ECOS 2026 — 100% gratuit
+            </span>
+          </motion.div>
 
-              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
-                <motion.img src="/icon-512.png" alt="MedContext — Préparation ECOS" className="mx-auto h-20 w-20 rounded-2xl mb-6 shadow-lg animate-float" style={{ y: heroImgY }} />
-                <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1]">
-                  Med<span className="gradient-text">Context</span>
-                </h1>
-                <p className="mt-3 text-lg sm:text-xl font-medium text-muted-foreground">
-                  La plateforme de préparation aux ECOS
-                </p>
-              </motion.div>
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
+            <motion.img src="/icon-512.png" alt="MedContext — Préparation ECOS" className="mx-auto h-20 w-20 rounded-2xl mb-6 shadow-lg animate-float" style={{ y: heroImgY }} />
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1]">
+              Med<span className="gradient-text">Context</span>
+            </h1>
+            <p className="mt-3 text-lg sm:text-xl font-medium text-muted-foreground">
+              La plateforme de préparation aux ECOS
+            </p>
+          </motion.div>
 
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }} className="max-w-2xl mx-auto mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed">
-                Révisez les <strong className="text-foreground">356 situations de départ</strong> du référentiel R2C.
-                Entraînez-vous à la communication médicale avec un{' '}
-                <strong className="text-foreground">scoring par IA</strong>. Progressez avec la{' '}
-                <strong className="text-foreground">répétition espacée</strong>.
-              </motion.p>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }} className="max-w-2xl mx-auto mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed">
+            Révisez les <strong className="text-foreground">356 situations de départ</strong> du référentiel R2C.
+            Entraînez-vous à la communication médicale avec un{' '}
+            <strong className="text-foreground">scoring par IA</strong>. Progressez avec la{' '}
+            <strong className="text-foreground">répétition espacée</strong>.
+          </motion.p>
 
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.4 }} className="mt-10 flex flex-col gap-3 sm:flex-row justify-center">
-                <Button
-                  size="lg"
-                  onClick={() => { trackEvent('cta_click_hero'); navigate('/auth'); }}
-                  className="gap-2 text-base px-8 shadow-lg glow-border"
-                >
-                  Commencer gratuitement <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button size="lg" variant="outline" onClick={() => { trackEvent('cta_click_hero_sdd'); navigate('/sdd'); }} className="gap-2 text-base px-8 glass-card">
-                  <BookOpen className="h-4 w-4" /> Explorer les SDD
-                </Button>
-              </motion.div>
-            </motion.div>
-          </header>
-        );
-      })()}
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.4 }} className="mt-10 flex flex-col gap-3 sm:flex-row justify-center">
+            <Button
+              size="lg"
+              onClick={() => { trackEvent('cta_click_hero'); navigate('/auth'); }}
+              className="gap-2 text-base px-8 shadow-lg glow-border"
+            >
+              Commencer gratuitement <ArrowRight className="h-4 w-4" />
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => { trackEvent('cta_click_hero_sdd'); navigate('/sdd'); }} className="gap-2 text-base px-8 glass-card">
+              <BookOpen className="h-4 w-4" /> Explorer les SDD
+            </Button>
+          </motion.div>
+        </motion.div>
+      </header>
 
       {/* Stats — animated counters */}
       <section className="border-y border-border bg-muted/30 py-12">
