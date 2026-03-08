@@ -24,14 +24,16 @@ const NotFound = () => {
               <Link to="/"><Home className="h-4 w-4" /> Accueil</Link>
             </Button>
             <Button asChild variant="outline" className="gap-2">
-              <Link to="/sdd"><ArrowLeft className="h-4 w-4" /> Toutes les situations            </Button>
+              <Link to="/sdd"><ArrowLeft className="h-4 w-4" /> Toutes les situations</Link>
+            </Button>
           </div>
         </div>
       </div>
       <footer className="border-t border-border py-6 px-4">
         <div className="flex items-center justify-center gap-4 flex-wrap text-xs text-muted-foreground">
           <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
-          <Link to="/sdd" className="hover:text-foreground transition-colosituatiors">356 situations          <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+          <Link to="/sdd" className="hover:text-foreground transition-colors">356 situations</Link>
+          <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
           <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
         </div>
       </footer>
