@@ -324,6 +324,10 @@ export default function LandingPage() {
               <BookOpen className="h-4 w-4" /> Explorer les SDD
             </Button>
           </motion.div>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.3 }} className="mt-4 text-sm text-muted-foreground">
+            Déjà inscrit ?{' '}
+            <button onClick={() => navigate('/auth')} className="text-primary hover:underline font-medium">Se connecter</button>
+          </motion.p>
         </motion.div>
       </header>
 

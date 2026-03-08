@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { List as VirtualList } from 'react-window';
 import { useSearchParams } from 'react-router-dom';
@@ -51,6 +52,7 @@ export default function EcosPage() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
+      <Helmet><title>ECOS — MedContext</title></Helmet>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col flex-1 min-h-0">
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 pt-3">
           <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
