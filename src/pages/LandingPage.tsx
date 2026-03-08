@@ -522,7 +522,7 @@ export default function LandingPage() {
               Prêt à <span className="gradient-text">commencer</span> ?
             </h2>
             <p className="text-muted-foreground mb-8 text-lg">Créez un compte gratuit pour débloquer toutes les fonctionnalités.</p>
-            <Button size="lg" onClick={() => { trackEvent('cta_click_bottom'); navigate('/auth'); }} className="gap-2 text-base px-10 shadow-lg glow-border">
+            <Button size="lg" onClick={() => { trackEvent('cta_click_bottom'); navigate('/auth?mode=signup'); }} className="gap-2 text-base px-10 shadow-lg glow-border">
               Créer un compte gratuit <ArrowRight className="h-4 w-4" />
             </Button>
             <div className="mt-10">
