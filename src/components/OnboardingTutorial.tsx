@@ -131,7 +131,12 @@ export function OnboardingTutorial() {
             {/* Close — hidden on first step (disclaimer must be acknowledged) */}
             <div className="flex justify-end p-3 pb-0">
               {!isFirst && (
-                <button onClick={complete} className="text-muted-foreground hover:text-foreground transition-colors">
+                <button
+                  type="button"
+                  onClick={complete}
+                  aria-label="Fermer le tutoriel"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
                   <X className="h-5 w-5" />
                 </button>
               )}
