@@ -290,23 +290,23 @@ export default function LandingPage() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-80px' }}
-            className="grid gap-6 sm:grid-cols-2"
+            className="grid gap-4 sm:grid-cols-4"
           >
             {features.map((f, i) => (
               <motion.div
                 key={f.title}
                 custom={i}
                 variants={blurReveal}
-                className="group relative flex gap-4 rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter]"
+                className={`group relative overflow-hidden rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter] ${f.span}`}
               >
                 {/* Gradient background on hover */}
                 <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${f.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                  <f.icon className="h-6 w-6 text-primary" />
-                </div>
                 <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors mb-4">
+                    <f.icon className="h-6 w-6 text-primary" />
+                  </div>
                   <h3 className="font-bold text-lg">{f.title}</h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{f.description}</p>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.description}</p>
                 </div>
               </motion.div>
             ))}
