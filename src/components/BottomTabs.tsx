@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { getSetting } from '@/lib/db';
-import { Mic, FileText, GraduationCap, History, Search, MoreHorizontal, Monitor, Settings } from 'lucide-react';
+import { Mic, FileText, GraduationCap, History, Search, MoreHorizontal, Monitor, Settings, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlobalSearch } from './GlobalSearch';
 import {
