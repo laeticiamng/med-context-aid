@@ -615,18 +615,24 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
                   <p className="font-medium text-sm">Mode examen réaliste</p>
                   <p className="text-xs text-muted-foreground">Son + vibration + pas de pause</p>
                 </div>
-                <button
-                  className={cn(
-                    "w-12 h-6 rounded-full transition-colors relative",
-                    realisticMode ? "bg-primary" : "bg-secondary"
-                  )}
-                  onClick={() => setRealisticMode(!realisticMode)}
-                >
-                  <div className={cn(
-                    "w-5 h-5 rounded-full bg-white shadow absolute top-0.5 transition-transform",
-                    realisticMode ? "translate-x-6" : "translate-x-0.5"
-                  )} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <span className={cn("text-xs font-medium", realisticMode ? "text-primary" : "text-muted-foreground")}>
+                    {realisticMode ? 'Activé' : 'Désactivé'}
+                  </span>
+                  <button
+                    className={cn(
+                      "w-12 h-6 rounded-full transition-colors relative",
+                      realisticMode ? "bg-primary" : "bg-secondary"
+                    )}
+                    onClick={() => setRealisticMode(!realisticMode)}
+                    aria-label={realisticMode ? 'Désactiver le mode examen réaliste' : 'Activer le mode examen réaliste'}
+                  >
+                    <div className={cn(
+                      "w-5 h-5 rounded-full bg-white shadow absolute top-0.5 transition-transform",
+                      realisticMode ? "translate-x-6" : "translate-x-0.5"
+                    )} />
+                  </button>
+                </div>
               </CardContent>
             </Card>
 
