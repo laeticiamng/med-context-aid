@@ -453,7 +453,7 @@ export default function LandingPage() {
       )}
 
       {/* FAQ */}
-      <section className="border-t border-border bg-muted/20 py-20 px-6" id="faq">
+      <ParallaxSection className="border-t border-border bg-muted/20 py-20 px-6" offset={20}>
         <div className="mx-auto max-w-3xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Questions fréquentes</h2>
