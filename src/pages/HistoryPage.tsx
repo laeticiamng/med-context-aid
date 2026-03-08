@@ -117,10 +117,10 @@ export default function HistoryPage() {
                   )}
                 </div>
                 <div className="flex gap-1 shrink-0">
-                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setViewSession(s)}>
+                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setViewSession(s)} aria-label="Voir la session">
                     <Eye className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => setDeleteTarget(s)}>
+                  <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => setDeleteTarget(s)} aria-label="Supprimer la session">
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>

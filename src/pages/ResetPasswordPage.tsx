@@ -85,6 +85,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen px-4 bg-background">
+      <Helmet><title>Nouveau mot de passe — MedContext</title></Helmet>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle>Nouveau mot de passe</CardTitle>
