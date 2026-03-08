@@ -44,7 +44,7 @@ const steps: Step[] = [
   {
     icon: <Pin className="h-8 w-8" />,
     title: 'Épingler une fiche',
-    description: 'Quand une fiche est affichée, épinglez-la pour empêcher le changement automatique pendant l\'écoute. Utile pour garder une fiche sous les yeux.',
+    description: 'Quand une fiche est affichée, épinglez-la pour la garder sous les yeux même pendant la dictée.',
     hint: '📌 Icône en haut à droite du sujet détecté',
   },
   {
