@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, MedFiche } from '@/lib/db';
 import { rebuildIndexForFiche, rebuildAllIndices } from '@/lib/indexing';
