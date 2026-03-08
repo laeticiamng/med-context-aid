@@ -50,6 +50,11 @@ export default function SddIndexPage() {
             <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" /> MedContext
             </Link>
+            <Button size="sm" variant="outline" className="text-xs gap-1.5" asChild>
+              <Link to="/auth?mode=signup">
+                <GraduationCap className="h-3.5 w-3.5" /> S'inscrire gratuitement
+              </Link>
+            </Button>
           </div>
         </nav>
 
