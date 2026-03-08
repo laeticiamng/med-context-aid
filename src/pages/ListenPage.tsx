@@ -223,7 +223,7 @@ export default function ListenPage() {
       "flex flex-col flex-1 min-h-0 relative",
       isListening && "border-2 animate-border-pulse rounded-lg"
     )}>
-      <Helmet><title>Écoute — MedContext</title></Helmet>
+      <Helmet><title>Dictée — MedContext</title></Helmet>
       <OnboardingTutorial />
       {/* ─── Zone 1: Sujet détecté (top) ─── */}
       <div className="shrink-0 px-4 py-3 border-b border-border min-h-[15vh] flex flex-col justify-center gap-2">
