@@ -549,7 +549,7 @@ export default function LandingPage() {
               <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
             </div>
           </div>
-          <p className="text-center text-xs text-muted-foreground mt-4">⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
+          <p className="text-center text-xs text-muted-foreground mt-4">© {new Date().getFullYear()} MedContext — Outil d'aide à la révision. Ne remplace pas le jugement clinique.</p>
         </div>
       </footer>
     </div>
