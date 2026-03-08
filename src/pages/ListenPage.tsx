@@ -314,7 +314,13 @@ export default function ListenPage() {
               <p className="text-muted-foreground text-sm text-center">Tapez des mots-clés ci-dessous</p>
             ) : (
               <div className="text-center space-y-4 max-w-xs mx-auto">
-                <p className="text-muted-foreground text-sm font-medium">{ficheCount} fiches disponibles</p>
+                <p className="text-muted-foreground text-sm font-medium">
+                  {sddCount > 0 && <>{sddCount} SDD</>}
+                  {ficheCount > 0 && sddCount > 0 && ' + '}
+                  {ficheCount > 0 && <>{ficheCount} fiche{ficheCount > 1 ? 's' : ''} perso</>}
+                  {ficheCount === 0 && sddCount === 0 && 'Aucune fiche en base'}
+                  {(ficheCount > 0 || sddCount > 0) && ' disponibles'}
+                </p>
                 <div className="space-y-3 text-left">
                   <div className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">1</span>
