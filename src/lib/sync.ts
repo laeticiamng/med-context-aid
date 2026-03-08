@@ -69,11 +69,7 @@ async function syncFiches(userId: string): Promise<{ pushed: number; pulled: num
   await ensureSyncIds();
   const local = await db.fiches.toArray();
 
-  const { data: remote, error } = await supabase
-    .from('user_fiches')
-    .select('*')
-    .eq('user_id', userId);
-  if (error) throw error;
+  const remote = await fetchAllRows('user_fiches', [{ column: 'user_id', value: userId }]);
 
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(f => f.syncId).map(f => [f.syncId!, f]));
