@@ -85,10 +85,10 @@ function EcosCountdownBanner() {
 
 
 const features = [
-  { icon: GraduationCap, title: '356 SDD complètes', description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.', accent: 'from-blue-500/20 to-indigo-500/20' },
-  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce à l\'analyse sémantique.', accent: 'from-emerald-500/20 to-teal-500/20' },
-  { icon: Brain, title: 'Scoring IA', description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.', accent: 'from-purple-500/20 to-pink-500/20' },
-  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme scientifique pour planifier vos révisions et mémoriser durablement.', accent: 'from-amber-500/20 to-orange-500/20' },
+  { icon: GraduationCap, title: '356 SDD complètes', description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.', accent: 'from-blue-500/20 to-indigo-500/20', span: 'sm:col-span-2' },
+  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce à l\'analyse sémantique.', accent: 'from-emerald-500/20 to-teal-500/20', span: '' },
+  { icon: Brain, title: 'Scoring IA', description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.', accent: 'from-purple-500/20 to-pink-500/20', span: '' },
+  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme scientifique pour planifier vos révisions et mémoriser durablement.', accent: 'from-amber-500/20 to-orange-500/20', span: 'sm:col-span-2' },
 ];
 
 const stats = [
