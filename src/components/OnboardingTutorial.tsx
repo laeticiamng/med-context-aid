@@ -49,8 +49,8 @@ const steps: Step[] = [
   },
   {
     icon: <GraduationCap className="h-8 w-8" />,
-    title: 'Base ECOS & Entraînement',
-    description: 'Accédez aux 356 Situations de Départ (SDD) du référentiel R2C. Révisez avec la répétition espacée et entraînez-vous aux stations ECOS.',
+    title: 'ECOS & Révisions',
+    description: 'Accédez aux 356 situations de départ du programme officiel. Révisez avec des révisions planifiées et entraînez-vous aux stations ECOS.',
     hint: '🎓 Onglet ECOS dans la barre de navigation en bas',
   },
   {
