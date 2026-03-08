@@ -225,11 +225,14 @@ export default function ListenPage() {
       {/* ─── Zone 1: Sujet détecté (top) ─── */}
       <div className="shrink-0 px-4 py-3 border-b border-border min-h-[15vh] flex flex-col justify-center gap-2">
         {/* Source toggle */}
-        <ToggleGroup type="single" value={matchSource} onValueChange={v => v && setMatchSource(v as MatchSource)} className="self-center">
-          <ToggleGroupItem value="fiches" className="text-xs px-3 h-7">Fiches</ToggleGroupItem>
-          <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">ECOS</ToggleGroupItem>
-          <ToggleGroupItem value="both" className="text-xs px-3 h-7">Les deux</ToggleGroupItem>
-        </ToggleGroup>
+        <div className="flex flex-col items-center gap-1">
+          <ToggleGroup type="single" value={matchSource} onValueChange={v => v && setMatchSource(v as MatchSource)} className="self-center">
+            <ToggleGroupItem value="fiches" className="text-xs px-3 h-7">Mes fiches</ToggleGroupItem>
+            <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">356 SDD</ToggleGroupItem>
+            <ToggleGroupItem value="both" className="text-xs px-3 h-7">Tout</ToggleGroupItem>
+          </ToggleGroup>
+          <p className="text-[10px] text-muted-foreground">Source de recherche : vos fiches personnelles, les 356 SDD officielles, ou les deux</p>
+        </div>
         {currentMatch ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">

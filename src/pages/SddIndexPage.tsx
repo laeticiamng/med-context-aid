@@ -116,8 +116,15 @@ export default function SddIndexPage() {
           </div>
         </div>
 
-        <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground">
+        <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground space-y-2">
           <p>⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
+          <div className="flex items-center justify-center gap-4">
+            <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
+            <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+            <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
+            <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
+            <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
+          </div>
         </footer>
       </div>
     </>

@@ -20,6 +20,7 @@ const tabs = [
 
 const moreItems = [
   { to: '/fiches', label: 'Fiches', icon: FileText },
+  { to: '/sdd', label: 'Index SDD', icon: BookOpen },
   { to: '/parametres', label: 'Paramètres', icon: Settings },
 ] as const;
 

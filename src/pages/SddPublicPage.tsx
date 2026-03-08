@@ -272,8 +272,11 @@ export default function SddPublicPage() {
               )}
             </motion.div>
           ) : (
-            /* Loading skeleton */
+            /* Loading state with helpful message */
             <div className="mt-10 space-y-6">
+              <div className="text-center py-4">
+                <p className="text-sm text-muted-foreground animate-pulse">Chargement du contenu détaillé…</p>
+              </div>
               {[1, 2, 3].map(i => (
                 <div key={i} className="rounded-xl border border-border bg-card p-6 animate-pulse">
                   <div className="h-5 w-1/3 bg-muted rounded mb-3" />
