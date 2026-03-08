@@ -66,7 +66,7 @@ export default function AuthPage() {
         });
         if (error) throw error;
         trackEvent('conversion_signup');
-        toast.success('Inscription réussie ! Vérifiez votre email pour confirmer votre compte.');
+        toast.success('Inscription réussie ! Vérifiez votre email (pensez à regarder dans les spams) pour confirmer votre compte.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
