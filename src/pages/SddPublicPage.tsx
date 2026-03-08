@@ -127,11 +127,11 @@ export default function SddPublicPage() {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href={`https://medcontext.lovable.app/sdd/${numero}-${slugify(official.titre)}`} />
+        <link rel="canonical" href={`https://med-context-ear.lovable.app/sdd/${numero}-${slugify(official.titre)}`} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDesc} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://medcontext.lovable.app/sdd/${numero}-${slugify(official.titre)}`} />
+        <meta property="og:url" content={`https://med-context-ear.lovable.app/sdd/${numero}-${slugify(official.titre)}`} />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "MedicalWebPage",
