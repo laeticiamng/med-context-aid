@@ -203,6 +203,17 @@ function EmailCapture() {
   );
 }
 
+function ParallaxSection({ children, className, offset = 40 }: { children: React.ReactNode; className?: string; offset?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+  return (
+    <section ref={ref} className={className}>
+      <motion.div style={{ y }}>{children}</motion.div>
+    </section>
+  );
+}
+
 export default function LandingPage() {
   const navigate = useNavigate();
   const [liveStats, setLiveStats] = useState<{ users: number; stations: number; trainings: number } | null>(null);
