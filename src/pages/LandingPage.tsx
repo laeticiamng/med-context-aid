@@ -386,9 +386,9 @@ export default function LandingPage() {
           </motion.div>
           <div className="grid gap-8 sm:grid-cols-3">
             {[
-              { icon: BookOpen, step: '1', title: 'Explorez', desc: 'Parcourez les 356 SDD classées par famille et spécialité.' },
-              { icon: Mic, step: '2', title: 'Entraînez-vous', desc: 'Passez des stations ECOS avec timer et correction détaillée.' },
-              { icon: BarChart3, step: '3', title: 'Progressez', desc: 'Suivez votre progression avec la répétition espacée scientifique.' },
+              { icon: BookOpen, step: '1', title: 'Explorez', desc: 'Parcourez les 356 situations classées par famille et spécialité.' },
+              { icon: Mic, step: '2', title: 'Entraînez-vous', desc: 'Simulez des stations ECOS avec timer et correction détaillée par IA.' },
+              { icon: BarChart3, step: '3', title: 'Progressez', desc: 'Vos révisions sont planifiées automatiquement pour une mémorisation durable.' },
             ].map((s, i) => (
               <motion.div key={s.step} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="flex flex-col items-center">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold text-xl mb-4 shadow-lg glow-border">
