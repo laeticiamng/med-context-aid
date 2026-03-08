@@ -32,8 +32,8 @@ const steps: Step[] = [
   {
     icon: <Search className="h-8 w-8" />,
     title: 'Détection automatique',
-    description: 'Pendant l\'écoute, l\'application analyse les mots-clés médicaux et affiche la fiche correspondante. La barre de confiance indique la pertinence du match.',
-    hint: '🎯 Plus la confiance est élevée, plus le match est précis',
+    description: 'Pendant la dictée, l\'application analyse les mots-clés médicaux et affiche la fiche correspondante. La barre de confiance indique la pertinence.',
+    hint: '🎯 Plus la confiance est élevée, plus le résultat est précis',
   },
   {
     icon: <Keyboard className="h-8 w-8" />,
