@@ -39,10 +39,36 @@ serve(async (req) => {
         status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const { transcription, sddTitre, sddNumero, typeStation, dureeMinutes } = JSON.parse(body);
+    let parsed: any;
+    try { parsed = JSON.parse(body); } catch {
+      return new Response(JSON.stringify({ error: "JSON invalide" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { transcription, sddTitre, sddNumero, typeStation, dureeMinutes } = parsed;
 
-    if (!sddTitre || !sddNumero || !typeStation) {
-      return new Response(JSON.stringify({ error: "Paramètres manquants: sddTitre, sddNumero, typeStation requis" }), {
+    // Strict validation: reject unknown fields
+    const allowedKeys = new Set(["transcription", "sddTitre", "sddNumero", "typeStation", "dureeMinutes"]);
+    const extraKeys = Object.keys(parsed).filter(k => !allowedKeys.has(k));
+    if (extraKeys.length > 0) {
+      return new Response(JSON.stringify({ error: "Champs inconnus rejetés" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!sddTitre || typeof sddTitre !== 'string' || sddTitre.length > 200) {
+      return new Response(JSON.stringify({ error: "sddTitre invalide" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!sddNumero || typeof sddNumero !== 'number' || sddNumero < 1 || sddNumero > 400) {
+      return new Response(JSON.stringify({ error: "sddNumero invalide (1-400)" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const validTypes = ['avec_PS', 'avec_PSS', 'sans_PS'];
+    if (!typeStation || !validTypes.includes(typeStation)) {
+      return new Response(JSON.stringify({ error: "typeStation invalide" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

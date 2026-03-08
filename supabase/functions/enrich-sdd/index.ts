@@ -19,10 +19,35 @@ serve(async (req) => {
         status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const { sddNumero, sddTitre, famille, specialites } = JSON.parse(body);
+    let parsed: any;
+    try { parsed = JSON.parse(body); } catch {
+      return new Response(JSON.stringify({ error: "JSON invalide" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { sddNumero, sddTitre, famille, specialites } = parsed;
 
-    if (!sddNumero || !sddTitre || typeof sddNumero !== 'number' || typeof sddTitre !== 'string') {
-      return new Response(JSON.stringify({ error: "Paramètres invalides: sddNumero (number) et sddTitre (string) requis" }), {
+    // Strict validation: only expected fields, correct types
+    const allowedKeys = new Set(["sddNumero", "sddTitre", "famille", "specialites"]);
+    const extraKeys = Object.keys(parsed).filter(k => !allowedKeys.has(k));
+    if (extraKeys.length > 0) {
+      return new Response(JSON.stringify({ error: "Champs inconnus rejetés" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!sddNumero || !sddTitre || typeof sddNumero !== 'number' || typeof sddTitre !== 'string' || sddNumero < 1 || sddNumero > 400 || sddTitre.length > 200) {
+      return new Response(JSON.stringify({ error: "Paramètres invalides: sddNumero (1-400) et sddTitre (string, max 200) requis" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (famille !== undefined && typeof famille !== 'string') {
+      return new Response(JSON.stringify({ error: "famille doit être une string" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (specialites !== undefined && (!Array.isArray(specialites) || specialites.some((s: any) => typeof s !== 'string'))) {
+      return new Response(JSON.stringify({ error: "specialites doit être un tableau de strings" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

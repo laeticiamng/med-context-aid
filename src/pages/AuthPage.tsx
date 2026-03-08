@@ -82,6 +82,8 @@ export default function AuthPage() {
         ? 'Cet email est déjà inscrit'
         : err?.message?.includes('Email not confirmed')
         ? 'Veuillez confirmer votre email avant de vous connecter'
+        : err?.message?.includes('weak_password') || err?.message?.includes('at least')
+        ? 'Mot de passe trop faible. Min. 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre.'
         : err?.message || 'Une erreur est survenue';
       toast.error(msg);
     } finally {
