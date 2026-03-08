@@ -411,19 +411,23 @@ export default function ListenPage() {
           </DialogHeader>
           <div className="space-y-5">
             <div>
-              <Label className="text-sm">Seuil de confiance : {threshold}%</Label>
+              <Label className="text-sm">Précision minimale : {threshold}%</Label>
+              <p className="text-xs text-muted-foreground mb-1">Plus la valeur est haute, plus le match doit être précis</p>
               <Slider min={0} max={100} step={5} value={[threshold]} onValueChange={v => setThreshold(v[0])} />
             </div>
             <div>
-              <Label className="text-sm">Fréquence de rafraîchissement : {refreshRate}s</Label>
+              <Label className="text-sm">Vitesse d'analyse : {refreshRate}s</Label>
+              <p className="text-xs text-muted-foreground mb-1">Intervalle entre chaque analyse des mots détectés</p>
               <Slider min={1} max={5} step={0.5} value={[refreshRate]} onValueChange={v => setRefreshRate(v[0])} />
             </div>
             <div>
-              <Label className="text-sm">Taille du buffer : {bufferSize} phrases</Label>
+              <Label className="text-sm">Mémoire de contexte : {bufferSize} phrases</Label>
+              <p className="text-xs text-muted-foreground mb-1">Nombre de phrases prises en compte pour la détection</p>
               <Slider min={1} max={10} step={1} value={[bufferSize]} onValueChange={v => setBufferSize(v[0])} />
             </div>
             <div>
-              <Label className="text-sm">Anti-flickering : {antiFlicker}s</Label>
+              <Label className="text-sm">Stabilité d'affichage : {antiFlicker}s</Label>
+              <p className="text-xs text-muted-foreground mb-1">Délai avant de changer de fiche (évite les changements trop rapides)</p>
               <Slider min={1} max={10} step={1} value={[antiFlicker]} onValueChange={v => setAntiFlicker(v[0])} />
             </div>
             <div>

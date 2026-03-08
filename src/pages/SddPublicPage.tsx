@@ -156,7 +156,7 @@ export default function SddPublicPage() {
             <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" /> MedContext
             </Link>
-            <Button size="sm" onClick={() => { trackEvent('cta_click_sdd_header'); navigate('/auth'); }} variant="outline" className="text-xs">
+            <Button size="sm" onClick={() => { trackEvent('cta_click_sdd_header'); navigate('/auth?mode=signup'); }} variant="outline" className="text-xs">
               <GraduationCap className="h-3.5 w-3.5 mr-1.5" /> S'entraîner
             </Button>
           </div>
@@ -318,7 +318,7 @@ export default function SddPublicPage() {
               Passez une station ECOS simulée avec scoring IA, répétition espacée et gamification.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button onClick={() => { trackEvent('cta_click_sdd'); navigate('/auth'); }} className="gap-2">
+              <Button onClick={() => { trackEvent('cta_click_sdd'); navigate('/auth?mode=signup'); }} className="gap-2">
                 <GraduationCap className="h-4 w-4" /> Commencer gratuitement
               </Button>
             </div>
