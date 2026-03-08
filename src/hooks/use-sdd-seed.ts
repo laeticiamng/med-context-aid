@@ -46,13 +46,12 @@ async function initSddData() {
     const existing = await db.fichesSDD.toArray();
     const { report } = deduplicateAndAudit(existing);
     if (report.missing.length > 0 || report.duplicates.length > 0 || report.contentMismatches > 0) {
-      const msg = [
-        report.missing.length > 0 ? `⚠️ ${report.missing.length} SDD manquantes` : '',
-        report.duplicates.length > 0 ? `🔄 ${report.duplicates.length} doublons détectés` : '',
-        report.contentMismatches > 0 ? `🚫 ${report.contentMismatches} SDD avec contenu incohérent` : '',
-        'Réinitialisez la base dans Paramètres pour corriger.',
-      ].filter(Boolean).join('\n');
-      toast.warning(msg, { duration: 6000 });
+      // Only log to console — don't show technical debug info to users
+      console.warn('[SDD Audit]', {
+        missing: report.missing.length,
+        duplicates: report.duplicates.length,
+        contentMismatches: report.contentMismatches,
+      });
     }
     return;
   }
