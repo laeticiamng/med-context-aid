@@ -443,7 +443,7 @@ export default function LandingPage() {
               Pourquoi choisir <span className="gradient-text">MedContext</span> ?
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Comparatif avec les alternatives populaires pour la préparation aux ECOS et la révision du R2C.
+              Comparatif avec les alternatives populaires pour la préparation aux ECOS.
             </p>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.1 }} className="overflow-x-auto rounded-2xl border border-border glass-card">
