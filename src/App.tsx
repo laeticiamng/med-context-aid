@@ -14,6 +14,7 @@ import { getSetting } from './lib/db';
 import { Loader2 } from 'lucide-react';
 import { usePageviewTracker } from './hooks/use-analytics';
 import { RetentionAlert } from './components/RetentionAlert';
+import { useIsAdmin } from './hooks/use-admin';
 
 // Eager: landing + auth (critical path)
 import LandingPage from './pages/LandingPage';
@@ -53,6 +54,15 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
+  const { isAdmin, loading: adminLoading } = useIsAdmin();
+  if (authLoading || adminLoading) return <PageLoader />;
+  if (!user) return <Navigate to="/auth" replace />;
+  if (!isAdmin) return <Navigate to="/ecoute" replace />;
+  return <>{children}</>;
+}
+
 function AppShell() {
   usePageviewTracker();
   const location = useLocation();
@@ -79,7 +89,7 @@ function AppShell() {
             <Route path="/ecos" element={<ProtectedRoute><EcosPage /></ProtectedRoute>} />
             <Route path="/historique" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
             <Route path="/parametres" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-            <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
+            <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
             <Route path="/settings" element={<Navigate to="/parametres" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
