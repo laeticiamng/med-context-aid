@@ -387,7 +387,7 @@ export default function LandingPage() {
             </Link>
           </div>
         </div>
-      </section>
+      </ParallaxSection>
 
       {/* Comparatif concurrents */}
       <section className="border-t border-border bg-muted/20 py-20 px-6">
