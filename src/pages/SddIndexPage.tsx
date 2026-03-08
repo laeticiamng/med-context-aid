@@ -5,7 +5,8 @@ import { OFFICIAL_SDD_LIST } from '@/lib/sdd-official-list';
 import { FAMILLES_SDD } from '@/lib/ecos-types';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Search, GraduationCap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { generateSddPath } from './SddPublicPage';
 import { trackEvent } from '@/hooks/use-analytics';
@@ -50,6 +51,11 @@ export default function SddIndexPage() {
             <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" /> MedContext
             </Link>
+            <Button size="sm" variant="outline" className="text-xs gap-1.5" asChild>
+              <Link to="/auth?mode=signup">
+                <GraduationCap className="h-3.5 w-3.5" /> S'inscrire gratuitement
+              </Link>
+            </Button>
           </div>
         </nav>
 
@@ -109,8 +115,15 @@ export default function SddIndexPage() {
           </div>
         </div>
 
-        <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground">
+        <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground space-y-2">
           <p>⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
+          <div className="flex items-center justify-center gap-4">
+            <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
+            <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+            <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
+            <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
+            <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
+          </div>
         </footer>
       </div>
     </>
