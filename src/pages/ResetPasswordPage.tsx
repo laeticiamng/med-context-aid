@@ -65,6 +65,7 @@ export default function ResetPasswordPage() {
   if (!isRecovery) {
     return (
       <div className="flex items-center justify-center min-h-screen px-4 bg-background">
+        <Helmet><title>Réinitialisation du mot de passe — MedContext</title></Helmet>
         <Card className="w-full max-w-sm text-center">
           <CardHeader>
             <CardTitle>Réinitialisation</CardTitle>
