@@ -284,7 +284,12 @@ export default function LandingPage() {
               <span className="gradient-text">réussir les ECOS</span>
             </h2>
           </motion.div>
-          <div className="grid gap-6 sm:grid-cols-2">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+            className="grid gap-6 sm:grid-cols-2"
+          >
             {features.map((f, i) => (
               <motion.div
                 key={f.title}
