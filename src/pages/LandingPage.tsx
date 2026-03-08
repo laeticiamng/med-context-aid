@@ -537,6 +537,18 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Trust / Credibility */}
+      <section className="border-t border-border py-10 px-6 text-center">
+        <div className="mx-auto max-w-2xl space-y-3">
+          <p className="text-sm font-semibold text-foreground">Conçu par des étudiants en médecine, pour des étudiants en médecine.</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            MedContext est un projet indépendant et open-source, construit à partir du référentiel officiel (R2C).
+            Les contenus sont vérifiés par des internes et enrichis par intelligence artificielle.
+            L'application ne remplace pas le jugement clinique.
+          </p>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="border-t border-border py-8 px-6">
         <div className="mx-auto max-w-4xl">
