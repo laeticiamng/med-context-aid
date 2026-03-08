@@ -264,7 +264,7 @@ export default function ListenPage() {
             {currentMatch.sourceType === 'sdd' && currentMatch.sddFiche && (
               <div className="flex gap-1.5">
                 <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => navigate(`/ecos?sdd=${currentMatch.sddFiche!.numero}`)}>
-                  <GraduationCap className="h-3la fiche3" /> Voir SDD
+                  <GraduationCap className="h-3 w-3" /> Voir la situation
                 </Button>
                 <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => navigate(`/teleprompter?sdd=${currentMatch.sddFiche!.numero}`)}>
                   <Monitor className="h-3 w-3" /> Téléprompteur

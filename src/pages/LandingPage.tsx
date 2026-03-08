@@ -421,7 +421,7 @@ export default function LandingPage() {
                   onClick={() => trackEvent('cta_click_popular_sdd', `/sdd/${s.numero}`)}
                   className="group block rounded-2xl border border-border bg-card p-5 hover:glow-border hover:border-primary/30 transition-all duration-300"
                 >
-                  <span className="text-xs font-mono gradient-text font-bold">N°s.numero}</span>
+                  <span className="text-xs font-mono gradient-text font-bold">N°.numero}</span>
                   <p className="font-semibold text-sm mt-1.5 group-hover:text-primary transition-colors">{s.titre}</p>
                 </Link>
               </motion.div>
@@ -429,7 +429,7 @@ export default function LandingPage() {
           </div>
           <div className="text-center mt-8">
             <Link to="/sdd" onClick={() => trackEvent('cta_click_sdd_hub')} className="text-sm text-primary font-semibold hover:underline inline-flex items-center gap-1">
-              Voir les 356 Ssituations<ArrowRight className="h-3.5 w-3.5" />
+              Voir les 356 Sssituationsations<ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
@@ -546,7 +546,7 @@ export default function LandingPage() {
               <span className="text-sm font-semibold">MedContext</span>
             </div>
             <div className="flex items-center gap-4 flex-wrap text-xs text-muted-foreground">
-              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
+              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutesituationses SDD</Link>
               <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
               <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
               <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>

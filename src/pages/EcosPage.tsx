@@ -261,7 +261,7 @@ function SddExplorer({ fichesSDD, initialSddNumero, domainFilter, onClearDomainF
       {/* Results — virtualized */}
       <div className="flex-1 min-h-0">
         {filtered.length === 0 ? (
-          <p className="text-center text-muted-foreground py-8">Aucune SDD trouvée</p>
+          <p className="text-center text-muted-foreground py-8">Aucune situation trouvée</p>
         ) : (
           <VirtualList<SddRowProps>
             rowCount={filtered.length}
