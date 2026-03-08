@@ -85,29 +85,29 @@ function EcosCountdownBanner() {
 
 
 const features = [
-  { icon: GraduationCap, title: '356 SDD complètes', description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.', accent: 'from-blue-500/20 to-indigo-500/20', span: 'sm:col-span-2' },
-  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce à l\'analyse sémantique.', accent: 'from-emerald-500/20 to-teal-500/20', span: '' },
+  { icon: GraduationCap, title: '356 situations couvertes', description: 'Toutes les situations de départ du programme officiel de médecine, structurées et enrichies.', accent: 'from-blue-500/20 to-indigo-500/20', span: 'sm:col-span-2' },
+  { icon: Mic, title: 'Dictée intelligente', description: 'Parlez dans votre micro, MedContext identifie automatiquement les fiches pertinentes en temps réel.', accent: 'from-emerald-500/20 to-teal-500/20', span: '' },
   { icon: Brain, title: 'Scoring IA', description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.', accent: 'from-purple-500/20 to-pink-500/20', span: '' },
   { icon: Gamepad2, title: 'Gamification', description: 'Gagnez des XP, débloquez des badges et maintenez votre streak de révision quotidien.', accent: 'from-rose-500/20 to-red-500/20', span: '' },
-  { icon: WifiOff, title: 'Mode hors-ligne', description: 'Application PWA installable. Révisez dans le métro, en garde ou sans Wi-Fi.', accent: 'from-cyan-500/20 to-sky-500/20', span: '' },
-  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme scientifique pour planifier vos révisions et mémoriser durablement.', accent: 'from-amber-500/20 to-orange-500/20', span: 'sm:col-span-2' },
+  { icon: WifiOff, title: 'Mode hors-ligne', description: 'Application installable sur votre téléphone. Révisez dans le métro, en garde ou sans Wi-Fi.', accent: 'from-cyan-500/20 to-sky-500/20', span: '' },
+  { icon: Trophy, title: 'Révisions optimisées', description: 'Un algorithme planifie vos révisions pour que vous reteniez mieux, plus longtemps.', accent: 'from-amber-500/20 to-orange-500/20', span: 'sm:col-span-2' },
 ];
 
 const stats = [
   { value: '356', label: 'Situations de départ' },
   { value: '11', label: 'Domaines ECOS' },
-  { value: '5', label: 'Familles R2C' },
-  { value: '∞', label: 'Entraînements' },
+  { value: '5', label: 'Familles de situations' },
+  { value: '100%', label: 'Gratuit' },
 ];
 
 const competitors = [
-  { feature: '356 SDD R2C couvertes', medcontext: true, anki: false, ecni: false, prepEcos: false },
-  { feature: 'Fiches structurées par SDD', medcontext: true, anki: false, ecni: true, prepEcos: false },
+  { feature: '356 situations couvertes', medcontext: true, anki: false, ecni: false, prepEcos: false },
+  { feature: 'Fiches structurées par situation', medcontext: true, anki: false, ecni: true, prepEcos: false },
   { feature: 'Scoring IA communication', medcontext: true, anki: false, ecni: false, prepEcos: false },
-  { feature: 'Répétition espacée scientifique', medcontext: true, anki: true, ecni: false, prepEcos: false },
+  { feature: 'Révisions planifiées automatiquement', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Entraînement ECOS simulé', medcontext: true, anki: false, ecni: false, prepEcos: true },
-  { feature: 'Mode hors-ligne (PWA)', medcontext: true, anki: true, ecni: false, prepEcos: false },
-  { feature: 'Gratuit (pages publiques sans inscription)', medcontext: true, anki: true, ecni: false, prepEcos: false },
+  { feature: 'Fonctionne hors-ligne', medcontext: true, anki: true, ecni: false, prepEcos: false },
+  { feature: 'Gratuit sans inscription', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Gamification (streaks, badges)', medcontext: true, anki: false, ecni: false, prepEcos: false },
 ];
 
@@ -301,15 +301,15 @@ export default function LandingPage() {
               Med<span className="gradient-text">Context</span>
             </h1>
             <p className="mt-3 text-lg sm:text-xl font-medium text-muted-foreground">
-              La plateforme de préparation aux ECOS
+              Préparez vos ECOS efficacement, gratuitement
             </p>
           </motion.div>
 
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }} className="max-w-2xl mx-auto mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Révisez les <strong className="text-foreground">356 situations de départ</strong> du référentiel R2C.
-            Entraînez-vous à la communication médicale avec un{' '}
-            <strong className="text-foreground">scoring par IA</strong>. Progressez avec la{' '}
-            <strong className="text-foreground">répétition espacée</strong>.
+            Révisez les <strong className="text-foreground">356 situations de départ</strong> du programme officiel.
+            Entraînez-vous à la communication médecin-patient avec un{' '}
+            <strong className="text-foreground">scoring par IA</strong>. Mémorisez durablement grâce aux{' '}
+            <strong className="text-foreground">révisions planifiées</strong>.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.4 }} className="mt-10 flex flex-col gap-3 sm:flex-row justify-center">
@@ -321,7 +321,7 @@ export default function LandingPage() {
               Commencer gratuitement <ArrowRight className="h-4 w-4" />
             </Button>
             <Button size="lg" variant="outline" onClick={() => { trackEvent('cta_click_hero_sdd'); navigate('/sdd'); }} className="gap-2 text-base px-8 glass-card">
-              <BookOpen className="h-4 w-4" /> Explorer les SDD
+              <BookOpen className="h-4 w-4" /> Voir les 356 situations
             </Button>
           </motion.div>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.3 }} className="mt-4 text-sm text-muted-foreground">
@@ -386,9 +386,9 @@ export default function LandingPage() {
           </motion.div>
           <div className="grid gap-8 sm:grid-cols-3">
             {[
-              { icon: BookOpen, step: '1', title: 'Explorez', desc: 'Parcourez les 356 SDD classées par famille et spécialité.' },
-              { icon: Mic, step: '2', title: 'Entraînez-vous', desc: 'Passez des stations ECOS avec timer et correction détaillée.' },
-              { icon: BarChart3, step: '3', title: 'Progressez', desc: 'Suivez votre progression avec la répétition espacée scientifique.' },
+              { icon: BookOpen, step: '1', title: 'Explorez', desc: 'Parcourez les 356 situations classées par famille et spécialité.' },
+              { icon: Mic, step: '2', title: 'Entraînez-vous', desc: 'Simulez des stations ECOS avec timer et correction détaillée par IA.' },
+              { icon: BarChart3, step: '3', title: 'Progressez', desc: 'Vos révisions sont planifiées automatiquement pour une mémorisation durable.' },
             ].map((s, i) => (
               <motion.div key={s.step} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="flex flex-col items-center">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold text-xl mb-4 shadow-lg glow-border">
@@ -443,7 +443,7 @@ export default function LandingPage() {
               Pourquoi choisir <span className="gradient-text">MedContext</span> ?
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Comparatif avec les alternatives populaires pour la préparation aux ECOS et la révision du R2C.
+              Comparatif avec les alternatives populaires pour la préparation aux ECOS.
             </p>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.1 }} className="overflow-x-auto rounded-2xl border border-border glass-card">
@@ -530,7 +530,7 @@ export default function LandingPage() {
               Créer un compte gratuit <ArrowRight className="h-4 w-4" />
             </Button>
             <div className="mt-10">
-              <p className="text-xs text-muted-foreground mb-1">📩 Recevez un rappel de révision avant les ECOS</p>
+              <p className="text-xs text-muted-foreground mb-1">📩 Recevez un email de rappel 1 semaine avant les ECOS 2026</p>
               <EmailCapture />
             </div>
           </motion.div>
