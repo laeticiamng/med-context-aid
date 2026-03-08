@@ -301,15 +301,15 @@ export default function LandingPage() {
               Med<span className="gradient-text">Context</span>
             </h1>
             <p className="mt-3 text-lg sm:text-xl font-medium text-muted-foreground">
-              La plateforme de préparation aux ECOS
+              Préparez vos ECOS efficacement, gratuitement
             </p>
           </motion.div>
 
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }} className="max-w-2xl mx-auto mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed">
-            Révisez les <strong className="text-foreground">356 situations de départ</strong> du référentiel R2C.
-            Entraînez-vous à la communication médicale avec un{' '}
-            <strong className="text-foreground">scoring par IA</strong>. Progressez avec la{' '}
-            <strong className="text-foreground">répétition espacée</strong>.
+            Révisez les <strong className="text-foreground">356 situations de départ</strong> du programme officiel.
+            Entraînez-vous à la communication médecin-patient avec un{' '}
+            <strong className="text-foreground">scoring par IA</strong>. Mémorisez durablement grâce aux{' '}
+            <strong className="text-foreground">révisions planifiées</strong>.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.4 }} className="mt-10 flex flex-col gap-3 sm:flex-row justify-center">
