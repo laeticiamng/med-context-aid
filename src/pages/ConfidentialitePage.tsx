@@ -86,6 +86,14 @@ export default function ConfidentialitePage() {
           et la persistance de session.
         </p>
       </main>
+      <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground space-y-2">
+        <div className="flex items-center justify-center gap-4 flex-wrap">
+          <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
+          <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
+          <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
+          <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+        </div>
+      </footer>
     </div>
   );
 }
