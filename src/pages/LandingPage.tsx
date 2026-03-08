@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3, Check, X, Clock, Mail, Sparkles, Zap, Shield, Gamepad2, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { trackEvent } from '@/hooks/use-analytics';
 import { supabase } from '@/integrations/supabase/client';
@@ -203,6 +203,38 @@ function EmailCapture() {
   );
 }
 
+function TiltCard({ children, i, span, accent }: { children: React.ReactNode; i: number; span: string; accent: string }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [8, -8]), { stiffness: 200, damping: 20 });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), { stiffness: 200, damping: 20 });
+
+  const handleMouse = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = cardRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  }, [x, y]);
+
+  const handleLeave = useCallback(() => { x.set(0); y.set(0); }, [x, y]);
+
+  return (
+    <motion.div
+      ref={cardRef}
+      custom={i}
+      variants={blurReveal}
+      onMouseMove={handleMouse}
+      onMouseLeave={handleLeave}
+      style={{ rotateX, rotateY, transformPerspective: 800 }}
+      className={`group relative overflow-hidden rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter] ${span}`}
+    >
+      <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+      {children}
+    </motion.div>
+  );
+}
+
 function ParallaxSection({ children, className, offset = 40 }: { children: React.ReactNode; className?: string; offset?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
@@ -306,14 +338,7 @@ export default function LandingPage() {
             className="grid gap-4 sm:grid-cols-4"
           >
             {features.map((f, i) => (
-              <motion.div
-                key={f.title}
-                custom={i}
-                variants={blurReveal}
-                className={`group relative overflow-hidden rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter] ${f.span}`}
-              >
-                {/* Gradient background on hover */}
-                <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${f.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+              <TiltCard key={f.title} i={i} span={f.span} accent={f.accent}>
                 <div className="relative">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors mb-4">
                     <f.icon className="h-6 w-6 text-primary" />
@@ -321,7 +346,7 @@ export default function LandingPage() {
                   <h3 className="font-bold text-lg">{f.title}</h3>
                   <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.description}</p>
                 </div>
-              </motion.div>
+              </TiltCard>
             ))}
           </motion.div>
         </div>
