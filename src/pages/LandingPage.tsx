@@ -429,7 +429,7 @@ export default function LandingPage() {
           </div>
           <div className="text-center mt-8">
             <Link to="/sdd" onClick={() => trackEvent('cta_click_sdd_hub')} className="text-sm text-primary font-semibold hover:underline inline-flex items-center gap-1">
-              Voir les 356 situations <ArrowRight className="h-3.5 w-3.5" />
+              Voir les 356 situations ight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
@@ -558,7 +558,7 @@ export default function LandingPage() {
               <span className="text-sm font-semibold">MedContext</span>
             </div>
             <div className="flex items-center gap-4 flex-wrap text-xs text-muted-foreground">
-              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutesituationses SDD</Link>
+              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutesituatio les situations
               <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
               <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
               <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
