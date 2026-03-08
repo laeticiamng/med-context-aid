@@ -11,6 +11,7 @@ import { ArrowLeft, Send, Check, Mail, MessageSquare } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { trackEvent } from '@/hooks/use-analytics';
+import { checkClientRateLimit } from '@/lib/rate-limit';
 import { motion } from 'framer-motion';
 
 export default function ContactPage() {
