@@ -79,7 +79,7 @@ export default function SddIndexPage() {
           <div className="relative mb-8">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Rechercher une SDD par nom ou numéro…"
+              placeholder="Rechercher par nom ou numéro…"
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-10"

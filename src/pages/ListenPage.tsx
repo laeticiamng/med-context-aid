@@ -315,7 +315,7 @@ export default function ListenPage() {
             ) : (
               <div className="text-center space-y-4 max-w-xs mx-auto">
                 <p className="text-muted-foreground text-sm font-medium">
-                  {sddCount > 0 && <>{sddCount} SDD</>}
+                  {sddCount > 0 && <>{sddCount} situations</>}
                   {ficheCount > 0 && sddCount > 0 && ' + '}
                   {ficheCount > 0 && <>{ficheCount} fiche{ficheCount > 1 ? 's' : ''} perso</>}
                   {ficheCount === 0 && sddCount === 0 && 'Aucune fiche en base'}
