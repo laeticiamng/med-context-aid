@@ -249,11 +249,7 @@ async function syncSddProgress(userId: string): Promise<{ pushed: number; pulled
 async function syncTrainingSessions(userId: string): Promise<{ pushed: number; pulled: number }> {
   const local = await db.trainingSessions.toArray();
 
-  const { data: remote, error } = await supabase
-    .from('user_training_sessions')
-    .select('*')
-    .eq('user_id', userId);
-  if (error) throw error;
+  const remote = await fetchAllRows('user_training_sessions', [{ column: 'user_id', value: userId }]);
 
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(t => (t as any).syncId).map(t => [(t as any).syncId!, t]));
