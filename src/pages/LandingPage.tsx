@@ -558,7 +558,8 @@ export default function LandingPage() {
               <span className="text-sm font-semibold">MedContext</span>
             </div>
             <div className="flex items-center gap-4 flex-wrap text-xs text-muted-foreground">
-              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutesituatio les si les situations        <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+              <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les situations</Link>
+              <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
               <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
               <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
               <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
