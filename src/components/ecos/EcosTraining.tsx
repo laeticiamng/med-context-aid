@@ -179,10 +179,29 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
     };
   }, [activeStation]);
 
-  const saveAndExit = useCallback(() => {
+  const saveAndExit = useCallback(async () => {
     if (activeStation) {
       const { score, max } = computeScore();
       setCompletedStations(prev => [...prev, { sddTitre: activeStation.sdd.titre, score, max }]);
+
+      // Persist to DB
+      try {
+        await db.trainingSessions.add({
+          date: new Date().toISOString(),
+          mode: circuit ? 'circuit' : mode,
+          stations: [{
+            sddNumero: activeStation.sdd.numero,
+            sddTitre: activeStation.sdd.titre,
+            score,
+            max,
+            duree: activeStation.timeElapsed,
+            typeStation: activeStation.scenario.typeStation,
+          }],
+          score_total: score,
+          score_max: max,
+          duree_total: activeStation.timeElapsed,
+        } as any);
+      } catch { /* ignore persistence errors */ }
     }
     setActiveStation(null);
     if (timerRef.current) clearInterval(timerRef.current);
@@ -211,7 +230,7 @@ export function EcosTraining({ fichesSDD }: { fichesSDD: FicheSDD[] }) {
     } else {
       setMode('select');
     }
-  }, [activeStation, circuit, computeScore, startScenario]);
+  }, [activeStation, circuit, computeScore, startScenario, mode]);
 
   const startRandomStation = useCallback(() => {
     if (allScenarios.length === 0) { toast.error('Aucun scénario disponible'); return; }
