@@ -209,15 +209,19 @@ function TiltCard({ children, i, span, accent }: { children: React.ReactNode; i:
   const y = useMotionValue(0);
   const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [8, -8]), { stiffness: 200, damping: 20 });
   const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), { stiffness: 200, damping: 20 });
+  const glareX = useTransform(x, [-0.5, 0.5], [0, 100]);
+  const glareY = useTransform(y, [-0.5, 0.5], [0, 100]);
+  const glareOpacity = useSpring(useMotionValue(0), { stiffness: 300, damping: 30 });
 
   const handleMouse = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const rect = cardRef.current?.getBoundingClientRect();
     if (!rect) return;
     x.set((e.clientX - rect.left) / rect.width - 0.5);
     y.set((e.clientY - rect.top) / rect.height - 0.5);
-  }, [x, y]);
+    glareOpacity.set(0.18);
+  }, [x, y, glareOpacity]);
 
-  const handleLeave = useCallback(() => { x.set(0); y.set(0); }, [x, y]);
+  const handleLeave = useCallback(() => { x.set(0); y.set(0); glareOpacity.set(0); }, [x, y, glareOpacity]);
 
   return (
     <motion.div
@@ -229,6 +233,18 @@ function TiltCard({ children, i, span, accent }: { children: React.ReactNode; i:
       style={{ rotateX, rotateY, transformPerspective: 800 }}
       className={`group relative overflow-hidden rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter] ${span}`}
     >
+      {/* Glare overlay */}
+      <motion.div
+        className="pointer-events-none absolute inset-0 rounded-2xl z-10"
+        style={{
+          opacity: glareOpacity,
+          background: useTransform(
+            [glareX, glareY] as any,
+            ([gx, gy]: number[]) =>
+              `radial-gradient(circle at ${gx}% ${gy}%, hsl(var(--primary) / 0.35), transparent 60%)`
+          ),
+        }}
+      />
       <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
       {children}
     </motion.div>
