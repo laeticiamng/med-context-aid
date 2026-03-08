@@ -394,10 +394,10 @@ export default function LandingPage() {
         <p>⚕️ MedContext est un outil d'aide à la révision. Il ne remplace pas le jugement clinique.</p>
         <div className="flex items-center justify-center gap-4 flex-wrap">
           <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
+          <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
           <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
           <Link to="/cgu" className="hover:text-foreground transition-colors">CGU</Link>
           <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
-          <a href="mailto:contact@medcontext.fr" className="hover:text-foreground transition-colors">Contact</a>
         </div>
       </footer>
     </div>
