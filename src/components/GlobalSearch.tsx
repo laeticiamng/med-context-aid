@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { generateSddPath } from '@/pages/SddPublicPage';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, MedFiche, ListeningSession } from '@/lib/db';
 import { FicheSDD, getFamilleColor } from '@/lib/ecos-types';
