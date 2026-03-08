@@ -3,10 +3,34 @@ import { db, MedFiche, ListeningSession } from './db';
 import type { FicheSDD, TrainingSession } from './ecos-types';
 
 const BATCH_SIZE = 50;
+const PAGE_SIZE = 1000;
 
 /** Generate a UUID v4 */
 function uuid(): string {
   return crypto.randomUUID();
+}
+
+/** Fetch all rows from a table with pagination to avoid the 1000-row default limit */
+async function fetchAllRows<T = any>(
+  table: string,
+  filters: { column: string; value: string }[],
+  selectColumns = '*',
+): Promise<T[]> {
+  const allRows: T[] = [];
+  let from = 0;
+  while (true) {
+    let query = (supabase as any).from(table).select(selectColumns).range(from, from + PAGE_SIZE - 1);
+    for (const f of filters) {
+      query = query.eq(f.column, f.value);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    if (!data || data.length === 0) break;
+    allRows.push(...data);
+    if (data.length < PAGE_SIZE) break;
+    from += PAGE_SIZE;
+  }
+  return allRows;
 }
 
 /** Upsert rows in batches of BATCH_SIZE */
