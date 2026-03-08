@@ -219,7 +219,7 @@ export function CommunicationHistoryGlobal() {
         <Mic className="h-12 w-12 text-muted-foreground mb-3" />
         <p className="text-sm text-muted-foreground text-center">Aucun score de communication enregistré.</p>
         <p className="text-xs text-muted-foreground mt-1 text-center">
-          Lance un entraînement ECOS et utilise le scoring IA pour commencer à suivre ta progression.
+          Lancez un entraînement ECOS et utilisez le scoring IA pour commencer à suivre votre progression.
         </p>
       </div>
     );

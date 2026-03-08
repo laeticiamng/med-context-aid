@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { generateSddPath } from '@/pages/SddPublicPage';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, MedFiche, ListeningSession } from '@/lib/db';
 import { FicheSDD, getFamilleColor } from '@/lib/ecos-types';
@@ -24,6 +25,7 @@ interface SearchResult {
   numero?: number;
   famille?: string;
   route: string;
+  publicRoute?: string;
 }
 
 const MAX_RESULTS_PER_TYPE = 8;
@@ -84,10 +86,11 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
         id: `sdd-${f.numero}`,
         type: 'sdd' as const,
         title: f.titre,
-        subtitle: `Famille ${f.famille} • ${f.specialites.slice(0, 2).join(', ')}`,
+        subtitle: `SDD ${f.numero} • Famille ${f.famille} • ${f.specialites.slice(0, 2).join(', ')}`,
         numero: f.numero,
         famille: f.famille,
         route: `/ecos?sdd=${f.numero}`,
+        publicRoute: generateSddPath(f.numero, f.titre),
       }));
 
     // Search sessions

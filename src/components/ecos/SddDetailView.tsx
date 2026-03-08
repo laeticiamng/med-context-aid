@@ -53,11 +53,11 @@ export function SddDetailView({ sdd, onBack }: Props) {
       onBack();
     } catch (e: any) {
       if (retryCount < MAX_RETRIES) {
-        toast.warning(`Tentative ${retryCount + 1}/${MAX_RETRIES} échouée, nouvelle tentative...`);
+        toast.warning(`Enrichissement en cours, nouvelle tentative…`);
         setEnriching(false);
         return enrichWithAI(retryCount + 1);
       }
-      toast.error(`Échec après ${MAX_RETRIES + 1} tentatives : ${e.message || 'Erreur inconnue'}. Vérifiez votre connexion et réessayez.`);
+      toast.error(`L'enrichissement n'a pas abouti. Vérifiez votre connexion et réessayez.`);
     } finally {
       setEnriching(false);
     }
@@ -77,7 +77,8 @@ export function SddDetailView({ sdd, onBack }: Props) {
     if (!sdd.id) return;
     const revisions = [...sdd.datesDernieresRevisions, new Date().toISOString()];
     await db.fichesSDD.update(sdd.id, { statutRevision: statut, datesDernieresRevisions: revisions });
-    toast.success(`Statut → ${statut.replace('_', ' ')}`);
+    const labels: Record<string, string> = { non_vue: 'Non vue', en_cours: 'En cours', maitrisee: 'Maîtrisée' };
+    toast.success(`Statut → ${labels[statut] || statut}`);
   };
 
   const saveNotes = async () => {
