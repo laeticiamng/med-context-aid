@@ -471,7 +471,7 @@ export default function SettingsPage() {
                 Tout effacer et réinitialiser
               </Button>
               <p className="text-xs text-muted-foreground mt-2">
-                Supprime toutes les fiches, sessions et paramètres.
+                Supprime toutes les données locales (fiches, sessions, paramètres). Vos données synchronisées dans le cloud ne seront pas affectées.
               </p>
             </CardContent>
           </Card>

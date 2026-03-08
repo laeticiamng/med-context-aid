@@ -83,6 +83,7 @@ export function BottomTabs() {
             <span className="h-9 w-9 rounded-full bg-primary text-primary-foreground shadow-md flex items-center justify-center">
               <Search className="h-5 w-5" />
             </span>
+            <span className="truncate text-[10px] mt-[-2px]">Recherche</span>
           </button>
 
           {tabs.slice(2).map(t => <TabLink key={t.to} {...t} />)}
