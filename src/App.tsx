@@ -66,6 +66,7 @@ function AppShell() {
           <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
           <Route path="/cgu" element={<CguPage />} />
           <Route path="/confidentialite" element={<ConfidentialitePage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/ecoute" element={<ProtectedRoute><ListenPage /></ProtectedRoute>} />
           <Route path="/fiches" element={<ProtectedRoute><FichesPage /></ProtectedRoute>} />
           <Route path="/teleprompter" element={<ProtectedRoute><TeleprompterPage /></ProtectedRoute>} />
