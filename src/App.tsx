@@ -50,7 +50,7 @@ function AppShell() {
   usePageviewTracker();
   const location = useLocation();
   const isLanding = location.pathname === '/';
-  const isPublic = ['/', '/auth', '/reset-password', '/sdd', '/mentions-legales', '/cgu', '/confidentialite'].includes(location.pathname) || location.pathname.startsWith('/sdd/');
+  const isPublic = ['/', '/auth', '/reset-password', '/sdd', '/mentions-legales', '/cgu', '/confidentialite', '/contact'].includes(location.pathname) || location.pathname.startsWith('/sdd/');
 
   return (
     <>
