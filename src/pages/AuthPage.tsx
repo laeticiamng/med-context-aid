@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { Mail, Lock, Loader2, Stethoscope, ArrowLeft } from 'lucide-react';
 import { trackEvent } from '@/hooks/use-analytics';
 import { Link } from 'react-router-dom';
+import { checkClientRateLimit } from '@/lib/rate-limit';
 
 export default function AuthPage() {
   const { user, loading } = useAuth();
