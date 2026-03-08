@@ -51,13 +51,13 @@ const steps: Step[] = [
     icon: <GraduationCap className="h-8 w-8" />,
     title: 'Base ECOS & Entraînement',
     description: 'Accédez aux 356 Situations de Départ (SDD) du référentiel R2C. Révisez avec la répétition espacée et entraînez-vous aux stations ECOS.',
-    hint: '🎓 Onglet ECOS dans la barre de navigation',
+    hint: '🎓 Onglet ECOS dans la barre de navigation en bas',
   },
   {
     icon: <FileText className="h-8 w-8" />,
     title: 'Vos fiches personnelles',
     description: 'Créez, importez et organisez vos propres fiches médicales. Elles sont indexées automatiquement pour la recherche vocale et manuelle.',
-    hint: '📝 Onglet Fiches dans la barre de navigation',
+    hint: '📝 Accessible via le bouton "Plus" dans la barre en bas',
   },
 ];
 

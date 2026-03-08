@@ -201,6 +201,7 @@ export default function TeleprompterPage() {
       <div className="flex flex-col flex-1 min-h-0">
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3 space-y-3">
           <h1 className="text-lg font-bold">Téléprompteur</h1>
+          <p className="text-xs text-muted-foreground -mt-1">Choisissez une fiche ou SDD à lire en mode défilant, comme un prompteur TV.</p>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input className="pl-9" placeholder="Rechercher..." value={search} onChange={e => setSearch(e.target.value)} />

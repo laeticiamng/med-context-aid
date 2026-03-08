@@ -58,8 +58,8 @@ export default function EcosPage() {
             <TabsTrigger value="base" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Base SDD</TabsTrigger>
             <TabsTrigger value="entrainement" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">S'entraîner</TabsTrigger>
             <TabsTrigger value="gamification" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Progression</TabsTrigger>
-            <TabsTrigger value="dashboard" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Dashboard</TabsTrigger>
-            <TabsTrigger value="historique" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Historique</TabsTrigger>
+            <TabsTrigger value="dashboard" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Vue d'ensemble</TabsTrigger>
+            <TabsTrigger value="historique" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Comm.</TabsTrigger>
           </TabsList>
         </div>
 
