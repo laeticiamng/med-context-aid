@@ -43,6 +43,13 @@
     --mc-confidence-high: 142 71% 45%;
     --mc-confidence-mid: 38 92% 50%;
     --mc-confidence-low: 0 84% 60%;
+
+    /* 21st.dev-inspired tokens */
+    --mc-gradient-from: 217 91% 60%;
+    --mc-gradient-to: 271 81% 56%;
+    --mc-glass: 0 0% 100% / 0.6;
+    --mc-glass-border: 0 0% 100% / 0.15;
+    --mc-glow-spread: 217 91% 60% / 0.15;
   }
 
   /* Sombre Pro — dark neutral, professional */
@@ -72,6 +79,12 @@
     --mc-surface: 224 10% 13%;
     --mc-tab-active: 217 70% 58%;
     --mc-tab-inactive: 220 10% 50%;
+
+    --mc-gradient-from: 217 91% 60%;
+    --mc-gradient-to: 271 81% 56%;
+    --mc-glass: 224 10% 13% / 0.6;
+    --mc-glass-border: 220 15% 90% / 0.1;
+    --mc-glow-spread: 217 70% 58% / 0.2;
   }
 
   /* Smart Glasses theme — vert sur noir */
@@ -101,6 +114,12 @@
     --mc-surface: 0 0% 7%;
     --mc-tab-active: 120 100% 50%;
     --mc-tab-inactive: 0 0% 53%;
+
+    --mc-gradient-from: 120 100% 50%;
+    --mc-gradient-to: 160 100% 40%;
+    --mc-glass: 0 0% 7% / 0.7;
+    --mc-glass-border: 120 100% 50% / 0.12;
+    --mc-glow-spread: 120 100% 50% / 0.15;
   }
 
   /* Clinique theme — blanc sur bleu foncé */
@@ -130,6 +149,12 @@
     --mc-surface: 220 35% 17%;
     --mc-tab-active: 210 40% 98%;
     --mc-tab-inactive: 215 20% 55%;
+
+    --mc-gradient-from: 199 89% 48%;
+    --mc-gradient-to: 210 40% 98%;
+    --mc-glass: 220 35% 17% / 0.6;
+    --mc-glass-border: 210 40% 98% / 0.1;
+    --mc-glow-spread: 199 89% 48% / 0.15;
   }
 }
 
@@ -164,4 +189,60 @@
 }
 .animate-border-pulse {
   animation: border-pulse 2s ease-in-out infinite;
+}
+
+/* 21st.dev inspired utilities */
+.glass-card {
+  background: hsl(var(--mc-glass));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid hsl(var(--mc-glass-border));
+}
+
+.glow-border {
+  box-shadow: 0 0 20px -5px hsl(var(--mc-glow-spread)),
+              inset 0 0 20px -10px hsl(var(--mc-glow-spread));
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, hsl(var(--mc-gradient-from)), hsl(var(--mc-gradient-to)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+/* Hero mesh gradient background */
+.hero-mesh {
+  position: relative;
+  overflow: hidden;
+}
+.hero-mesh::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(ellipse at 20% 50%, hsl(var(--mc-gradient-from) / 0.15) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, hsl(var(--mc-gradient-to) / 0.12) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 80%, hsl(var(--mc-glow) / 0.08) 0%, transparent 50%);
+  animation: gradient-shift 12s ease infinite;
+  background-size: 200% 200%;
+  pointer-events: none;
+  z-index: 0;
 }
