@@ -47,8 +47,8 @@ export default function SddIndexPage() {
   return (
     <>
       <Helmet>
-        <title>356 Situations de Départ (SDD) R2C — MedContext</title>
-        <meta name="description" content="Liste complète des 356 situations de départ du référentiel R2C pour la préparation aux ECOS. Classées par famille avec fiches détaillées." />
+        <title>356 Situations de Départ — Référentiel médecine | MedContext</title>
+        <meta name="description" content="Liste complète des 356 situations de départ du programme officiel de médecine pour la préparation aux ECOS. Classées par famille avec fiches détaillées." />
         <link rel="canonical" href="https://med-context-ear.lovable.app/sdd" />
       </Helmet>
 
@@ -72,14 +72,14 @@ export default function SddIndexPage() {
               Les <span className="text-primary">356</span> Situations de Départ
             </h1>
             <p className="text-muted-foreground mb-6">
-              Référentiel R2C complet — Cliquez sur une SDD pour accéder à sa fiche détaillée.
+              Programme officiel complet — Cliquez sur une situation pour accéder à sa fiche détaillée.
             </p>
           </motion.div>
 
           <div className="relative mb-8">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Rechercher une SDD par nom ou numéro…"
+              placeholder="Rechercher par nom ou numéro…"
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-10"

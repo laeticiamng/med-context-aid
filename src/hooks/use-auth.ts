@@ -51,10 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const parts: string[] = [];
       if (summary.pushed > 0) parts.push(`${summary.pushed} envoyé${summary.pushed > 1 ? 's' : ''}`);
       if (summary.pulled > 0) parts.push(`${summary.pulled} reçu${summary.pulled > 1 ? 's' : ''}`);
-      const msg = parts.length > 0
-        ? `Sync terminée — ${parts.join(', ')}`
-        : 'Sync terminée — tout est à jour';
-      toast.success(msg);
+      // Only show sync toast on internal pages, not on public pages
+      const isPublicPage = ['/', '/sdd', '/mentions-legales', '/cgu', '/confidentialite', '/contact'].includes(window.location.pathname) || window.location.pathname.startsWith('/sdd/');
+      if (!isPublicPage) {
+        const msg = parts.length > 0
+          ? `Données synchronisées — ${parts.join(', ')}`
+          : 'Données synchronisées ✓';
+        toast.success(msg);
+      }
     } catch (err) {
       console.error('Sync error:', err);
       setSyncStatus('error');

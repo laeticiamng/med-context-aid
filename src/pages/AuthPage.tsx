@@ -144,7 +144,7 @@ export default function AuthPage() {
               : 'Créez votre compte'}
           </CardDescription>
           <p className="text-xs text-muted-foreground mt-2">
-            Accédez aux 356 SDD, à l'entraînement ECOS avec scoring IA et à la répétition espacée — 100% gratuit.
+            Accédez aux 356 situations de départ, à l'entraînement ECOS avec scoring IA et aux révisions planifiées — 100% gratuit.
           </p>
         </CardHeader>
         <form onSubmit={handleSubmit}>

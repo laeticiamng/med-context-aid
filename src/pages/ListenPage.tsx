@@ -231,10 +231,10 @@ export default function ListenPage() {
         <div className="flex flex-col items-center gap-1">
           <ToggleGroup type="single" value={matchSource} onValueChange={v => v && setMatchSource(v as MatchSource)} className="self-center">
             <ToggleGroupItem value="fiches" className="text-xs px-3 h-7">Mes fiches</ToggleGroupItem>
-            <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">356 SDD</ToggleGroupItem>
+            <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">356 situationsuationsuations</ToggleGroupItem>
             <ToggleGroupItem value="both" className="text-xs px-3 h-7">Tout</ToggleGroupItem>
           </ToggleGroup>
-          <p className="text-[10px] text-muted-foreground">Source de recherche : vos fiches personnelles, les 356 SDD officielles, ou les deux</p>
+          <p className="text-[10px] text-muted-foreground">Source de recherche : vos fiches personnesituationss, lsituations356 SDD officielles, ou les deux</p>
         </div>
         {currentMatch ? (
           <div className="space-y-2">
@@ -264,7 +264,7 @@ export default function ListenPage() {
             {currentMatch.sourceType === 'sdd' && currentMatch.sddFiche && (
               <div className="flex gap-1.5">
                 <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => navigate(`/ecos?sdd=${currentMatch.sddFiche!.numero}`)}>
-                  <GraduationCap className="h-3 w-3" /> Voir SDD
+                  <GraduationCap className="h-3la fiche3" /> Voir SDD
                 </Button>
                 <Button size="sm" variant="outline" className="gap-1 text-xs h-7" onClick={() => navigate(`/teleprompter?sdd=${currentMatch.sddFiche!.numero}`)}>
                   <Monitor className="h-3 w-3" /> Téléprompteur
@@ -315,7 +315,7 @@ export default function ListenPage() {
             ) : (
               <div className="text-center space-y-4 max-w-xs mx-auto">
                 <p className="text-muted-foreground text-sm font-medium">
-                  {sddCount > 0 && <>{sddCount} SDD</>}
+                  {sddCount > 0 && <>{sddCount} situations</>}
                   {ficheCount > 0 && sddCount > 0 && ' + '}
                   {ficheCount > 0 && <>{ficheCount} fiche{ficheCount > 1 ? 's' : ''} perso</>}
                   {ficheCount === 0 && sddCount === 0 && 'Aucune fiche en base'}

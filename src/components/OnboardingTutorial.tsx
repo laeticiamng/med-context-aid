@@ -25,15 +25,15 @@ const steps: Step[] = [
   },
   {
     icon: <Mic className="h-8 w-8" />,
-    title: 'Écoute contextuelle',
-    description: 'Appuyez sur le bouton microphone pour démarrer l\'écoute. MedContext transcrit la parole en temps réel et détecte automatiquement le sujet médical abordé.',
+    title: 'Dictée intelligente',
+    description: 'Appuyez sur le bouton microphone pour démarrer. MedContext transcrit votre parole et détecte automatiquement le sujet médical abordé.',
     hint: '🎤 Le bouton microphone au centre, en bas de l’écran',
   },
   {
     icon: <Search className="h-8 w-8" />,
     title: 'Détection automatique',
-    description: 'Pendant l\'écoute, l\'application analyse les mots-clés médicaux et affiche la fiche correspondante. La barre de confiance indique la pertinence du match.',
-    hint: '🎯 Plus la confiance est élevée, plus le match est précis',
+    description: 'Pendant la dictée, l\'application analyse les mots-clés médicaux et affiche la fiche correspondante. La barre de confiance indique la pertinence.',
+    hint: '🎯 Plus la confiance est élevée, plus le résultat est précis',
   },
   {
     icon: <Keyboard className="h-8 w-8" />,
@@ -44,19 +44,19 @@ const steps: Step[] = [
   {
     icon: <Pin className="h-8 w-8" />,
     title: 'Épingler une fiche',
-    description: 'Quand une fiche est affichée, épinglez-la pour empêcher le changement automatique pendant l\'écoute. Utile pour garder une fiche sous les yeux.',
+    description: 'Quand une fiche est affichée, épinglez-la pour la garder sous les yeux même pendant la dictée.',
     hint: '📌 Icône en haut à droite du sujet détecté',
   },
   {
     icon: <GraduationCap className="h-8 w-8" />,
-    title: 'Base ECOS & Entraînement',
-    description: 'Accédez aux 356 Situations de Départ (SDD) du référentiel R2C. Révisez avec la répétition espacée et entraînez-vous aux stations ECOS.',
+    title: 'ECOS & Révisions',
+    description: 'Accédez aux 356 situations de départ du programme officiel. Révisez avec des révisions planifiées et entraînez-vous aux stations ECOS.',
     hint: '🎓 Onglet ECOS dans la barre de navigation en bas',
   },
   {
     icon: <FileText className="h-8 w-8" />,
     title: 'Vos fiches personnelles',
-    description: 'Créez, importez et organisez vos propres fiches médicales. Elles sont indexées automatiquement pour la recherche vocale et manuelle.',
+    description: 'Créez, importez et organisez vos propres fiches médicales. Elles sont indexées automatiquement pour la recherche.',
     hint: '📝 Accessible via le bouton "Plus" dans la barre en bas',
   },
 ];
