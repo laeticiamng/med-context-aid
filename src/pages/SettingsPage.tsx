@@ -37,7 +37,7 @@ export default function SettingsPage() {
   const { user, signOut, syncStatus, syncProgress, lastSyncedAt, triggerSync } = useAuth();
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
-  const [theme, setTheme] = useState<ThemeName>('glasses');
+  const [theme, setTheme] = useState<ThemeName>('medical');
   const [lang, setLang] = useState('fr-FR');
   const [resetOpen, setResetOpen] = useState(false);
   const [ficheCount, setFicheCount] = useState(0);
