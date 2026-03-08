@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Lock, Loader2 } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -64,6 +65,7 @@ export default function ResetPasswordPage() {
   if (!isRecovery) {
     return (
       <div className="flex items-center justify-center min-h-screen px-4 bg-background">
+        <Helmet><title>Réinitialisation du mot de passe — MedContext</title></Helmet>
         <Card className="w-full max-w-sm text-center">
           <CardHeader>
             <CardTitle>Réinitialisation</CardTitle>
@@ -83,6 +85,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen px-4 bg-background">
+      <Helmet><title>Nouveau mot de passe — MedContext</title></Helmet>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle>Nouveau mot de passe</CardTitle>
