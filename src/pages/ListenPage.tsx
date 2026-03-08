@@ -63,6 +63,7 @@ export default function ListenPage() {
   }, []);
 
   const ficheCount = useLiveQuery(() => db.fiches.count()) ?? 0;
+  const sddCount = useLiveQuery(() => db.fichesSDD.count()) ?? 0;
 
   // Speech recognition
   const handleSpeechResult = useCallback((text: string, isFinal: boolean) => {
