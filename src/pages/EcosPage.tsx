@@ -59,7 +59,7 @@ export default function EcosPage() {
             <TabsTrigger value="entrainement" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">S'entraîner</TabsTrigger>
             <TabsTrigger value="gamification" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Progression</TabsTrigger>
             <TabsTrigger value="dashboard" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Vue d'ensemble</TabsTrigger>
-            <TabsTrigger value="historique" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Comm.</TabsTrigger>
+            <TabsTrigger value="historique" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Historique comm.</TabsTrigger>
           </TabsList>
         </div>
 
@@ -100,6 +100,7 @@ function SddLoadingSkeleton() {
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 pt-3">
         <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
         <div className="flex gap-1 mb-3">
+          <Skeleton className="h-9 flex-1 rounded-md" />
           <Skeleton className="h-9 flex-1 rounded-md" />
           <Skeleton className="h-9 flex-1 rounded-md" />
           <Skeleton className="h-9 flex-1 rounded-md" />
