@@ -21,6 +21,13 @@ const FAMILLE_LABELS: Record<string, string> = {
 
 export default function SddIndexPage() {
   const [search, setSearch] = useState('');
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 400);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const grouped = useMemo(() => {
     const q = search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
