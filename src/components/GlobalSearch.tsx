@@ -25,6 +25,7 @@ interface SearchResult {
   numero?: number;
   famille?: string;
   route: string;
+  publicRoute?: string;
 }
 
 const MAX_RESULTS_PER_TYPE = 8;
