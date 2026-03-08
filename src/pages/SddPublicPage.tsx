@@ -332,8 +332,8 @@ export default function SddPublicPage() {
           <div className="flex items-center justify-center gap-4">
             <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
             <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
-            <a href="https://twitter.com/medcontext" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Twitter</a>
-            <a href="https://discord.gg/medcontext" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Discord</a>
+            <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+            <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
           </div>
         </footer>
       </div>
