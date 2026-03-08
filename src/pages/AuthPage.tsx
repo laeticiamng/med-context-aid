@@ -30,9 +30,26 @@ export default function AuthPage() {
 
   if (user) return <Navigate to="/ecoute" replace />;
 
+  const validatePassword = (pwd: string): string | null => {
+    if (pwd.length < 8) return 'Le mot de passe doit contenir au moins 8 caractères';
+    if (!/[A-Z]/.test(pwd)) return 'Le mot de passe doit contenir au moins une majuscule';
+    if (!/[a-z]/.test(pwd)) return 'Le mot de passe doit contenir au moins une minuscule';
+    if (!/[0-9]/.test(pwd)) return 'Le mot de passe doit contenir au moins un chiffre';
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) return;
+
+    if (mode === 'signup') {
+      const pwdError = validatePassword(password);
+      if (pwdError) {
+        toast.error(pwdError);
+        return;
+      }
+    }
+
     if (!checkClientRateLimit('auth_submit', 5, 60_000)) {
       toast.error('Trop de tentatives. Réessayez dans 1 minute.');
       return;
