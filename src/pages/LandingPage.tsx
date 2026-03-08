@@ -12,6 +12,7 @@ import { OFFICIAL_SDD_LIST } from '@/lib/sdd-official-list';
 import { generateSddPath } from './SddPublicPage';
 import { checkClientRateLimit } from '@/lib/rate-limit';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
+import { ParticleField } from '@/components/ParticleField';
 
 /* ── ECOS Countdown Banner ── */
 const NEXT_ECOS_DATE = new Date('2026-06-16T08:00:00+02:00');
@@ -84,10 +85,10 @@ function EcosCountdownBanner() {
 
 
 const features = [
-  { icon: GraduationCap, title: '356 SDD complètes', description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.', accent: 'from-blue-500/20 to-indigo-500/20' },
-  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce à l\'analyse sémantique.', accent: 'from-emerald-500/20 to-teal-500/20' },
-  { icon: Brain, title: 'Scoring IA', description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.', accent: 'from-purple-500/20 to-pink-500/20' },
-  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme scientifique pour planifier vos révisions et mémoriser durablement.', accent: 'from-amber-500/20 to-orange-500/20' },
+  { icon: GraduationCap, title: '356 SDD complètes', description: 'Toutes les situations de départ du référentiel R2C, structurées et enrichies.', accent: 'from-blue-500/20 to-indigo-500/20', span: 'sm:col-span-2' },
+  { icon: Mic, title: 'Écoute contextuelle', description: 'Dictez, MedContext identifie les SDD pertinentes en temps réel grâce à l\'analyse sémantique.', accent: 'from-emerald-500/20 to-teal-500/20', span: '' },
+  { icon: Brain, title: 'Scoring IA', description: 'Évaluation automatique de votre communication médecin-patient par intelligence artificielle.', accent: 'from-purple-500/20 to-pink-500/20', span: '' },
+  { icon: Trophy, title: 'Répétition espacée', description: 'Algorithme scientifique pour planifier vos révisions et mémoriser durablement.', accent: 'from-amber-500/20 to-orange-500/20', span: 'sm:col-span-2' },
 ];
 
 const stats = [
@@ -217,6 +218,7 @@ export default function LandingPage() {
 
       {/* Hero — 21st.dev inspired mesh gradient */}
       <header className="hero-mesh relative flex flex-col items-center justify-center px-6 pt-24 pb-20 text-center">
+        <ParticleField />
         <div className="relative z-10">
           {/* Badge */}
           <motion.div
@@ -288,23 +290,23 @@ export default function LandingPage() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-80px' }}
-            className="grid gap-6 sm:grid-cols-2"
+            className="grid gap-4 sm:grid-cols-4"
           >
             {features.map((f, i) => (
               <motion.div
                 key={f.title}
                 custom={i}
                 variants={blurReveal}
-                className="group relative flex gap-4 rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter]"
+                className={`group relative overflow-hidden rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter] ${f.span}`}
               >
                 {/* Gradient background on hover */}
                 <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${f.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                  <f.icon className="h-6 w-6 text-primary" />
-                </div>
                 <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors mb-4">
+                    <f.icon className="h-6 w-6 text-primary" />
+                  </div>
                   <h3 className="font-bold text-lg">{f.title}</h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{f.description}</p>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.description}</p>
                 </div>
               </motion.div>
             ))}
