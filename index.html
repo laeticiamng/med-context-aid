@@ -48,54 +48,40 @@
           "@type": "WebApplication",
           "name": "MedContext",
           "url": "https://med-context-ear.lovable.app/",
-          "description": "Plateforme de préparation aux ECOS couvrant les 356 situations de départ (SDD) du référentiel R2C. Fiches médicales structurées par famille, entraînement à la communication médicale avec scoring IA, et révision espacée.",
+          "description": "Plateforme gratuite de préparation aux ECOS couvrant les 356 situations de départ du programme officiel de médecine. Fiches structurées, entraînement à la communication médecin-patient avec scoring IA, et révisions planifiées.",
           "applicationCategory": "EducationalApplication",
           "operatingSystem": "Web",
           "inLanguage": "fr",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "EUR"
-          },
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
           "audience": {
             "@type": "EducationalAudience",
             "educationalRole": "student",
             "audienceType": "Étudiants en médecine préparant les ECOS"
           },
-          "creator": {
-            "@type": "Organization",
-            "name": "MedContext"
-          }
+          "creator": { "@type": "Organization", "name": "MedContext" }
         },
         {
           "@type": "Course",
-          "name": "Préparation aux ECOS — 356 Situations de Départ R2C",
-          "description": "Cours complet couvrant les 356 situations de départ (SDD) du référentiel R2C, organisé en 5 familles : symptômes cliniques, données paracliniques, prise en charge aiguë/chronique, prévention, et situations diverses. Inclut les 11 domaines de compétences ECOS.",
-          "provider": {
-            "@type": "Organization",
-            "name": "MedContext"
-          },
+          "name": "Préparation aux ECOS — 356 situations de départ",
+          "description": "Cours complet couvrant les 356 situations de départ du programme officiel du 2ᵉ cycle, organisé en 5 familles. Inclut les 11 domaines de compétences ECOS.",
+          "provider": { "@type": "Organization", "name": "MedContext" },
           "inLanguage": "fr",
-          "educationalLevel": "Études médicales — 2e cycle (externat)",
+          "educationalLevel": "Études médicales — 2ᵉ cycle (externat)",
           "teaches": [
             "Examen clinique structuré (ECOS)",
             "Communication médecin-patient",
             "Raisonnement clinique à partir de situations de départ",
-            "Les 356 SDD du référentiel R2C",
+            "Les 356 situations de départ du programme officiel",
             "Annonce diagnostique et éducation thérapeutique"
           ],
           "numberOfCredits": "356",
-          "hasCourseInstance": {
-            "@type": "CourseInstance",
-            "courseMode": "online",
-            "courseWorkload": "PT200H"
-          }
+          "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT200H" }
         },
         {
           "@type": "BreadcrumbList",
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://med-context-ear.lovable.app/" },
-            { "@type": "ListItem", "position": 2, "name": "ECOS — 356 SDD", "item": "https://med-context-ear.lovable.app/ecos" },
+            { "@type": "ListItem", "position": 2, "name": "ECOS — 356 situations", "item": "https://med-context-ear.lovable.app/ecos" },
             { "@type": "ListItem", "position": 3, "name": "Écoute", "item": "https://med-context-ear.lovable.app/ecoute" },
             { "@type": "ListItem", "position": 4, "name": "Fiches", "item": "https://med-context-ear.lovable.app/fiches" }
           ]
@@ -105,83 +91,53 @@
           "mainEntity": [
             {
               "@type": "Question",
-              "name": "Qu'est-ce qu'une SDD (Situation de Départ) en médecine ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Une Situation de Départ (SDD) est un motif de consultation, un symptôme, un résultat paraclinique ou une situation clinique qui constitue le point de départ du raisonnement médical dans le référentiel R2C. Il existe 356 SDD officielles, classées en 5 familles : symptômes/signes cliniques, données paracliniques, prise en charge, prévention et situations diverses."
-              }
+              "name": "Qu'est-ce qu'une situation de départ ?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Une situation de départ est un motif de consultation, un symptôme ou un résultat d'examen qui sert de point de départ au raisonnement médical. Le programme officiel de médecine en compte 356, classées en 5 grandes familles." }
             },
             {
               "@type": "Question",
-              "name": "Comment se préparer aux ECOS en médecine ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "La préparation aux ECOS (Examens Cliniques Objectifs Structurés) repose sur la maîtrise des 356 situations de départ du R2C, l'entraînement à la communication médecin-patient, la connaissance des réflexes cliniques et des pièges fréquents. MedContext propose des fiches structurées, un entraînement au téléprompteur et un scoring IA de la communication."
-              }
+              "name": "Comment se préparer efficacement aux ECOS ?",
+              "acceptedAnswer": { "@type": "Answer", "text": "La préparation aux ECOS repose sur la maîtrise des 356 situations officielles, l'entraînement à la communication médecin-patient et la connaissance des réflexes cliniques. MedContext propose des fiches structurées, un entraînement avec timer et un scoring par IA." }
             },
             {
               "@type": "Question",
-              "name": "Quels sont les 11 domaines de compétences des ECOS ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Les 11 domaines ECOS couvrent : l'interrogatoire et l'anamnèse, l'examen clinique, la démarche diagnostique, l'annonce diagnostique, la prescription thérapeutique, l'éducation thérapeutique, l'urgence, la communication interdisciplinaire, la prévention, l'éthique et la déontologie, et le suivi du patient."
-              }
+              "name": "Quels sont les 11 domaines de compétences ECOS ?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Ils couvrent : l'anamnèse, l'examen clinique, la démarche diagnostique, l'annonce diagnostique, la prescription thérapeutique, l'éducation thérapeutique, l'urgence, la communication interdisciplinaire, la prévention, l'éthique, et le suivi du patient." }
             },
             {
               "@type": "Question",
-              "name": "Qu'est-ce que le référentiel R2C ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Le R2C (Référentiel de 2e Cycle) est le programme officiel des études médicales en France pour l'externat. Il définit 356 situations de départ (SDD) que les étudiants doivent maîtriser, organisées en items de connaissance rattachés à des rangs A (indispensable) et B (approfondi)."
-              }
+              "name": "Quel est le programme officiel couvert ?",
+              "acceptedAnswer": { "@type": "Answer", "text": "MedContext couvre l'intégralité du programme officiel du 2ᵉ cycle (externat) en médecine en France. Ce programme définit 356 situations que les étudiants doivent maîtriser, organisées en items de connaissance de rangs A et B." }
             },
             {
               "@type": "Question",
               "name": "MedContext est-il gratuit ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Oui, MedContext est entièrement gratuit. Les pages publiques (index SDD, fiches SDD) sont accessibles sans inscription. Un compte gratuit est nécessaire pour accéder aux fonctionnalités avancées (entraînement ECOS, scoring IA, répétition espacée). L'application fonctionne aussi hors-ligne grâce à la technologie PWA."
-              }
+              "acceptedAnswer": { "@type": "Answer", "text": "Oui, MedContext est entièrement gratuit. Les fiches des 356 situations sont accessibles sans inscription. Un compte gratuit est nécessaire pour les fonctionnalités avancées : entraînement ECOS, scoring IA, révisions planifiées et synchronisation. L'application fonctionne aussi hors-ligne." }
             },
             {
               "@type": "Question",
               "name": "Comment fonctionne le scoring IA ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Vous dictez votre réponse à une station ECOS simulée. L'IA analyse la clarté, l'empathie et la structure de votre communication, puis vous donne un score détaillé avec des suggestions d'amélioration."
-              }
+              "acceptedAnswer": { "@type": "Answer", "text": "Vous dictez votre réponse à une station ECOS simulée. L'intelligence artificielle analyse la clarté, l'empathie et la structure de votre communication, puis vous donne un score détaillé avec des suggestions d'amélioration." }
             },
             {
               "@type": "Question",
               "name": "Puis-je utiliser MedContext sur mobile ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Absolument. MedContext est une Progressive Web App (PWA) optimisée pour mobile. Vous pouvez l'installer sur votre écran d'accueil et l'utiliser même sans connexion internet."
-              }
+              "acceptedAnswer": { "@type": "Answer", "text": "Absolument. MedContext est optimisé pour mobile. Vous pouvez l'installer sur votre écran d'accueil comme une application et l'utiliser même sans connexion internet (métro, garde, etc.)." }
             },
             {
               "@type": "Question",
-              "name": "La répétition espacée, c'est quoi ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "C'est un algorithme (SM-2) qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les SDD que vous maîtrisez moins bien reviennent plus souvent, optimisant ainsi votre mémorisation à long terme."
-              }
+              "name": "Les révisions planifiées, c'est quoi ?",
+              "acceptedAnswer": { "@type": "Answer", "text": "C'est un algorithme scientifique qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les situations que vous maîtrisez moins bien reviennent plus souvent, pour une mémorisation durable." }
             },
             {
               "@type": "Question",
-              "name": "Quelles sont les 5 familles de SDD ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Les 356 SDD sont classées en 5 familles : symptômes et signes cliniques, données paracliniques, prise en charge aiguë et chronique, prévention et dépistage, et situations diverses (urgence, éthique, annonce diagnostique…)."
-              }
+              "name": "Quelles sont les 5 familles de situations ?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Les 356 situations sont classées en 5 familles : symptômes et signes cliniques, données paracliniques, prise en charge aiguë et chronique, prévention et dépistage, et situations diverses (urgence, éthique, annonce…)." }
             },
             {
               "@type": "Question",
               "name": "Comment fonctionne la gamification ?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "MedContext attribue des points d'XP et des badges à chaque révision, station ECOS terminée ou série de jours consécutifs. Un classement et des défis hebdomadaires stimulent la régularité et la progression."
-              }
+              "acceptedAnswer": { "@type": "Answer", "text": "MedContext attribue des points d'expérience et des badges à chaque révision, station ECOS terminée ou série de jours consécutifs. Un classement et des défis hebdomadaires stimulent la régularité et la progression." }
             }
           ]
         }
