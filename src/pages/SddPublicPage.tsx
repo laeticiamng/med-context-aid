@@ -137,8 +137,8 @@ export default function SddPublicPage() {
           "@type": "MedicalWebPage",
           "name": `SDD ${numero} — ${official.titre}`,
           "description": pageDesc,
-          "url": `https://medcontext.lovable.app/sdd/${numero}-${slugify(official.titre)}`,
-          "isPartOf": { "@type": "WebSite", "name": "MedContext", "url": "https://medcontext.lovable.app/" },
+          "url": `https://med-context-ear.lovable.app/sdd/${numero}-${slugify(official.titre)}`,
+          "isPartOf": { "@type": "WebSite", "name": "MedContext", "url": "https://med-context-ear.lovable.app/" },
           "about": {
             "@type": "MedicalCondition",
             "name": official.titre,
