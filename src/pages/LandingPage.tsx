@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3, Check, X, Clock, Mail, Sparkles, Zap, Shield, Gamepad2, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { trackEvent } from '@/hooks/use-analytics';
 import { supabase } from '@/integrations/supabase/client';
@@ -203,6 +203,17 @@ function EmailCapture() {
   );
 }
 
+function ParallaxSection({ children, className, offset = 40 }: { children: React.ReactNode; className?: string; offset?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+  return (
+    <section ref={ref} className={className}>
+      <motion.div style={{ y }}>{children}</motion.div>
+    </section>
+  );
+}
+
 export default function LandingPage() {
   const navigate = useNavigate();
   const [liveStats, setLiveStats] = useState<{ users: number; stations: number; trainings: number } | null>(null);
@@ -277,7 +288,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features — glassmorphism cards */}
-      <section className="py-20 px-6">
+      <ParallaxSection className="py-20 px-6" offset={30}>
         <div className="mx-auto max-w-4xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-14">
             <span className="inline-flex items-center gap-1.5 rounded-full glass-card px-3 py-1 text-xs font-semibold text-primary mb-4">
@@ -314,7 +325,7 @@ export default function LandingPage() {
             ))}
           </motion.div>
         </div>
-      </section>
+      </ParallaxSection>
 
       {/* How it works */}
       <section className="hero-mesh border-t border-border py-20 px-6">
@@ -346,7 +357,7 @@ export default function LandingPage() {
       </section>
 
       {/* SDD populaires — Maillage interne */}
-      <section className="py-20 px-6">
+      <ParallaxSection className="py-20 px-6" offset={25}>
         <div className="mx-auto max-w-4xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-10">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
@@ -376,7 +387,7 @@ export default function LandingPage() {
             </Link>
           </div>
         </div>
-      </section>
+      </ParallaxSection>
 
       {/* Comparatif concurrents */}
       <section className="border-t border-border bg-muted/20 py-20 px-6">
@@ -442,7 +453,7 @@ export default function LandingPage() {
       )}
 
       {/* FAQ */}
-      <section className="border-t border-border bg-muted/20 py-20 px-6" id="faq">
+      <ParallaxSection className="border-t border-border bg-muted/20 py-20 px-6" offset={20}>
         <div className="mx-auto max-w-3xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Questions fréquentes</h2>
@@ -459,7 +470,7 @@ export default function LandingPage() {
             </Accordion>
           </motion.div>
         </div>
-      </section>
+      </ParallaxSection>
 
       {/* CTA bottom + Email capture */}
       <section className="hero-mesh relative py-20 px-6 text-center">
