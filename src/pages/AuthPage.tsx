@@ -15,7 +15,8 @@ import { checkClientRateLimit } from '@/lib/rate-limit';
 
 export default function AuthPage() {
   const { user, loading } = useAuth();
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState<'login' | 'signup'>(searchParams.get('mode') === 'signup' ? 'signup' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
