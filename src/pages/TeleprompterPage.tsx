@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import { db, MedFiche } from '@/lib/db';
 import { FicheSDD, getFamilleColor } from '@/lib/ecos-types';
