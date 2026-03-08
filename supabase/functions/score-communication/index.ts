@@ -1,20 +1,48 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const ALLOWED_ORIGINS = [
+  "https://med-context-ear.lovable.app",
+  "https://id-preview--550d5cef-885d-4b87-8318-ac5e5c4c1886.lovable.app",
+];
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  };
+}
+
+// Simple in-memory rate limiter: max 10 calls per user per 60s
+const rateLimitMap = new Map<string, number[]>();
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const timestamps = (rateLimitMap.get(userId) || []).filter(t => now - t < RATE_LIMIT_WINDOW_MS);
+  if (timestamps.length >= RATE_LIMIT_MAX) {
+    rateLimitMap.set(userId, timestamps);
+    return false;
+  }
+  timestamps.push(now);
+  rateLimitMap.set(userId, timestamps);
+  return true;
+}
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    // Auth check — only authenticated users can use AI scoring
+    // Auth check
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
+    if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Non autorisé" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -23,13 +51,21 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
-    const anonClient = createClient(supabaseUrl, anonKey);
-    const { data: { user }, error: authError } = await anonClient.auth.getUser(
-      authHeader.replace("Bearer ", "")
-    );
-    if (authError || !user) {
+    const anonClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: claimsData, error: claimsError } = await anonClient.auth.getClaims(authHeader.replace("Bearer ", ""));
+    if (claimsError || !claimsData?.claims?.sub) {
       return new Response(JSON.stringify({ error: "Non autorisé" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userId = claimsData.claims.sub as string;
+
+    // Rate limit
+    if (!checkRateLimit(userId)) {
+      return new Response(JSON.stringify({ error: "Trop de requêtes. Réessayez dans une minute." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -56,19 +92,30 @@ serve(async (req) => {
       });
     }
 
+    // Validate required fields and types
+    if (!transcription || typeof transcription !== 'string' || transcription.trim().length < 10 || transcription.length > 20_000) {
+      return new Response(JSON.stringify({ error: "transcription requise (string, 10-20000 caractères)" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     if (!sddTitre || typeof sddTitre !== 'string' || sddTitre.length > 200) {
-      return new Response(JSON.stringify({ error: "sddTitre invalide" }), {
+      return new Response(JSON.stringify({ error: "sddTitre requis (string, max 200)" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
     if (!sddNumero || typeof sddNumero !== 'number' || sddNumero < 1 || sddNumero > 400) {
-      return new Response(JSON.stringify({ error: "sddNumero invalide (1-400)" }), {
+      return new Response(JSON.stringify({ error: "sddNumero requis (number, 1-400)" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const validTypes = ['avec_PS', 'avec_PSS', 'sans_PS'];
-    if (!typeStation || !validTypes.includes(typeStation)) {
-      return new Response(JSON.stringify({ error: "typeStation invalide" }), {
+    const validStationTypes = ["interrogatoire", "annonce", "education_therapeutique", "examen_clinique", "urgence", "cooperation", "autre"];
+    if (!typeStation || typeof typeStation !== 'string' || !validStationTypes.includes(typeStation)) {
+      return new Response(JSON.stringify({ error: `typeStation requis, valeurs: ${validStationTypes.join(", ")}` }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (dureeMinutes !== undefined && (typeof dureeMinutes !== 'number' || dureeMinutes < 0 || dureeMinutes > 60)) {
+      return new Response(JSON.stringify({ error: "dureeMinutes optionnel (number, 0-60)" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -76,137 +123,129 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    if (!transcription || transcription.trim().length < 10) {
-      return new Response(
-        JSON.stringify({
-          error: "Transcription trop courte pour une analyse pertinente.",
-        }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    // Fetch ECOS rules for context
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    const systemPrompt = `Tu es un examinateur ECOS expert et bienveillant. Tu évalues la COMMUNICATION d'un étudiant en médecine lors d'une station ECOS.
+    const { data: rules } = await supabase
+      .from("ecos_rules")
+      .select("key, value")
+      .in("key", ["grille_communication", "conseils_communication", "domaines_evaluation"]);
 
-Analyse la transcription suivante et évalue sur 3 axes (note de 1 à 5 chacun) :
+    const rulesContext = rules?.map(r => `${r.key}: ${JSON.stringify(r.value)}`).join("\n") || "";
 
-1. **CLARTÉ** (1-5) : Le discours est-il clair, compréhensible, bien articulé ? Les termes médicaux sont-ils utilisés à bon escient (vulgarisés si PS, techniques si PSS) ?
+    const systemPrompt = `Tu es un examinateur ECOS expérimenté (médecine France, R2C). Tu évalues la COMMUNICATION d'un étudiant en station ECOS.
 
-2. **STRUCTURE** (1-5) : L'entretien suit-il un plan logique ? Y a-t-il une introduction, un développement structuré, une conclusion/synthèse ? Les étapes clés sont-elles couvertes ?
+RÈGLES OFFICIELLES :
+${rulesContext}
 
-3. **EMPATHIE** (1-5) : L'étudiant montre-t-il de l'écoute active, de la reformulation, du respect, de la bienveillance ? Utilise-t-il le "je comprends", "n'hésitez pas à me poser des questions" ?
+Station : ${typeStation} — SDD ${sddNumero} "${sddTitre}"${dureeMinutes ? ` (${dureeMinutes} min)` : ""}
 
-Pour chaque axe, donne :
-- La note (1 à 5)
-- Un commentaire court (1-2 phrases)
+Évalue la transcription de l'étudiant selon 3 axes :
+1. EMPATHIE (0-10) : écoute active, reformulation, validation émotionnelle
+2. CLARTÉ (0-10) : vocabulaire adapté, structuration, vérification compréhension
+3. STRUCTURE (0-10) : respect du cadre ECOS, séquençage logique, conclusion
 
-Ajoute ensuite :
-- Un commentaire global (2-3 phrases) avec les points forts et axes d'amélioration
-- 3 suggestions concrètes pour s'améliorer
+Réponds UNIQUEMENT via l'appel de fonction.`;
 
-Contexte de la station :
-- SDD ${sddNumero} : ${sddTitre}
-- Type : ${typeStation === 'avec_PS' ? 'Avec Patient Standardisé (langage vulgarisé attendu)' : typeStation === 'avec_PSS' ? 'Avec Professionnel de Santé Standardisé (termes médicaux attendus)' : 'Sans PS/PSS (raisonnement à voix haute)'}
-- Durée : ${dureeMinutes} minutes
-
-Réponds UNIQUEMENT avec un appel à la fonction score_communication.`;
-
-    const response = await fetch(
-      "https://ai.gateway.lovable.dev/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: `Voici la transcription de la station :\n\n"${transcription}"` },
-          ],
-          tools: [
-            {
-              type: "function",
-              function: {
-                name: "score_communication",
-                description: "Retourne le scoring communication ECOS structuré",
-                parameters: {
-                  type: "object",
-                  properties: {
-                    clarte: {
-                      type: "object",
-                      properties: {
-                        score: { type: "number", minimum: 1, maximum: 5 },
-                        commentaire: { type: "string" },
-                      },
-                      required: ["score", "commentaire"],
-                    },
-                    structure: {
-                      type: "object",
-                      properties: {
-                        score: { type: "number", minimum: 1, maximum: 5 },
-                        commentaire: { type: "string" },
-                      },
-                      required: ["score", "commentaire"],
-                    },
-                    empathie: {
-                      type: "object",
-                      properties: {
-                        score: { type: "number", minimum: 1, maximum: 5 },
-                        commentaire: { type: "string" },
-                      },
-                      required: ["score", "commentaire"],
-                    },
-                    commentaireGlobal: { type: "string" },
-                    suggestions: {
-                      type: "array",
-                      items: { type: "string" },
-                      minItems: 3,
-                      maxItems: 3,
-                    },
-                  },
-                  required: ["clarte", "structure", "empathie", "commentaireGlobal", "suggestions"],
-                  additionalProperties: false,
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: `Voici la transcription de l'étudiant :\n\n${transcription}` },
+        ],
+        tools: [
+          {
+            type: "function",
+            function: {
+              name: "score_communication",
+              description: "Retourne le scoring détaillé de la communication ECOS",
+              parameters: {
+                type: "object",
+                properties: {
+                  empathie_score: { type: "number", minimum: 0, maximum: 10 },
+                  empathie_commentaire: { type: "string" },
+                  clarte_score: { type: "number", minimum: 0, maximum: 10 },
+                  clarte_commentaire: { type: "string" },
+                  structure_score: { type: "number", minimum: 0, maximum: 10 },
+                  structure_commentaire: { type: "string" },
+                  total_score: { type: "number", minimum: 0, maximum: 30 },
+                  commentaire_global: { type: "string" },
+                  suggestions: { type: "array", items: { type: "string" }, description: "3-5 suggestions d'amélioration" },
                 },
+                required: [
+                  "empathie_score", "empathie_commentaire",
+                  "clarte_score", "clarte_commentaire",
+                  "structure_score", "structure_commentaire",
+                  "total_score", "commentaire_global", "suggestions"
+                ],
+                additionalProperties: false,
               },
             },
-          ],
-          tool_choice: { type: "function", function: { name: "score_communication" } },
-        }),
-      }
-    );
+          },
+        ],
+        tool_choice: { type: "function", function: { name: "score_communication" } },
+      }),
+    });
 
     if (!response.ok) {
       if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Trop de requêtes. Réessayez dans quelques secondes." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "Trop de requêtes IA. Réessayez dans quelques secondes." }), {
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
       if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "Crédits IA épuisés. Ajoutez des crédits dans les paramètres." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "Crédits IA épuisés." }), {
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
       const errText = await response.text();
       console.error("AI gateway error:", response.status, errText);
       throw new Error(`AI gateway error: ${response.status}`);
     }
 
-    const data = await response.json();
-    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
-    
+    const aiData = await response.json();
+    const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
+
     if (!toolCall?.function?.arguments) {
       throw new Error("No structured response from AI");
     }
 
     const scoring = JSON.parse(toolCall.function.arguments);
 
+    // Save to database
+    const { error: insertError } = await supabase.from("communication_scores").insert({
+      user_id: userId,
+      sdd_numero: sddNumero,
+      sdd_titre: sddTitre,
+      type_station: typeStation,
+      transcription: transcription.slice(0, 5000),
+      empathie_score: Math.min(10, Math.max(0, Math.round(scoring.empathie_score))),
+      empathie_commentaire: scoring.empathie_commentaire || "",
+      clarte_score: Math.min(10, Math.max(0, Math.round(scoring.clarte_score))),
+      clarte_commentaire: scoring.clarte_commentaire || "",
+      structure_score: Math.min(10, Math.max(0, Math.round(scoring.structure_score))),
+      structure_commentaire: scoring.structure_commentaire || "",
+      total_score: Math.min(30, Math.max(0, Math.round(scoring.total_score))),
+      commentaire_global: scoring.commentaire_global || "",
+      suggestions: (scoring.suggestions || []).slice(0, 8),
+    });
+
+    if (insertError) {
+      console.error("Insert error:", insertError);
+    }
+
     return new Response(JSON.stringify(scoring), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
+    const corsHeaders = getCorsHeaders(req);
     console.error("score-communication error:", e);
     return new Response(
       JSON.stringify({ error: e instanceof Error ? e.message : "Erreur inconnue" }),

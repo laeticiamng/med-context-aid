@@ -3,10 +3,34 @@ import { db, MedFiche, ListeningSession } from './db';
 import type { FicheSDD, TrainingSession } from './ecos-types';
 
 const BATCH_SIZE = 50;
+const PAGE_SIZE = 1000;
 
 /** Generate a UUID v4 */
 function uuid(): string {
   return crypto.randomUUID();
+}
+
+/** Fetch all rows from a table with pagination to avoid the 1000-row default limit */
+async function fetchAllRows<T = any>(
+  table: string,
+  filters: { column: string; value: string }[],
+  selectColumns = '*',
+): Promise<T[]> {
+  const allRows: T[] = [];
+  let from = 0;
+  while (true) {
+    let query = (supabase as any).from(table).select(selectColumns).range(from, from + PAGE_SIZE - 1);
+    for (const f of filters) {
+      query = query.eq(f.column, f.value);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    if (!data || data.length === 0) break;
+    allRows.push(...data);
+    if (data.length < PAGE_SIZE) break;
+    from += PAGE_SIZE;
+  }
+  return allRows;
 }
 
 /** Upsert rows in batches of BATCH_SIZE */
@@ -45,11 +69,7 @@ async function syncFiches(userId: string): Promise<{ pushed: number; pulled: num
   await ensureSyncIds();
   const local = await db.fiches.toArray();
 
-  const { data: remote, error } = await supabase
-    .from('user_fiches')
-    .select('*')
-    .eq('user_id', userId);
-  if (error) throw error;
+  const remote = await fetchAllRows('user_fiches', [{ column: 'user_id', value: userId }]);
 
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(f => f.syncId).map(f => [f.syncId!, f]));
@@ -117,11 +137,7 @@ async function syncFiches(userId: string): Promise<{ pushed: number; pulled: num
 async function syncSessions(userId: string): Promise<{ pushed: number; pulled: number }> {
   const local = await db.sessions.toArray();
 
-  const { data: remote, error } = await supabase
-    .from('user_sessions')
-    .select('*')
-    .eq('user_id', userId);
-  if (error) throw error;
+  const remote = await fetchAllRows('user_sessions', [{ column: 'user_id', value: userId }]);
 
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(s => s.syncId).map(s => [s.syncId!, s]));
@@ -171,11 +187,7 @@ async function syncSddProgress(userId: string): Promise<{ pushed: number; pulled
     s.statutRevision !== 'non_vue' || s.notesPersonnelles || s.favori || (s.scoresMoyens?.length > 0)
   );
 
-  const { data: remote, error } = await supabase
-    .from('user_sdd_progress')
-    .select('*')
-    .eq('user_id', userId);
-  if (error) throw error;
+  const remote = await fetchAllRows('user_sdd_progress', [{ column: 'user_id', value: userId }]);
 
   const remoteMap = new Map((remote || []).map(r => [r.sdd_numero, r]));
 
@@ -237,11 +249,7 @@ async function syncSddProgress(userId: string): Promise<{ pushed: number; pulled
 async function syncTrainingSessions(userId: string): Promise<{ pushed: number; pulled: number }> {
   const local = await db.trainingSessions.toArray();
 
-  const { data: remote, error } = await supabase
-    .from('user_training_sessions')
-    .select('*')
-    .eq('user_id', userId);
-  if (error) throw error;
+  const remote = await fetchAllRows('user_training_sessions', [{ column: 'user_id', value: userId }]);
 
   const remoteMap = new Map((remote || []).map(r => [r.sync_id, r]));
   const localMap = new Map(local.filter(t => (t as any).syncId).map(t => [(t as any).syncId!, t]));

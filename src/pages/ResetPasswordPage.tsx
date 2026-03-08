@@ -29,10 +29,19 @@ export default function ResetPasswordPage() {
     return () => subscription.unsubscribe();
   }, []);
 
+  const validatePassword = (pw: string): string | null => {
+    if (pw.length < 8) return 'Le mot de passe doit contenir au moins 8 caractères';
+    if (!/[A-Z]/.test(pw)) return 'Le mot de passe doit contenir au moins une majuscule';
+    if (!/[a-z]/.test(pw)) return 'Le mot de passe doit contenir au moins une minuscule';
+    if (!/[0-9]/.test(pw)) return 'Le mot de passe doit contenir au moins un chiffre';
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
-      toast.error('Le mot de passe doit contenir au moins 6 caractères');
+    const pwError = validatePassword(password);
+    if (pwError) {
+      toast.error(pwError);
       return;
     }
     if (password !== confirm) {
