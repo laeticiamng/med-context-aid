@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://med-context-ear.lovable.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/auth</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/contact</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/mentions-legales</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/cgu</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/confidentialite</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/1-constipation</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/2-diarrhee</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/3-distension-abdominale</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/4-douleur-abdominale</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/5-douleur-anale</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/6-hepatomegalie</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/7-incontinence-fecale</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/8-masse-abdominale</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/9-masse-tumefaction-parietale</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/10-melaena-rectorragies</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/11-vomissements</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/12-nausees</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/44-hyperthermie-fievre</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/56-douleur-thoracique</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/76-cephalee</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/162-dyspnee</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/178-demande-explication-patient</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/247-prescription-examen-complementaire</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://med-context-ear.lovable.app/sdd/291-douleur-chronique</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>
