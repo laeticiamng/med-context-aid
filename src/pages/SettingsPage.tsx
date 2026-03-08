@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const THEME_PREVIEW_COLORS: Record<ThemeName, { bg: string; fg: string; card: string; border: string; primary: string; primaryFg: string; muted: string }> = {
+  medical: { bg: '#f7f9fc', fg: '#1a2d4a', card: '#ffffff', border: '#dce4ed', primary: '#2a6fc7', primaryFg: '#ffffff', muted: '#7b8ca3' },
   auto: { bg: '#f5f5f5', fg: '#1a1a2e', card: '#ffffff', border: '#e2e8f0', primary: '#4a90d9', primaryFg: '#ffffff', muted: '#94a3b8' },
   standard: { bg: '#ffffff', fg: '#0a1628', card: '#ffffff', border: '#e2e8f0', primary: '#1a1a2e', primaryFg: '#f0f4f8', muted: '#94a3b8' },
   dark: { bg: '#191b1f', fg: '#dfe3ea', card: '#21242a', border: '#2d3039', primary: '#5b8dd9', primaryFg: '#191b1f', muted: '#6b7280' },
@@ -36,7 +37,7 @@ export default function SettingsPage() {
   const { user, signOut, syncStatus, syncProgress, lastSyncedAt, triggerSync } = useAuth();
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
-  const [theme, setTheme] = useState<ThemeName>('glasses');
+  const [theme, setTheme] = useState<ThemeName>('medical');
   const [lang, setLang] = useState('fr-FR');
   const [resetOpen, setResetOpen] = useState(false);
   const [ficheCount, setFicheCount] = useState(0);
