@@ -288,7 +288,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features — glassmorphism cards */}
-      <section className="py-20 px-6">
+      <ParallaxSection className="py-20 px-6" offset={30}>
         <div className="mx-auto max-w-4xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-14">
             <span className="inline-flex items-center gap-1.5 rounded-full glass-card px-3 py-1 text-xs font-semibold text-primary mb-4">
