@@ -321,7 +321,7 @@ export default function LandingPage() {
               Commencer gratuitement <ArrowRight className="h-4 w-4" />
             </Button>
             <Button size="lg" variant="outline" onClick={() => { trackEvent('cta_click_hero_sdd'); navigate('/sdd'); }} className="gap-2 text-base px-8 glass-card">
-              <BookOpen className="h-4 w-4" /> Explorer les SDD
+              <BookOpen className="h-4 w-4" /> Voir les 356 situations
             </Button>
           </motion.div>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.3 }} className="mt-4 text-sm text-muted-foreground">
