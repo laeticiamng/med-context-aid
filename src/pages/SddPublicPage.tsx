@@ -167,7 +167,7 @@ export default function SddPublicPage() {
           <nav className="text-xs text-muted-foreground mb-6 flex items-center gap-1 flex-wrap">
             <Link to="/" className="hover:text-foreground">Accueil</Link>
             <span>/</span>
-            <span>SDD</span>
+            <Link to="/sdd" className="hover:text-foreground">SDD</Link>
             <span>/</span>
             <span className="text-foreground font-medium">n°{numero}</span>
           </nav>
