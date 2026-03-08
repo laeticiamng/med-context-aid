@@ -101,13 +101,13 @@ const stats = [
 ];
 
 const competitors = [
-  { feature: '356 SDD R2C couvertes', medcontext: true, anki: false, ecni: false, prepEcos: false },
-  { feature: 'Fiches structurées par SDD', medcontext: true, anki: false, ecni: true, prepEcos: false },
+  { feature: '356 situations couvertes', medcontext: true, anki: false, ecni: false, prepEcos: false },
+  { feature: 'Fiches structurées par situation', medcontext: true, anki: false, ecni: true, prepEcos: false },
   { feature: 'Scoring IA communication', medcontext: true, anki: false, ecni: false, prepEcos: false },
-  { feature: 'Répétition espacée scientifique', medcontext: true, anki: true, ecni: false, prepEcos: false },
+  { feature: 'Révisions planifiées automatiquement', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Entraînement ECOS simulé', medcontext: true, anki: false, ecni: false, prepEcos: true },
-  { feature: 'Mode hors-ligne (PWA)', medcontext: true, anki: true, ecni: false, prepEcos: false },
-  { feature: 'Gratuit (pages publiques sans inscription)', medcontext: true, anki: true, ecni: false, prepEcos: false },
+  { feature: 'Fonctionne hors-ligne', medcontext: true, anki: true, ecni: false, prepEcos: false },
+  { feature: 'Gratuit sans inscription', medcontext: true, anki: true, ecni: false, prepEcos: false },
   { feature: 'Gamification (streaks, badges)', medcontext: true, anki: false, ecni: false, prepEcos: false },
 ];
 
