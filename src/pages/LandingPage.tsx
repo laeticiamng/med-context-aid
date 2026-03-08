@@ -218,6 +218,7 @@ export default function LandingPage() {
 
       {/* Hero — 21st.dev inspired mesh gradient */}
       <header className="hero-mesh relative flex flex-col items-center justify-center px-6 pt-24 pb-20 text-center">
+        <ParticleField />
         <div className="relative z-10">
           {/* Badge */}
           <motion.div
