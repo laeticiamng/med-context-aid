@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function CguPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <Helmet>
+        <title>Conditions Générales d'Utilisation — MedContext</title>
+        <meta name="description" content="CGU de MedContext. Conditions d'utilisation de la plateforme de préparation aux ECOS." />
+      </Helmet>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur px-4 py-3">
         <div className="mx-auto max-w-3xl flex items-center gap-3">
           <Link to="/"><Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button></Link>
