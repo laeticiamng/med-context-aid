@@ -421,7 +421,7 @@ export default function LandingPage() {
                   onClick={() => trackEvent('cta_click_popular_sdd', `/sdd/${s.numero}`)}
                   className="group block rounded-2xl border border-border bg-card p-5 hover:glow-border hover:border-primary/30 transition-all duration-300"
                 >
-                  <span className="text-xs font-mono gradient-text font-bold">N°{s.numero}</span>
+                  <span className="text-xs font-mono gradient-text font-bold">N°s.numero}</span>
                   <p className="font-semibold text-sm mt-1.5 group-hover:text-primary transition-colors">{s.titre}</p>
                 </Link>
               </motion.div>
@@ -429,7 +429,7 @@ export default function LandingPage() {
           </div>
           <div className="text-center mt-8">
             <Link to="/sdd" onClick={() => trackEvent('cta_click_sdd_hub')} className="text-sm text-primary font-semibold hover:underline inline-flex items-center gap-1">
-              Voir les 356 SDD <ArrowRight className="h-3.5 w-3.5" />
+              Voir les 356 Ssituations<ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
