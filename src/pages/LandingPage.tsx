@@ -12,6 +12,7 @@ import { OFFICIAL_SDD_LIST } from '@/lib/sdd-official-list';
 import { generateSddPath } from './SddPublicPage';
 import { checkClientRateLimit } from '@/lib/rate-limit';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
+import { ParticleField } from '@/components/ParticleField';
 
 /* ── ECOS Countdown Banner ── */
 const NEXT_ECOS_DATE = new Date('2026-06-16T08:00:00+02:00');
