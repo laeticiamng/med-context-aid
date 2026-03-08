@@ -231,10 +231,10 @@ export default function ListenPage() {
         <div className="flex flex-col items-center gap-1">
           <ToggleGroup type="single" value={matchSource} onValueChange={v => v && setMatchSource(v as MatchSource)} className="self-center">
             <ToggleGroupItem value="fiches" className="text-xs px-3 h-7">Mes fiches</ToggleGroupItem>
-            <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">356 situations</ToggleGroupItem>
+            <ToggleGroupItem value="ecos" className="text-xs px-3 h-7">356 situationsuations</ToggleGroupItem>
             <ToggleGroupItem value="both" className="text-xs px-3 h-7">Tout</ToggleGroupItem>
           </ToggleGroup>
-          <p className="text-[10px] text-muted-foreground">Source de recherche : vos fiches personnelles, les 356 SDD officielles, ou les deux</p>
+          <p className="text-[10px] text-muted-foreground">Source de recherche : vos fiches personnelles, lsituations356 SDD officielles, ou les deux</p>
         </div>
         {currentMatch ? (
           <div className="space-y-2">
