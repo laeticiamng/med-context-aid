@@ -112,8 +112,8 @@ function SddLoadingSkeleton() {
       <div className="flex flex-col items-center justify-center flex-1 gap-4 px-4">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <div className="text-center space-y-1">
-          <p className="text-sm font-medium">Chargement des 356 SDD…</p>
-          <p className="text-xs text-muted-foreground">Initialisation de la base de données ECOS</p>
+          <p className="text-sm font-medium">Chargement des 356 situations…</p>
+          <p className="text-xs text-muted-foreground">Initialisation de la base de données</p>
         </div>
         <div className="w-full max-w-sm space-y-2 mt-4">
           {Array.from({ length: 5 }).map((_, i) => (
