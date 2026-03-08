@@ -54,12 +54,12 @@ export default function EcosPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col flex-1 min-h-0">
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 pt-3">
           <h1 className="text-lg font-bold mb-2">🎓 ECOS</h1>
-          <TabsList className="w-full">
-            <TabsTrigger value="base" className="flex-1 text-xs">Base SDD</TabsTrigger>
-            <TabsTrigger value="entrainement" className="flex-1 text-xs">S'entraîner</TabsTrigger>
-            <TabsTrigger value="gamification" className="flex-1 text-xs">Progression</TabsTrigger>
-            <TabsTrigger value="dashboard" className="flex-1 text-xs">Dashboard</TabsTrigger>
-            <TabsTrigger value="historique" className="flex-1 text-xs">Historique</TabsTrigger>
+          <TabsList className="w-full overflow-x-auto scrollbar-none">
+            <TabsTrigger value="base" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Base SDD</TabsTrigger>
+            <TabsTrigger value="entrainement" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">S'entraîner</TabsTrigger>
+            <TabsTrigger value="gamification" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Progression</TabsTrigger>
+            <TabsTrigger value="dashboard" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Dashboard</TabsTrigger>
+            <TabsTrigger value="historique" className="flex-1 text-[11px] sm:text-xs min-w-0 px-2">Historique</TabsTrigger>
           </TabsList>
         </div>
 
