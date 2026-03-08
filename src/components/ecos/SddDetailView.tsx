@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FicheSDD, getFamilleColor, getTombabiliteLabel, FAMILLES_SDD } from '@/lib/ecos-types';
 import { COMPETENCES_GENERIQUES } from '@/lib/r2c-competences';
@@ -37,6 +37,17 @@ export function SddDetailView({ sdd, onBack }: Props) {
   const [notesOpen, setNotesOpen] = useState(false);
   const [enriching, setEnriching] = useState(false);
   const [showRangB, setShowRangB] = useState(true);
+  const notesRef = useRef(notes);
+  notesRef.current = notes;
+
+  // Save notes on unmount to prevent data loss
+  useEffect(() => {
+    return () => {
+      if (sdd.id && notesRef.current !== (sdd.notesPersonnelles || '')) {
+        db.fichesSDD.update(sdd.id, { notesPersonnelles: notesRef.current });
+      }
+    };
+  }, [sdd.id, sdd.notesPersonnelles]);
 
   const enrichWithAI = async (retryCount = 0) => {
     if (!sdd.id) return;

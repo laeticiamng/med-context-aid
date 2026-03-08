@@ -182,7 +182,7 @@ function SddExplorer({ fichesSDD, initialSddNumero, domainFilter, onClearDomainF
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input className="pl-9" placeholder="N°, titre, tag, spécialité..." value={search} onChange={e => setSearch(e.target.value)} />
             {search && (
-              <button className="absolute right-3 top-1/2 -translate-y-1/2" onClick={() => setSearch('')}>
+              <button className="absolute right-3 top-1/2 -translate-y-1/2" onClick={() => setSearch('')} aria-label="Effacer la recherche">
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
             )}
