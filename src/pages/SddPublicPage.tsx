@@ -127,18 +127,18 @@ export default function SddPublicPage() {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href={`https://medcontext.lovable.app/sdd/${numero}-${slugify(official.titre)}`} />
+        <link rel="canonical" href={`https://med-context-ear.lovable.app/sdd/${numero}-${slugify(official.titre)}`} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDesc} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://medcontext.lovable.app/sdd/${numero}-${slugify(official.titre)}`} />
+        <meta property="og:url" content={`https://med-context-ear.lovable.app/sdd/${numero}-${slugify(official.titre)}`} />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "MedicalWebPage",
           "name": `SDD ${numero} — ${official.titre}`,
           "description": pageDesc,
-          "url": `https://medcontext.lovable.app/sdd/${numero}-${slugify(official.titre)}`,
-          "isPartOf": { "@type": "WebSite", "name": "MedContext", "url": "https://medcontext.lovable.app/" },
+          "url": `https://med-context-ear.lovable.app/sdd/${numero}-${slugify(official.titre)}`,
+          "isPartOf": { "@type": "WebSite", "name": "MedContext", "url": "https://med-context-ear.lovable.app/" },
           "about": {
             "@type": "MedicalCondition",
             "name": official.titre,
@@ -167,7 +167,7 @@ export default function SddPublicPage() {
           <nav className="text-xs text-muted-foreground mb-6 flex items-center gap-1 flex-wrap">
             <Link to="/" className="hover:text-foreground">Accueil</Link>
             <span>/</span>
-            <span>SDD</span>
+            <Link to="/sdd" className="hover:text-foreground">SDD</Link>
             <span>/</span>
             <span className="text-foreground font-medium">n°{numero}</span>
           </nav>
@@ -332,8 +332,8 @@ export default function SddPublicPage() {
           <div className="flex items-center justify-center gap-4">
             <Link to="/sdd" className="hover:text-foreground transition-colors">Toutes les SDD</Link>
             <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
-            <a href="https://twitter.com/medcontext" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Twitter</a>
-            <a href="https://discord.gg/medcontext" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Discord</a>
+            <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+            <Link to="/mentions-legales" className="hover:text-foreground transition-colors">Mentions légales</Link>
           </div>
         </footer>
       </div>

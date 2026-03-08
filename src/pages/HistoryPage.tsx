@@ -80,10 +80,12 @@ export default function HistoryPage() {
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-2">
           {sessions.length === 0 && (
-            <div className="text-center py-12 space-y-2">
+            <div className="text-center py-12 space-y-3">
               <Clock className="h-10 w-10 mx-auto text-muted-foreground" />
-              <p className="text-muted-foreground">Aucune session enregistrée</p>
-              <p className="text-xs text-muted-foreground">Les sessions d'écoute apparaîtront ici</p>
+              <p className="font-medium">Aucune session enregistrée</p>
+              <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+                Quand vous utiliserez le mode écoute ou le téléprompteur, vos sessions seront enregistrées ici avec la transcription et les fiches consultées.
+              </p>
             </div>
           )}
           {sessions.map(s => (
