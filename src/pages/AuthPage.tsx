@@ -182,7 +182,14 @@ export default function AuthPage() {
                 />
               </div>
               {mode === 'signup' && (
-                <p className="text-xs text-muted-foreground">Min. 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre</p>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Min. 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    En vous inscrivant, vous acceptez les{' '}
+                    <Link to="/cgu" className="text-primary hover:underline" target="_blank">CGU</Link>{' '}et la{' '}
+                    <Link to="/confidentialite" className="text-primary hover:underline" target="_blank">politique de confidentialité</Link>.
+                  </p>
+                </div>
               )}
             </div>
             {mode === 'login' && (

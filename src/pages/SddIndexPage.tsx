@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { OFFICIAL_SDD_LIST } from '@/lib/sdd-official-list';
@@ -6,7 +6,7 @@ import { FAMILLES_SDD } from '@/lib/ecos-types';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Search, GraduationCap } from 'lucide-react';
+import { ArrowLeft, Search, GraduationCap, ArrowUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { generateSddPath } from './SddPublicPage';
 import { trackEvent } from '@/hooks/use-analytics';
@@ -21,6 +21,13 @@ const FAMILLE_LABELS: Record<string, string> = {
 
 export default function SddIndexPage() {
   const [search, setSearch] = useState('');
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 400);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const grouped = useMemo(() => {
     const q = search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -113,6 +120,16 @@ export default function SddIndexPage() {
               );
             })}
           </div>
+
+          {showTop && (
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="fixed bottom-6 right-6 z-50 h-10 w-10 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors"
+              aria-label="Retour en haut"
+            >
+              <ArrowUp className="h-5 w-5" />
+            </button>
+          )}
         </div>
 
         <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground space-y-2">

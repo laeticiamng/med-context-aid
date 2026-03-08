@@ -1,4 +1,5 @@
 import { useState } from 'react';
+
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { ArrowLeft, Send, Check, Mail, MessageSquare } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { trackEvent } from '@/hooks/use-analytics';
+import { checkClientRateLimit } from '@/lib/rate-limit';
 import { motion } from 'framer-motion';
 
 export default function ContactPage() {
@@ -40,6 +42,10 @@ export default function ContactPage() {
     }
     if (subject.trim().length > 200) {
       toast.error('Sujet trop long (max 200 caractères)');
+      return;
+    }
+    if (!checkClientRateLimit('contact_form', 3, 300_000)) {
+      toast.error('Trop de tentatives. Réessayez dans quelques minutes.');
       return;
     }
 
