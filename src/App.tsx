@@ -26,6 +26,7 @@ import SddIndexPage from "./pages/SddIndexPage";
 import MentionsLegalesPage from "./pages/MentionsLegalesPage";
 import CguPage from "./pages/CguPage";
 import ConfidentialitePage from "./pages/ConfidentialitePage";
+import ContactPage from "./pages/ContactPage";
 import { Loader2 } from 'lucide-react';
 import { usePageviewTracker } from './hooks/use-analytics';
 import { RetentionAlert } from './components/RetentionAlert';
