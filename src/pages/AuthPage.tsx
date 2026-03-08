@@ -174,12 +174,12 @@ export default function AuthPage() {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
-                  minLength={6}
+                  minLength={8}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 />
               </div>
               {mode === 'signup' && (
-                <p className="text-xs text-muted-foreground">6 caractères minimum</p>
+                <p className="text-xs text-muted-foreground">Min. 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre</p>
               )}
             </div>
             {mode === 'login' && (
