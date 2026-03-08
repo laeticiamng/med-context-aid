@@ -421,7 +421,7 @@ export default function LandingPage() {
                   onClick={() => trackEvent('cta_click_popular_sdd', `/sdd/${s.numero}`)}
                   className="group block rounded-2xl border border-border bg-card p-5 hover:glow-border hover:border-primary/30 transition-all duration-300"
                 >
-                  <span className="text-xs font-mono gradient-text font-bold">N°.numero}</span>
+                  <span className="text-xs font-mono gradient-text font-bold">N°{s.numero}</span>
                   <p className="font-semibold text-sm mt-1.5 group-hover:text-primary transition-colors">{s.titre}</p>
                 </Link>
               </motion.div>
