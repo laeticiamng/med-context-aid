@@ -56,7 +56,7 @@ const steps: Step[] = [
   {
     icon: <FileText className="h-8 w-8" />,
     title: 'Vos fiches personnelles',
-    description: 'Créez, importez et organisez vos propres fiches médicales. Elles sont indexées automatiquement pour la recherche vocale et manuelle.',
+    description: 'Créez, importez et organisez vos propres fiches médicales. Elles sont indexées automatiquement pour la recherche.',
     hint: '📝 Accessible via le bouton "Plus" dans la barre en bas',
   },
 ];
