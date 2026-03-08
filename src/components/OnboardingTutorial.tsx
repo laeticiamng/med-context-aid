@@ -27,7 +27,7 @@ const steps: Step[] = [
     icon: <Mic className="h-8 w-8" />,
     title: 'Écoute contextuelle',
     description: 'Appuyez sur le bouton microphone pour démarrer l\'écoute. MedContext transcrit la parole en temps réel et détecte automatiquement le sujet médical abordé.',
-    hint: '🎤 Le bouton microphone en bas à droite',
+    hint: '🎤 Le bouton microphone au centre, en bas de l’écran',
   },
   {
     icon: <Search className="h-8 w-8" />,
@@ -131,7 +131,12 @@ export function OnboardingTutorial() {
             {/* Close — hidden on first step (disclaimer must be acknowledged) */}
             <div className="flex justify-end p-3 pb-0">
               {!isFirst && (
-                <button onClick={complete} className="text-muted-foreground hover:text-foreground transition-colors">
+                <button
+                  type="button"
+                  onClick={complete}
+                  aria-label="Fermer le tutoriel"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
                   <X className="h-5 w-5" />
                 </button>
               )}
