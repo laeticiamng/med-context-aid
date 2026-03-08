@@ -33,6 +33,10 @@ export default function AuthPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) return;
+    if (!checkClientRateLimit('auth_submit', 5, 60_000)) {
+      toast.error('Trop de tentatives. Réessayez dans 1 minute.');
+      return;
+    }
     setSubmitting(true);
 
     try {

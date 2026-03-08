@@ -148,6 +148,10 @@ function EmailCapture() {
       toast.error('Adresse email invalide');
       return;
     }
+    if (!checkClientRateLimit('email_lead', 3, 300_000)) {
+      toast.error('Trop de tentatives. Réessayez dans quelques minutes.');
+      return;
+    }
     setLoading(true);
     try {
       await supabase.from('email_leads').insert({ email: trimmed, source: 'landing_cta' });
