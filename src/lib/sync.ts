@@ -187,11 +187,7 @@ async function syncSddProgress(userId: string): Promise<{ pushed: number; pulled
     s.statutRevision !== 'non_vue' || s.notesPersonnelles || s.favori || (s.scoresMoyens?.length > 0)
   );
 
-  const { data: remote, error } = await supabase
-    .from('user_sdd_progress')
-    .select('*')
-    .eq('user_id', userId);
-  if (error) throw error;
+  const remote = await fetchAllRows('user_sdd_progress', [{ column: 'user_id', value: userId }]);
 
   const remoteMap = new Map((remote || []).map(r => [r.sdd_numero, r]));
 
