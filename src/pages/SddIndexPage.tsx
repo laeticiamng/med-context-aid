@@ -6,7 +6,7 @@ import { FAMILLES_SDD } from '@/lib/ecos-types';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Search, GraduationCap } from 'lucide-react';
+import { ArrowLeft, Search, GraduationCap, ArrowUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { generateSddPath } from './SddPublicPage';
 import { trackEvent } from '@/hooks/use-analytics';
