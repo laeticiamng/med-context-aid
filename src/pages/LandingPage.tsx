@@ -325,7 +325,7 @@ export default function LandingPage() {
             ))}
           </motion.div>
         </div>
-      </section>
+      </ParallaxSection>
 
       {/* How it works */}
       <section className="hero-mesh border-t border-border py-20 px-6">
