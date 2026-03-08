@@ -194,7 +194,7 @@ export default function HistoryPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Effacer tout l'historique ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Toutes les sessions seront supprimées définitivement.
+              {sessions.length} session{sessions.length > 1 ? 's' : ''} sera{sessions.length > 1 ? 'ont' : ''} supprimée{sessions.length > 1 ? 's' : ''} définitivement.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -21,7 +21,7 @@ interface Props {
 
 export function FicheForm({ fiche, open, onClose, categories }: Props) {
   const [titre, setTitre] = useState(fiche?.titre ?? '');
-  const [categorie, setCategorie] = useState(fiche?.categorie ?? '');
+  const [categorie, setCategorie] = useState(fiche?.categorie ?? (categories.length === 0 ? '__new__' : ''));
   const [newCat, setNewCat] = useState('');
   const [tags, setTags] = useState<string[]>(fiche?.tags ?? []);
   const [tagInput, setTagInput] = useState('');
