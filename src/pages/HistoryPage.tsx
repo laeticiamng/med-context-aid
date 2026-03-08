@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, ListeningSession } from '@/lib/db';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -66,6 +67,7 @@ export default function HistoryPage() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
+      <Helmet><title>Historique — MedContext</title></Helmet>
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-bold">Historique</h1>

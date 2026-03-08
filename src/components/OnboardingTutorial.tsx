@@ -27,7 +27,7 @@ const steps: Step[] = [
     icon: <Mic className="h-8 w-8" />,
     title: 'Écoute contextuelle',
     description: 'Appuyez sur le bouton microphone pour démarrer l\'écoute. MedContext transcrit la parole en temps réel et détecte automatiquement le sujet médical abordé.',
-    hint: '🎤 Le bouton vert en bas à droite',
+    hint: '🎤 Le bouton microphone en bas à droite',
   },
   {
     icon: <Search className="h-8 w-8" />,

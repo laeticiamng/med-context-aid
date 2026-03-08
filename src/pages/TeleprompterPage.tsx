@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import { db, MedFiche } from '@/lib/db';
 import { FicheSDD, getFamilleColor } from '@/lib/ecos-types';
@@ -199,6 +200,7 @@ export default function TeleprompterPage() {
   if (!selectedContent) {
     return (
       <div className="flex flex-col flex-1 min-h-0">
+        <Helmet><title>Téléprompteur — MedContext</title></Helmet>
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3 space-y-3">
           <h1 className="text-lg font-bold">Téléprompteur</h1>
           <p className="text-xs text-muted-foreground -mt-1">Choisissez une fiche ou SDD à lire en mode défilant, comme un prompteur TV.</p>

@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, MedFiche } from '@/lib/db';
 import { rebuildIndexForFiche, rebuildAllIndices } from '@/lib/indexing';
@@ -141,6 +142,7 @@ export default function FichesPage() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
+      <Helmet><title>Fiches — MedContext</title></Helmet>
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3 space-y-3">
         <div className="flex items-center justify-between">
