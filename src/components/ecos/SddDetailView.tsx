@@ -77,7 +77,8 @@ export function SddDetailView({ sdd, onBack }: Props) {
     if (!sdd.id) return;
     const revisions = [...sdd.datesDernieresRevisions, new Date().toISOString()];
     await db.fichesSDD.update(sdd.id, { statutRevision: statut, datesDernieresRevisions: revisions });
-    toast.success(`Statut → ${statut.replace('_', ' ')}`);
+    const labels: Record<string, string> = { non_vue: 'Non vue', en_cours: 'En cours', maitrisee: 'Maîtrisée' };
+    toast.success(`Statut → ${labels[statut] || statut}`);
   };
 
   const saveNotes = async () => {
