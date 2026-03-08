@@ -53,11 +53,11 @@ export function SddDetailView({ sdd, onBack }: Props) {
       onBack();
     } catch (e: any) {
       if (retryCount < MAX_RETRIES) {
-        toast.warning(`Tentative ${retryCount + 1}/${MAX_RETRIES} échouée, nouvelle tentative...`);
+        toast.warning(`Enrichissement en cours, nouvelle tentative…`);
         setEnriching(false);
         return enrichWithAI(retryCount + 1);
       }
-      toast.error(`Échec après ${MAX_RETRIES + 1} tentatives : ${e.message || 'Erreur inconnue'}. Vérifiez votre connexion et réessayez.`);
+      toast.error(`L'enrichissement n'a pas abouti. Vérifiez votre connexion et réessayez.`);
     } finally {
       setEnriching(false);
     }
