@@ -89,7 +89,7 @@ function AppShell() {
             <Route path="/ecos" element={<ProtectedRoute><EcosPage /></ProtectedRoute>} />
             <Route path="/historique" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
             <Route path="/parametres" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-            <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
+            <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
             <Route path="/settings" element={<Navigate to="/parametres" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
