@@ -132,6 +132,14 @@ const fadeUp = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.1, duration: 0.5, ease: 'easeOut' as const } }),
 };
 
+const blurReveal = {
+  hidden: { opacity: 0, y: 30, filter: 'blur(12px)', scale: 0.95 },
+  visible: (i: number) => ({
+    opacity: 1, y: 0, filter: 'blur(0px)', scale: 1,
+    transition: { delay: 0.15 + i * 0.12, duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+  }),
+};
+
 const CellIcon = ({ value }: { value: boolean }) =>
   value ? <Check className="h-5 w-5 text-primary mx-auto" /> : <X className="h-5 w-5 text-muted-foreground/40 mx-auto" />;
 
@@ -276,16 +284,18 @@ export default function LandingPage() {
               <span className="gradient-text">réussir les ECOS</span>
             </h2>
           </motion.div>
-          <div className="grid gap-6 sm:grid-cols-2">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+            className="grid gap-6 sm:grid-cols-2"
+          >
             {features.map((f, i) => (
               <motion.div
                 key={f.title}
                 custom={i}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="group relative flex gap-4 rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300"
+                variants={blurReveal}
+                className="group relative flex gap-4 rounded-2xl border border-border bg-card p-6 hover:glow-border transition-all duration-300 will-change-[transform,opacity,filter]"
               >
                 {/* Gradient background on hover */}
                 <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${f.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
@@ -298,7 +308,7 @@ export default function LandingPage() {
                 </div>
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
