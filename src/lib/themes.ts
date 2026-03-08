@@ -1,6 +1,7 @@
-export type ThemeName = 'glasses' | 'clinique' | 'standard' | 'auto' | 'dark';
+export type ThemeName = 'medical' | 'glasses' | 'clinique' | 'standard' | 'auto' | 'dark';
 
 export const THEMES: { id: ThemeName; label: string; className: string }[] = [
+  { id: 'medical', label: 'Médical', className: 'theme-medical' },
   { id: 'auto', label: 'Auto (système)', className: '' },
   { id: 'standard', label: 'Standard', className: '' },
   { id: 'dark', label: 'Sombre Pro', className: 'theme-dark' },

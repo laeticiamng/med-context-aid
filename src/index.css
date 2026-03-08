@@ -52,6 +52,44 @@
     --mc-glow-spread: 217 91% 60% / 0.15;
   }
 
+  /* Médical — blanc, bleu marine, accents cyan. Thème par défaut. */
+  .theme-medical {
+    --background: 210 33% 98%;
+    --foreground: 215 50% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 50% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 50% 15%;
+    --primary: 210 80% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 195 60% 94%;
+    --secondary-foreground: 210 80% 30%;
+    --muted: 210 20% 95%;
+    --muted-foreground: 215 15% 45%;
+    --accent: 185 60% 92%;
+    --accent-foreground: 210 80% 30%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 20% 90%;
+    --input: 210 20% 90%;
+    --ring: 210 80% 42%;
+
+    --mc-glow: 185 80% 45%;
+    --mc-glow-dim: 185 60% 35%;
+    --mc-surface: 210 33% 97%;
+    --mc-tab-active: 210 80% 42%;
+    --mc-tab-inactive: 215 15% 55%;
+    --mc-confidence-high: 160 70% 40%;
+    --mc-confidence-mid: 38 90% 48%;
+    --mc-confidence-low: 0 72% 51%;
+
+    --mc-gradient-from: 210 80% 42%;
+    --mc-gradient-to: 185 80% 45%;
+    --mc-glass: 0 0% 100% / 0.7;
+    --mc-glass-border: 210 80% 42% / 0.1;
+    --mc-glow-spread: 185 80% 45% / 0.12;
+  }
+
   /* Sombre Pro — dark neutral, professional */
   .theme-dark {
     --background: 224 10% 10%;

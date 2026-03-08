@@ -85,7 +85,7 @@ function AppShell() {
 
 const App = () => {
   useEffect(() => {
-    getSetting('theme').then(t => applyTheme((t as any) || 'glasses'));
+    getSetting('theme').then(t => applyTheme((t as any) || 'medical'));
   }, []);
 
   return (
