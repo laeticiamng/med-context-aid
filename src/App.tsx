@@ -53,6 +53,15 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
+  const { isAdmin, loading: adminLoading } = useIsAdmin();
+  if (authLoading || adminLoading) return <PageLoader />;
+  if (!user) return <Navigate to="/auth" replace />;
+  if (!isAdmin) return <Navigate to="/ecoute" replace />;
+  return <>{children}</>;
+}
+
 function AppShell() {
   usePageviewTracker();
   const location = useLocation();
