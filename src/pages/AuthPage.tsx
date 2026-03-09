@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -108,7 +109,15 @@ export default function AuthPage() {
     }
   };
 
+  const pageTitle = mode === 'signup' ? 'Créer un compte — MedContext' : 'Connexion — MedContext';
+
   return (
+    <>
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content="Connectez-vous ou créez un compte MedContext pour accéder à vos révisions ECOS, fiches personnalisées et scoring IA." />
+        <meta name="robots" content="noindex" />
+      </Helmet>
     <div className="flex items-center justify-center min-h-screen px-4 bg-background">
       <Card className="w-full max-w-sm">
         <motion.div
@@ -223,5 +232,6 @@ export default function AuthPage() {
         </form>
       </Card>
     </div>
+    </>
   );
 }
