@@ -65,10 +65,16 @@ export default function CguPage() {
           de toute modification substantielle.
         </p>
 
-        <h2>8. Droit applicable</h2>
+        <h2>8. Éditeur</h2>
+        <p>
+          MedContext est édité par EMOTIONSCARE SASU — SIREN 944 505 445 — 80000 Amiens, France.<br />
+          Contact : <a href="mailto:contact@emotionscare.com">contact@emotionscare.com</a>
+        </p>
+
+        <h2>9. Droit applicable</h2>
         <p>
           Les présentes CGU sont soumises au droit français. Tout litige sera porté devant
-          les tribunaux compétents.
+          les tribunaux compétents du ressort du siège social de l'éditeur.
         </p>
       </main>
       <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted-foreground space-y-2">

@@ -81,7 +81,7 @@ export default function ConfidentialitePage() {
         </ul>
         <p>
           Pour exercer vos droits, contactez-nous à{' '}
-          <a href="mailto:contact@medcontext.fr">contact@medcontext.fr</a>.
+          <a href="mailto:contact@emotionscare.com">contact@emotionscare.com</a>.
         </p>
 
         <h2>7. Cookies</h2>

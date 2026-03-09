@@ -137,7 +137,10 @@ export default function ContactPage() {
 
         <p className="text-xs text-muted-foreground text-center mt-6">
           Vous pouvez aussi nous écrire directement à{' '}
-          <a href="mailto:contact@medcontext.fr" className="text-primary hover:underline">contact@medcontext.fr</a>
+          <a href="mailto:contact@emotionscare.com" className="text-primary hover:underline">contact@emotionscare.com</a>
+        </p>
+        <p className="text-xs text-muted-foreground text-center mt-2">
+          EMOTIONSCARE SASU — SIREN 944 505 445 — 80000 Amiens, France
         </p>
       </div>
     </div>

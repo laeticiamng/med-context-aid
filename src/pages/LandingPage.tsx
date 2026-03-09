@@ -564,7 +564,7 @@ export default function LandingPage() {
               <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
             </div>
           </div>
-          <p className="text-center text-xs text-muted-foreground mt-4">© {new Date().getFullYear()} MedContext — Outil d'aide à la révision. Ne remplace pas le jugement clinique.</p>
+          <p className="text-center text-xs text-muted-foreground mt-4">© {new Date().getFullYear()} EMOTIONSCARE SASU — SIREN 944 505 445 — Amiens, France</p>
         </div>
       </footer>
     </div>
