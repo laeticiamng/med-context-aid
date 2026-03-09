@@ -12,8 +12,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const tabs = [
-  { to: '/ecoute', label: 'Dictée', icon: Mic },
-  { to: '/teleprompter', label: 'Entraînement', icon: Monitor },
+  { to: '/ecoute', label: 'Consultation', icon: Mic },
+  { to: '/teleprompter', label: 'Réviser', icon: Monitor },
   { to: '/ecos', label: 'ECOS', icon: GraduationCap },
   { to: '/historique', label: 'Historique', icon: History },
 ] as const;

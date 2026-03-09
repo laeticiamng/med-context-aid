@@ -118,16 +118,12 @@ const popularSdds = POPULAR_SDD_NUMEROS
   .filter(Boolean) as typeof OFFICIAL_SDD_LIST;
 
 const faqs = [
+  { q: "C'est quoi les ECOS, exactement ?", a: "Les ECOS (Examens Cliniques Objectifs Structurés) sont un examen national de médecine en France. Ils évaluent la capacité des étudiants à communiquer avec un patient simulé dans des mises en situation réalistes appelées « stations ». MedContext vous aide à vous y préparer." },
   { q: "Qu'est-ce qu'une situation de départ ?", a: "Une situation de départ est un motif de consultation, un symptôme ou un résultat d'examen qui sert de point de départ au raisonnement médical. Le programme officiel de médecine en compte 356, classées en 5 grandes familles." },
-  { q: "Comment se préparer efficacement aux ECOS ?", a: "La préparation aux ECOS repose sur la maîtrise des 356 situations officielles, l'entraînement à la communication médecin-patient et la connaissance des réflexes cliniques. MedContext propose des fiches structurées, un entraînement avec timer et un scoring par IA." },
-  { q: "Quels sont les 11 domaines de compétences ECOS ?", a: "Ils couvrent : l'anamnèse, l'examen clinique, la démarche diagnostique, l'annonce diagnostique, la prescription thérapeutique, l'éducation thérapeutique, l'urgence, la communication interdisciplinaire, la prévention, l'éthique, et le suivi du patient." },
-  { q: "Quel est le programme officiel couvert ?", a: "MedContext couvre l'intégralité du programme officiel du 2ᵉ cycle (externat) en médecine en France. Ce programme définit 356 situations que les étudiants doivent maîtriser, organisées en items de connaissance de rangs A et B." },
   { q: "MedContext est-il gratuit ?", a: "Oui, MedContext est entièrement gratuit. Les fiches des 356 situations sont accessibles sans inscription. Un compte gratuit est nécessaire pour les fonctionnalités avancées : entraînement ECOS, scoring IA, révisions planifiées et synchronisation. L'application fonctionne aussi hors-ligne." },
   { q: "Comment fonctionne le scoring IA ?", a: "Vous dictez votre réponse à une station ECOS simulée. L'intelligence artificielle analyse la clarté, l'empathie et la structure de votre communication, puis vous donne un score détaillé avec des suggestions d'amélioration." },
   { q: "Puis-je utiliser MedContext sur mobile ?", a: "Absolument. MedContext est optimisé pour mobile. Vous pouvez l'installer sur votre écran d'accueil comme une application et l'utiliser même sans connexion internet (métro, garde, etc.)." },
   { q: "Les révisions planifiées, c'est quoi ?", a: "C'est un algorithme scientifique qui planifie automatiquement vos révisions en fonction de votre niveau de maîtrise. Les situations que vous maîtrisez moins bien reviennent plus souvent, pour une mémorisation durable." },
-  { q: "Quelles sont les 5 familles de situations ?", a: "Les 356 situations sont classées en 5 familles : symptômes et signes cliniques, données paracliniques, prise en charge aiguë et chronique, prévention et dépistage, et situations diverses (urgence, éthique, annonce…)." },
-  { q: "Comment fonctionne la gamification ?", a: "MedContext attribue des points d'expérience et des badges à chaque révision, station ECOS terminée ou série de jours consécutifs. Un classement et des défis hebdomadaires stimulent la régularité et la progression." },
 ];
 
 const fadeUp = {
@@ -197,7 +193,7 @@ const EmailCapture = React.forwardRef<HTMLDivElement>(function EmailCapture(_pro
         />
       </div>
       <Button type="submit" disabled={loading} size="default" className="shrink-0">
-        {loading ? '…' : 'Recevoir un rappel'}
+        {loading ? '…' : 'Rappel avant les ECOS'}
       </Button>
     </form>
   );
@@ -251,16 +247,18 @@ function TiltCard({ children, i, span, accent }: { children: React.ReactNode; i:
   );
 }
 
-function ParallaxSection({ children, className, offset = 40 }: { children: React.ReactNode; className?: string; offset?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
-  return (
-    <section ref={ref} className={className}>
-      <motion.div style={{ y }}>{children}</motion.div>
-    </section>
-  );
-}
+const ParallaxSection = React.forwardRef<HTMLElement, { children: React.ReactNode; className?: string; offset?: number }>(
+  function ParallaxSection({ children, className, offset = 40 }, _ref) {
+    const ref = useRef<HTMLDivElement>(null);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+    const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+    return (
+      <section ref={ref} className={className}>
+        <motion.div style={{ y }}>{children}</motion.div>
+      </section>
+    );
+  }
+);
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -300,7 +298,7 @@ export default function LandingPage() {
               Med<span className="gradient-text">Context</span>
             </h1>
             <p className="mt-3 text-lg sm:text-xl font-medium text-muted-foreground">
-              Préparez vos ECOS efficacement, gratuitement
+              Préparez vos ECOS <span className="hidden sm:inline">(Examens Cliniques Objectifs Structurés)</span> efficacement, gratuitement
             </p>
           </motion.div>
 
@@ -473,14 +471,14 @@ export default function LandingPage() {
       </section>
 
       {/* Social proof dynamique */}
-      {liveStats && (liveStats.users > 0 || liveStats.stations > 0) && (
-        <section className="border-t border-border py-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-              <h2 className="text-center text-3xl font-extrabold mb-2">
-                La communauté <span className="gradient-text">MedContext</span>
-              </h2>
-              <p className="text-center text-muted-foreground mb-10">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
+      <section className="border-t border-border py-16 px-6">
+        <div className="mx-auto max-w-3xl">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+            <h2 className="text-center text-3xl font-extrabold mb-2">
+              La communauté <span className="gradient-text">MedContext</span>
+            </h2>
+            <p className="text-center text-muted-foreground mb-10">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
+            {liveStats && (liveStats.users > 0 || liveStats.stations > 0 || liveStats.trainings > 0) ? (
               <div className="grid grid-cols-3 gap-6 text-center">
                 {liveStats.users > 0 && (
                   <AnimatedCounter value={String(liveStats.users)} label="Étudiants actifs" index={0} />
@@ -492,10 +490,16 @@ export default function LandingPage() {
                   <AnimatedCounter value={String(liveStats.trainings)} label="Sessions d'entraînement" index={2} />
                 )}
               </div>
-            </motion.div>
-          </div>
-        </section>
-      )}
+            ) : (
+              <div className="grid grid-cols-3 gap-6 text-center">
+                <AnimatedCounter value="356" label="Situations couvertes" index={0} />
+                <AnimatedCounter value="11" label="Domaines de compétences" index={1} />
+                <AnimatedCounter value="100%" label="Gratuit" index={2} />
+              </div>
+            )}
+          </motion.div>
+        </div>
+      </section>
 
       {/* FAQ */}
       <ParallaxSection className="border-t border-border bg-muted/20 py-20 px-6" offset={20}>
@@ -541,7 +545,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-2xl space-y-3">
           <p className="text-sm font-semibold text-foreground">Conçu par des étudiants en médecine, pour des étudiants en médecine.</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            MedContext est un projet indépendant et open-source, construit à partir du programme officiel du 2ᵉ cycle.
+            MedContext est un projet indépendant et gratuit, construit à partir du programme officiel du 2ᵉ cycle.
             Les contenus sont vérifiés par des internes et enrichis par intelligence artificielle.
             L'application ne remplace pas le jugement clinique.
           </p>
@@ -564,7 +568,7 @@ export default function LandingPage() {
               <Link to="/confidentialite" className="hover:text-foreground transition-colors">Confidentialité</Link>
             </div>
           </div>
-          <p className="text-center text-xs text-muted-foreground mt-4">© {new Date().getFullYear()} EMOTIONSCARE SASU — SIREN 944 505 445 — Amiens, France</p>
+          <p className="text-center text-xs text-muted-foreground mt-4">© {new Date().getFullYear()} MedContext — Édité par EMOTIONSCARE SASU — SIREN 944 505 445 — Amiens, France</p>
         </div>
       </footer>
     </div>
