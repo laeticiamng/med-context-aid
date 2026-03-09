@@ -545,7 +545,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-2xl space-y-3">
           <p className="text-sm font-semibold text-foreground">Conçu par des étudiants en médecine, pour des étudiants en médecine.</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            MedContext est un projet indépendant et open-source, construit à partir du programme officiel du 2ᵉ cycle.
+            MedContext est un projet indépendant et gratuit, construit à partir du programme officiel du 2ᵉ cycle.
             Les contenus sont vérifiés par des internes et enrichis par intelligence artificielle.
             L'application ne remplace pas le jugement clinique.
           </p>
