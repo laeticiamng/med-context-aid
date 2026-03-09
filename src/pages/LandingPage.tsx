@@ -201,7 +201,7 @@ const EmailCapture = React.forwardRef<HTMLDivElement>(function EmailCapture(_pro
       </Button>
     </form>
   );
-}
+});
 
 function TiltCard({ children, i, span, accent }: { children: React.ReactNode; i: number; span: string; accent: string }) {
   const cardRef = useRef<HTMLDivElement>(null);
