@@ -1,8 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ALLOWED_ORIGINS = [
+const ALLOWED_ORIGIN_PATTERNS = [
   "https://med-context-ear.lovable.app",
-  "https://id-preview--550d5cef-885d-4b87-8318-ac5e5c4c1886.lovable.app",
+  /^https:\/\/.*\.lovableproject\.com$/,
+  /^https:\/\/.*\.lovable\.app$/,
 ];
 
 function getCorsHeaders(req: Request) {
