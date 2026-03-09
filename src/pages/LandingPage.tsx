@@ -197,7 +197,7 @@ const EmailCapture = React.forwardRef<HTMLDivElement>(function EmailCapture(_pro
         />
       </div>
       <Button type="submit" disabled={loading} size="default" className="shrink-0">
-        {loading ? '…' : 'Recevoir un rappel'}
+        {loading ? '…' : 'Rappel avant les ECOS'}
       </Button>
     </form>
   );
