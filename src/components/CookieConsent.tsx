@@ -51,7 +51,7 @@ export function CookieConsent() {
             Tout accepter
           </Button>
           <Button size="sm" variant="outline" className="flex-1" onClick={() => accept('essential')}>
-            Refuser tout
+            Essentiels uniquement
           </Button>
         </div>
 
