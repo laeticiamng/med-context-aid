@@ -70,9 +70,7 @@ export function CookieConsent() {
                 CGU
               </Link>
             </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      </div>
+    </div>
   );
 }

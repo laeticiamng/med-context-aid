@@ -15,6 +15,7 @@ function getSessionId(): string {
 
 /** Track a custom event (conversion, click, etc.) */
 export async function trackEvent(eventType: string, pagePath?: string) {
+  if (!getAnalyticsConsent()) return;
   try {
     await supabase.from('analytics_events').insert({
       event_type: eventType,
