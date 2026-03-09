@@ -146,7 +146,7 @@ const blurReveal = {
 const CellIcon = ({ value }: { value: boolean }) =>
   value ? <Check className="h-5 w-5 text-primary mx-auto" /> : <X className="h-5 w-5 text-muted-foreground/40 mx-auto" />;
 
-function EmailCapture() {
+const EmailCapture = React.forwardRef<HTMLDivElement>(function EmailCapture(_props, _ref) {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
