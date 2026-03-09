@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { getAnalyticsConsent } from '@/components/CookieConsent';
 
 // Generate a simple session ID (persists for the tab session)
 function getSessionId(): string {
