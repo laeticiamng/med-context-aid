@@ -19,8 +19,11 @@ export default function MentionsLegalesPage() {
       <main className="mx-auto max-w-3xl px-4 py-8 prose prose-sm dark:prose-invert">
         <h2>Éditeur du site</h2>
         <p>
-          MedContext est un projet indépendant d'aide à la révision médicale.<br />
-          Contact : <a href="mailto:contact@medcontext.fr">contact@medcontext.fr</a>
+          <strong>EMOTIONSCARE SASU</strong><br />
+          SIREN : 944 505 445<br />
+          Siège social : 80000 Amiens, France<br />
+          Email : <a href="mailto:contact@emotionscare.com">contact@emotionscare.com</a><br />
+          Directrice de la publication : Laeticia Motongane
         </p>
 
         <h2>Hébergement</h2>
