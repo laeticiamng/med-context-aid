@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { GraduationCap, Mic, Brain, Trophy, ArrowRight, BookOpen, BarChart3, Check, X, Clock, Mail, Sparkles, Zap, Shield, Gamepad2, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -146,7 +146,7 @@ const blurReveal = {
 const CellIcon = ({ value }: { value: boolean }) =>
   value ? <Check className="h-5 w-5 text-primary mx-auto" /> : <X className="h-5 w-5 text-muted-foreground/40 mx-auto" />;
 
-function EmailCapture() {
+const EmailCapture = React.forwardRef<HTMLDivElement>(function EmailCapture(_props, _ref) {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -201,7 +201,7 @@ function EmailCapture() {
       </Button>
     </form>
   );
-}
+});
 
 function TiltCard({ children, i, span, accent }: { children: React.ReactNode; i: number; span: string; accent: string }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -274,9 +274,8 @@ export default function LandingPage() {
   const heroOpacity = useTransform(heroProgress, [0, 0.8], [1, 0]);
 
   useEffect(() => {
-    fetch(`https://${import.meta.env.VITE_SUPABASE_PROJECT_ID || 'sjsojiwoopezmxnmbvno'}.supabase.co/functions/v1/get-public-stats`)
-      .then(r => r.json())
-      .then(setLiveStats)
+    supabase.functions.invoke('get-public-stats', { method: 'GET' })
+      .then(({ data }) => { if (data) setLiveStats(data); })
       .catch(() => {});
   }, []);
 
