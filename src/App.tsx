@@ -14,6 +14,7 @@ import { getSetting } from './lib/db';
 import { Loader2 } from 'lucide-react';
 import { usePageviewTracker } from './hooks/use-analytics';
 import { RetentionAlert } from './components/RetentionAlert';
+import { CookieConsent } from './components/CookieConsent';
 import { useIsAdmin } from './hooks/use-admin';
 
 // Eager: landing + auth (critical path)
@@ -95,6 +96,7 @@ function AppShell() {
           </Routes>
         </Suspense>
         {!isPublic && <BottomTabs />}
+        <CookieConsent />
       </div>
     </>
   );
