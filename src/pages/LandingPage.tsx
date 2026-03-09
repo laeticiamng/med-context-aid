@@ -274,9 +274,8 @@ export default function LandingPage() {
   const heroOpacity = useTransform(heroProgress, [0, 0.8], [1, 0]);
 
   useEffect(() => {
-    fetch(`https://${import.meta.env.VITE_SUPABASE_PROJECT_ID || 'sjsojiwoopezmxnmbvno'}.supabase.co/functions/v1/get-public-stats`)
-      .then(r => r.json())
-      .then(setLiveStats)
+    supabase.functions.invoke('get-public-stats', { method: 'GET' })
+      .then(({ data }) => { if (data) setLiveStats(data); })
       .catch(() => {});
   }, []);
 
