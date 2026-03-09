@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { getAnalyticsConsent } from '@/components/CookieConsent';
 
 // Generate a simple session ID (persists for the tab session)
 function getSessionId(): string {
@@ -14,6 +15,7 @@ function getSessionId(): string {
 
 /** Track a custom event (conversion, click, etc.) */
 export async function trackEvent(eventType: string, pagePath?: string) {
+  if (!getAnalyticsConsent()) return;
   try {
     await supabase.from('analytics_events').insert({
       event_type: eventType,
