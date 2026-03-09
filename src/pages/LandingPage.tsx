@@ -251,16 +251,18 @@ function TiltCard({ children, i, span, accent }: { children: React.ReactNode; i:
   );
 }
 
-function ParallaxSection({ children, className, offset = 40 }: { children: React.ReactNode; className?: string; offset?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
-  return (
-    <section ref={ref} className={className}>
-      <motion.div style={{ y }}>{children}</motion.div>
-    </section>
-  );
-}
+const ParallaxSection = React.forwardRef<HTMLElement, { children: React.ReactNode; className?: string; offset?: number }>(
+  function ParallaxSection({ children, className, offset = 40 }, _ref) {
+    const ref = useRef<HTMLDivElement>(null);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+    const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+    return (
+      <section ref={ref} className={className}>
+        <motion.div style={{ y }}>{children}</motion.div>
+      </section>
+    );
+  }
+);
 
 export default function LandingPage() {
   const navigate = useNavigate();
