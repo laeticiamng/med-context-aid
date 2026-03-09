@@ -145,16 +145,25 @@ export default function AuthPage() {
         </motion.div>
         <CardHeader className="text-center pt-0">
           <CardTitle className="text-xl">
-            {mode === 'login' ? 'Connexion' : 'Inscription'}
+            {mode === 'login' ? 'Connexion' : 'Créer un compte gratuit'}
           </CardTitle>
           <CardDescription>
             {mode === 'login'
               ? 'Connectez-vous à votre compte'
-              : 'Créez votre compte'}
+              : 'Rejoignez MedContext en 30 secondes'}
           </CardDescription>
-          <p className="text-xs text-muted-foreground mt-2">
-            Accédez aux 356 situations de départ, à l'entraînement ECOS avec scoring IA et aux révisions planifiées — 100% gratuit.
-          </p>
+          {mode === 'signup' && (
+            <ul className="text-xs text-muted-foreground mt-3 space-y-1.5 text-left pl-1">
+              <li className="flex items-center gap-2">✓ <span>Accès aux <strong className="text-foreground">356 situations</strong> de départ officielles</span></li>
+              <li className="flex items-center gap-2">✓ <span>Entraînement ECOS avec <strong className="text-foreground">scoring par IA</strong></span></li>
+              <li className="flex items-center gap-2">✓ <span>Révisions planifiées & mode hors-ligne — <strong className="text-foreground">100% gratuit</strong></span></li>
+            </ul>
+          )}
+          {mode === 'login' && (
+            <p className="text-xs text-muted-foreground mt-2">
+              Retrouvez vos révisions, vos fiches et votre progression.
+            </p>
+          )}
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
