@@ -475,14 +475,14 @@ export default function LandingPage() {
       </section>
 
       {/* Social proof dynamique */}
-      {liveStats && (liveStats.users > 0 || liveStats.stations > 0) && (
-        <section className="border-t border-border py-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-              <h2 className="text-center text-3xl font-extrabold mb-2">
-                La communauté <span className="gradient-text">MedContext</span>
-              </h2>
-              <p className="text-center text-muted-foreground mb-10">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
+      <section className="border-t border-border py-16 px-6">
+        <div className="mx-auto max-w-3xl">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+            <h2 className="text-center text-3xl font-extrabold mb-2">
+              La communauté <span className="gradient-text">MedContext</span>
+            </h2>
+            <p className="text-center text-muted-foreground mb-10">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
+            {liveStats && (liveStats.users > 0 || liveStats.stations > 0 || liveStats.trainings > 0) ? (
               <div className="grid grid-cols-3 gap-6 text-center">
                 {liveStats.users > 0 && (
                   <AnimatedCounter value={String(liveStats.users)} label="Étudiants actifs" index={0} />
@@ -494,10 +494,16 @@ export default function LandingPage() {
                   <AnimatedCounter value={String(liveStats.trainings)} label="Sessions d'entraînement" index={2} />
                 )}
               </div>
-            </motion.div>
-          </div>
-        </section>
-      )}
+            ) : (
+              <div className="grid grid-cols-3 gap-6 text-center">
+                <AnimatedCounter value="356" label="Situations couvertes" index={0} />
+                <AnimatedCounter value="11" label="Domaines de compétences" index={1} />
+                <AnimatedCounter value="100%" label="Gratuit" index={2} />
+              </div>
+            )}
+          </motion.div>
+        </div>
+      </section>
 
       {/* FAQ */}
       <ParallaxSection className="border-t border-border bg-muted/20 py-20 px-6" offset={20}>
