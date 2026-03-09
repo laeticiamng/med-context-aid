@@ -232,5 +232,6 @@ export default function AuthPage() {
         </form>
       </Card>
     </div>
+    </>
   );
 }
