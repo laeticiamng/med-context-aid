@@ -96,6 +96,7 @@ function AppShell() {
           </Routes>
         </Suspense>
         {!isPublic && <BottomTabs />}
+        <CookieConsent />
       </div>
     </>
   );
