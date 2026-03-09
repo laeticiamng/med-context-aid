@@ -1,31 +1,49 @@
 
 
-# OG Image & Meta Tags Audit Results
+# AUDIT TECHNIQUE — MedContext (Itération 2)
 
-## Findings
+## RÉSUMÉ EXÉCUTIF
 
-### Critical: URL mismatch in meta tags
-The `index.html` references `https://medcontext.lovable.app/` throughout (canonical, og:url, og:image, twitter:image, JSON-LD), but the actual published URL is `https://med-context-ear.lovable.app/`. This means:
-- Social media previews may fail to load the OG image
-- Google sees a canonical URL that doesn't match the actual domain
-- JSON-LD structured data references the wrong domain
+**Verdict : OUI SOUS RÉSERVE** — La plupart des P0 du premier audit ont été corrigés. Il reste 2 P0 et quelques P1.
 
-### OG image file
-The `public/og-image.png` file exists and was generated previously. The blank screenshot is a limitation of the fetch tool (can't render raw PNG). The image itself should be fine if accessed directly.
+### P0 restants
 
-## Plan
+| # | Problème |
+|---|---------|
+| 1 | **JSON-LD corrompu dans `index.html`** — Ligne 61 contient du texte dupliqué/tronqué : `"url": "https://president-cockpit-hq.lovable.app/RE SASU", "url": "https://president-cockpit-hq.lovable.app/"`. Ligne 66 aussi : `EMOTIONSCARE SASU", "url": "https://president-cockpit-hq.lovable.app/ "provider":`. Le JSON est invalide. Google ne pourra pas parser les structured data. |
+| 2 | **CookieConsent forwardRef warning** — Console montre 3 erreurs React : `Function components cannot be given refs` sur CookieConsent + AnimatePresence. Le composant est rendu directement dans AppShell et framer-motion tente de passer un ref. |
 
-### 1. Fix all URL references in `index.html`
-Replace every occurrence of `https://medcontext.lovable.app/` with `https://med-context-ear.lovable.app/`:
-- `<link rel="canonical">`
-- `<meta property="og:url">`
-- `<meta property="og:image">`
-- `<meta name="twitter:image">`
-- All JSON-LD `url` and `item` fields in the structured data
+### P1 restants
 
-### 2. Verify after fix
-Re-fetch the published page to confirm meta tags serve the correct URLs.
+| # | Problème |
+|---|---------|
+| 1 | **Analytics trackEvent ignore le consentement cookies** — `trackEvent()` dans `use-analytics.ts` insère toujours dans `analytics_events` sans vérifier `getAnalyticsConsent()`. Le bandeau cookies est cosmétique. |
+| 2 | **`analytics_events` INSERT sans auth check** — La RLS policy `Permissive validated inserts` est RESTRICTIVE et ne vérifie pas `auth.uid()`. N'importe qui avec l'anon key peut spammer. |
+| 3 | **Leaked Password Protection** — Toujours non activée (nécessite action manuelle). |
 
-## Technical details
-All changes are in a single file: `index.html`. Approximately 10 URL replacements using find-and-replace.
+---
+
+## PLAN D'IMPLÉMENTATION
+
+### 1. Fix JSON-LD corrompu dans `index.html` (P0)
+Réécrire proprement les lignes 61 et 66 du JSON-LD :
+- Ligne 61 : `"creator": { "@type": "Organization", "name": "EMOTIONSCARE SASU", "url": "https://president-cockpit-hq.lovable.app/" }`
+- Ligne 66 : Corriger le Course provider pour séparer correctement les objets JSON
+
+### 2. Fix CookieConsent forwardRef (P0)
+Le composant `CookieConsent` reçoit un ref depuis le rendu dans AppShell. La solution est de ne PAS le rendre conditionnellement via un pattern qui passe des refs, ou d'envelopper le composant avec `React.forwardRef`. Puisque le composant gère sa propre visibilité interne via `AnimatePresence`, le problème vient de `motion.div` et `AnimatePresence` dans la version actuelle de framer-motion (v12). La solution : retourner `null` quand non visible au lieu d'utiliser `AnimatePresence`, ou conditionner le rendu dans le parent.
+
+### 3. Conditionner analytics au consentement (P1)
+Dans `src/hooks/use-analytics.ts`, importer `getAnalyticsConsent` et ne pas insérer si le consentement n'est pas donné :
+```ts
+import { getAnalyticsConsent } from '@/components/CookieConsent';
+export async function trackEvent(...) {
+  if (!getAnalyticsConsent()) return;
+  // ...existing code
+}
+```
+
+### 4. Rappel actions manuelles
+- Activer leaked password protection via les paramètres d'authentification
+- `analytics_events` INSERT policy : décision produit (tracker anonyme vs auth-only)
 
