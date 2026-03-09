@@ -300,7 +300,7 @@ export default function LandingPage() {
               Med<span className="gradient-text">Context</span>
             </h1>
             <p className="mt-3 text-lg sm:text-xl font-medium text-muted-foreground">
-              Préparez vos ECOS efficacement, gratuitement
+              Préparez vos ECOS <span className="hidden sm:inline">(Examens Cliniques Objectifs Structurés)</span> efficacement, gratuitement
             </p>
           </motion.div>
 
