@@ -16,8 +16,9 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut, RefreshCw, CheckCircle, AlertCircle, ExternalLink,
+  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut, RefreshCw, CheckCircle, AlertCircle, ExternalLink, Bug,
 } from 'lucide-react';
+import { getErrorBuffer } from '@/lib/error-reporting';
 import { useAuth } from '@/hooks/use-auth';
 import { useIsAdmin } from '@/hooks/use-admin';
 import { useNavigate } from 'react-router-dom';
@@ -44,12 +45,14 @@ export default function SettingsPage() {
   const [sessionCount, setSessionCount] = useState(0);
   const [retentionAlertsEnabled, setRetentionAlertsEnabled] = useState(true);
   const [retentionData, setRetentionData] = useState<{ avgRetention: number; threshold: number; timestamp: number } | null>(null);
+  const [debugMode, setDebugMode] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getSetting('theme').then(t => { if (t) setTheme(t as ThemeName); });
     getSetting('lang').then(l => { if (l) setLang(l); });
     getSetting('retention_alerts_disabled').then(v => { if (v === 'true') setRetentionAlertsEnabled(false); });
+    getSetting('debug_mode').then(v => { if (v === 'true') setDebugMode(true); });
     db.fiches.count().then(setFicheCount);
     db.sessions.count().then(setSessionCount);
     // Load retention data from localStorage
@@ -443,6 +446,59 @@ export default function SettingsPage() {
           {/* Batch AI Enrichment - admin only */}
           {isAdmin && <BatchEnrichment />}
 
+          {/* Debug mode - admin only */}
+          {isAdmin && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Bug className="h-4 w-4" /> Mode debug
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="debug-mode" className="text-sm cursor-pointer">
+                    Afficher le journal d'erreurs
+                  </Label>
+                  <Switch
+                    id="debug-mode"
+                    checked={debugMode}
+                    onCheckedChange={async (checked) => {
+                      setDebugMode(checked);
+                      await setSetting('debug_mode', checked ? 'true' : 'false');
+                    }}
+                  />
+                </div>
+                {debugMode && (
+                  <div className="mt-2 space-y-2">
+                    <p className="text-xs text-muted-foreground">
+                      {getErrorBuffer().length} erreur(s) enregistrée(s) en mémoire
+                    </p>
+                    {getErrorBuffer().length > 0 && (
+                      <div className="max-h-48 overflow-y-auto rounded-md border border-border bg-muted/30 p-2 space-y-1.5">
+                        {[...getErrorBuffer()].reverse().map((err, i) => (
+                          <div key={i} className="text-xs border-b border-border/50 pb-1.5 last:border-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className={`font-mono font-bold ${
+                                err.severity === 'fatal' || err.severity === 'error' ? 'text-destructive' :
+                                err.severity === 'warning' ? 'text-yellow-500' : 'text-muted-foreground'
+                              }`}>
+                                [{err.severity.toUpperCase()}]
+                              </span>
+                              <span className="text-muted-foreground">
+                                {new Date(err.timestamp).toLocaleTimeString('fr-FR')}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 break-all">{err.message}</p>
+                            {err.url && <p className="text-muted-foreground">{err.url}</p>}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Export/Import */}
           <Card>
