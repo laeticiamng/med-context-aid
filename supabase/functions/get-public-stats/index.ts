@@ -72,8 +72,8 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error("get-public-stats error:", e);
     return new Response(
-      JSON.stringify({ users: 0, stations: 0, trainings: 0 }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      JSON.stringify({ error: "Failed to fetch stats" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

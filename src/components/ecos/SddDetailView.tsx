@@ -62,7 +62,7 @@ export function SddDetailView({ sdd, onBack }: Props) {
       await db.fichesSDD.update(sdd.id, { ...data, sourceValidation: 'ia_enrichi' });
       toast.success(`SDD ${sdd.numero} enrichie avec succès !`);
       onBack();
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (retryCount < MAX_RETRIES) {
         toast.warning(`Enrichissement en cours, nouvelle tentative…`);
         setEnriching(false);

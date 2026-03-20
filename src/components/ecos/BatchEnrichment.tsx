@@ -79,9 +79,10 @@ export function BatchEnrichment() {
 
       await db.fichesSDD.update(stub.id, { ...data, sourceValidation: 'ia_enrichi' });
       return true;
-    } catch (e: any) {
+    } catch (e: unknown) {
       // Retry once on 429
-      if (e.message?.includes('429') || e.message?.includes('Trop de requêtes')) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes('429') || msg.includes('Trop de requêtes')) {
         await sleep(10000); // wait 10s on rate limit
         try {
           const { data, error } = await supabase.functions.invoke('enrich-sdd', {
@@ -137,11 +138,12 @@ export function BatchEnrichment() {
         done++;
         setDoneCount(done);
         setStubs(prev => prev.map((s, idx) => idx === i ? { ...s, status: 'done' } : s));
-      } catch (e: any) {
+      } catch (e: unknown) {
         errors++;
         setErrorCount(errors);
+        const errMsg = e instanceof Error ? e.message : 'Erreur';
         setStubs(prev => prev.map((s, idx) =>
-          idx === i ? { ...s, status: 'error', error: e.message || 'Erreur' } : s
+          idx === i ? { ...s, status: 'error', error: errMsg } : s
         ));
       }
 

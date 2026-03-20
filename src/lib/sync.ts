@@ -5,6 +5,11 @@ import type { FicheSDD, TrainingSession } from './ecos-types';
 const BATCH_SIZE = 50;
 const PAGE_SIZE = 1000;
 
+const DEBUG = import.meta.env.DEV;
+function logApi(label: string, detail?: unknown) {
+  if (DEBUG) console.log(`[Sync] ${label}`, detail ?? '');
+}
+
 /** Generate a UUID v4 */
 function uuid(): string {
   return crypto.randomUUID();
@@ -96,6 +101,7 @@ async function syncFiches(userId: string): Promise<{ pushed: number; pulled: num
       });
     }
   }
+  logApi('syncFiches push', { count: toPush.length });
   await batchUpsert('user_fiches', toPush, 'user_id,sync_id');
 
   // Pull remote → local
@@ -131,6 +137,7 @@ async function syncFiches(userId: string): Promise<{ pushed: number; pulled: num
       pulled++;
     }
   }
+  logApi('syncFiches complete', { pushed: toPush.length, pulled });
   return { pushed: toPush.length, pulled };
 }
 
@@ -160,6 +167,7 @@ async function syncSessions(userId: string): Promise<{ pushed: number; pulled: n
       });
     }
   }
+  logApi('syncSessions push', { count: toPush.length });
   await batchUpsert('user_sessions', toPush, 'user_id,sync_id');
 
   let pulled = 0;
@@ -178,6 +186,7 @@ async function syncSessions(userId: string): Promise<{ pushed: number; pulled: n
       pulled++;
     }
   }
+  logApi('syncSessions complete', { pushed: toPush.length, pulled });
   return { pushed: toPush.length, pulled };
 }
 
@@ -216,6 +225,7 @@ async function syncSddProgress(userId: string): Promise<{ pushed: number; pulled
       });
     }
   }
+  logApi('syncSddProgress push', { count: toPush.length });
   await batchUpsert('user_sdd_progress', toPush, 'user_id,sdd_numero');
 
   let pulled = 0;
@@ -273,6 +283,7 @@ async function syncTrainingSessions(userId: string): Promise<{ pushed: number; p
       });
     }
   }
+  logApi('syncTrainingSessions push', { count: toPush.length });
   await batchUpsert('user_training_sessions', toPush, 'user_id,sync_id');
 
   let pulled = 0;
@@ -290,6 +301,7 @@ async function syncTrainingSessions(userId: string): Promise<{ pushed: number; p
       pulled++;
     }
   }
+  logApi('syncTrainingSessions complete', { pushed: toPush.length, pulled });
   return { pushed: toPush.length, pulled };
 }
 

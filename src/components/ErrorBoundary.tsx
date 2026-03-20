@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { reportError } from '@/lib/error-reporting';
 
 interface Props {
   children: ReactNode;
@@ -22,7 +23,12 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('[ErrorBoundary]', error, info.componentStack);
+    reportError({
+      message: error.message,
+      severity: 'fatal',
+      error,
+      context: { componentStack: info.componentStack },
+    });
   }
 
   handleReload = () => {

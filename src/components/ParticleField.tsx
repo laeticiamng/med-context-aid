@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface Particle {
   x: number;
@@ -13,12 +13,16 @@ export function ParticleField({ className = '' }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const animRef = useRef<number>(0);
+  const [canvasSupported, setCanvasSupported] = useState(true);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      setCanvasSupported(false);
+      return;
+    }
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio, 2);
@@ -36,8 +40,11 @@ export function ParticleField({ className = '' }: { className?: string }) {
       return primary || '120 100% 50%';
     };
 
-    // Init particles
-    const count = Math.min(60, Math.floor((canvas.width * canvas.height) / 25000));
+    // Init particles — reduce on mobile for performance
+    const isMobileViewport = window.innerWidth < 768;
+    const divisor = isMobileViewport ? 50000 : 25000;
+    const maxParticles = isMobileViewport ? 25 : 60;
+    const count = Math.min(maxParticles, Math.floor((canvas.width * canvas.height) / divisor));
     const rect = canvas.getBoundingClientRect();
     particlesRef.current = Array.from({ length: count }, () => ({
       x: Math.random() * rect.width,
@@ -108,6 +115,18 @@ export function ParticleField({ className = '' }: { className?: string }) {
       ro.disconnect();
     };
   }, []);
+
+  if (!canvasSupported) {
+    return (
+      <div
+        className={`absolute inset-0 w-full h-full pointer-events-none ${className}`}
+        style={{
+          zIndex: 0,
+          background: 'radial-gradient(ellipse at 30% 50%, hsl(var(--primary) / 0.06) 0%, transparent 70%)',
+        }}
+      />
+    );
+  }
 
   return (
     <canvas

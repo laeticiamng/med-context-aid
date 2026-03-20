@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { toast } from 'sonner';
 import { Lock, Loader2 } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { getErrorMessage } from '@/lib/error-utils';
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -55,8 +56,8 @@ export default function ResetPasswordPage() {
       if (error) throw error;
       toast.success('Mot de passe mis à jour avec succès');
       navigate('/ecoute', { replace: true });
-    } catch (err: any) {
-      toast.error(err?.message || 'Erreur lors de la mise à jour');
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
