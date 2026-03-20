@@ -11,6 +11,8 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Slider } from '@/components/ui/slider';
 import { useIsAdmin } from '@/hooks/use-admin';
+import { getErrorMessage } from '@/lib/error-utils';
+import { Helmet } from 'react-helmet-async';
 
 interface AnalyticsData {
   totals: { pageviews: number; conversions: number; cta_clicks: number; sessions: number; leads: number; shares: number };
@@ -99,8 +101,8 @@ export default function AdminPage() {
       if (!res.ok) throw new Error(`Erreur ${res.status}`);
       const json = await res.json();
       setData(json);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -179,6 +181,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <Helmet><title>Admin — MedContext</title><meta name="robots" content="noindex" /></Helmet>
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto max-w-6xl flex items-center justify-between px-4 py-3">

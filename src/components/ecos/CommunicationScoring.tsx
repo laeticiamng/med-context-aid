@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Mic, MicOff, Brain, Loader2, Keyboard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { getErrorMessage } from '@/lib/error-utils';
 import { CommunicationHistory } from './CommunicationHistory';
 
 interface CommunicationScore {
@@ -138,9 +139,9 @@ export function CommunicationScoring({ sddNumero, sddTitre, typeStation, dureeMi
 
       toast.success('Analyse terminée !');
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Analysis error:', err);
-      toast.error(err.message || 'Erreur lors de l\'analyse IA');
+      toast.error(getErrorMessage(err));
     } finally {
       setIsAnalyzing(false);
     }

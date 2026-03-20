@@ -13,6 +13,7 @@ import { Mail, Lock, Loader2, Stethoscope, ArrowLeft } from 'lucide-react';
 import { trackEvent } from '@/hooks/use-analytics';
 import { Link } from 'react-router-dom';
 import { checkClientRateLimit } from '@/lib/rate-limit';
+import { getErrorMessage } from '@/lib/error-utils';
 
 export default function AuthPage() {
   const { user, loading } = useAuth();
@@ -77,16 +78,17 @@ export default function AuthPage() {
         trackEvent('conversion_login');
         toast.success('Connexion réussie');
       }
-    } catch (err: any) {
-      const msg = err?.message?.includes('Invalid login')
+    } catch (err: unknown) {
+      const raw = getErrorMessage(err);
+      const msg = raw.includes('Invalid login')
         ? 'Email ou mot de passe incorrect'
-        : err?.message?.includes('already registered')
+        : raw.includes('already registered')
         ? 'Cet email est déjà inscrit'
-        : err?.message?.includes('Email not confirmed')
+        : raw.includes('Email not confirmed')
         ? 'Veuillez confirmer votre email avant de vous connecter'
-        : err?.message?.includes('weak_password') || err?.message?.includes('at least')
+        : raw.includes('weak_password') || raw.includes('at least')
         ? 'Mot de passe trop faible. Min. 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre.'
-        : err?.message || 'Une erreur est survenue';
+        : raw;
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -104,8 +106,8 @@ export default function AuthPage() {
       });
       if (error) throw error;
       toast.success('Email de réinitialisation envoyé. Vérifiez votre boîte mail.');
-    } catch (err: any) {
-      toast.error(err?.message || 'Erreur lors de l\'envoi');
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     }
   };
 

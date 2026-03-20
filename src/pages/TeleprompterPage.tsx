@@ -200,7 +200,7 @@ export default function TeleprompterPage() {
   if (!selectedContent) {
     return (
       <div className="flex flex-col flex-1 min-h-0">
-        <Helmet><title>Téléprompteur — MedContext</title></Helmet>
+        <Helmet><title>Téléprompteur — MedContext</title><meta name="robots" content="noindex" /></Helmet>
         <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3 space-y-3">
           <h1 className="text-lg font-bold">Téléprompteur</h1>
           <p className="text-xs text-muted-foreground -mt-1">Choisissez une fiche ou SDD à lire en mode défilant, comme un prompteur TV.</p>

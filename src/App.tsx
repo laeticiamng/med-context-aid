@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -16,27 +16,28 @@ import { usePageviewTracker } from './hooks/use-analytics';
 import { RetentionAlert } from './components/RetentionAlert';
 import { CookieConsent } from './components/CookieConsent';
 import { useIsAdmin } from './hooks/use-admin';
+import { lazyWithRetry } from './lib/lazy-with-retry';
 
 // Eager: landing + auth (critical path)
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 
-// Lazy: all other routes
-const ListenPage = lazy(() => import('./pages/ListenPage'));
-const FichesPage = lazy(() => import('./pages/FichesPage'));
-const TeleprompterPage = lazy(() => import('./pages/TeleprompterPage'));
-const EcosPage = lazy(() => import('./pages/EcosPage'));
-const HistoryPage = lazy(() => import('./pages/HistoryPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
-const NotFound = lazy(() => import('./pages/NotFound'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
-const SddPublicPage = lazy(() => import('./pages/SddPublicPage'));
-const SddIndexPage = lazy(() => import('./pages/SddIndexPage'));
-const MentionsLegalesPage = lazy(() => import('./pages/MentionsLegalesPage'));
-const CguPage = lazy(() => import('./pages/CguPage'));
-const ConfidentialitePage = lazy(() => import('./pages/ConfidentialitePage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
+// Lazy with retry: all other routes (auto-retry + reload on chunk load failure)
+const ListenPage = lazyWithRetry(() => import('./pages/ListenPage'));
+const FichesPage = lazyWithRetry(() => import('./pages/FichesPage'));
+const TeleprompterPage = lazyWithRetry(() => import('./pages/TeleprompterPage'));
+const EcosPage = lazyWithRetry(() => import('./pages/EcosPage'));
+const HistoryPage = lazyWithRetry(() => import('./pages/HistoryPage'));
+const SettingsPage = lazyWithRetry(() => import('./pages/SettingsPage'));
+const ResetPasswordPage = lazyWithRetry(() => import('./pages/ResetPasswordPage'));
+const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
+const AdminPage = lazyWithRetry(() => import('./pages/AdminPage'));
+const SddPublicPage = lazyWithRetry(() => import('./pages/SddPublicPage'));
+const SddIndexPage = lazyWithRetry(() => import('./pages/SddIndexPage'));
+const MentionsLegalesPage = lazyWithRetry(() => import('./pages/MentionsLegalesPage'));
+const CguPage = lazyWithRetry(() => import('./pages/CguPage'));
+const ConfidentialitePage = lazyWithRetry(() => import('./pages/ConfidentialitePage'));
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 
 const queryClient = new QueryClient();
 

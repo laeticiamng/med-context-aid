@@ -160,7 +160,8 @@ const EmailCapture = React.forwardRef<HTMLDivElement>(function EmailCapture(_pro
     }
     setLoading(true);
     try {
-      await supabase.from('email_leads').insert({ email: trimmed, source: 'landing_cta' });
+      const { error } = await supabase.from('email_leads').insert({ email: trimmed, source: 'landing_cta' });
+      if (error) throw error;
       trackEvent('email_lead_captured');
       setDone(true);
       toast.success('Inscription réussie !');
@@ -273,7 +274,9 @@ export default function LandingPage() {
 
   useEffect(() => {
     supabase.functions.invoke('get-public-stats', { method: 'GET' })
-      .then(({ data }) => { if (data) setLiveStats(data); })
+      .then(({ data, error }) => {
+        if (!error && data && !data.error) setLiveStats(data);
+      })
       .catch(() => {});
   }, []);
 
@@ -474,28 +477,36 @@ export default function LandingPage() {
       <section className="border-t border-border py-16 px-6">
         <div className="mx-auto max-w-3xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <h2 className="text-center text-3xl font-extrabold mb-2">
-              La communauté <span className="gradient-text">MedContext</span>
-            </h2>
-            <p className="text-center text-muted-foreground mb-10">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
             {liveStats && (liveStats.users > 0 || liveStats.stations > 0 || liveStats.trainings > 0) ? (
-              <div className="grid grid-cols-3 gap-6 text-center">
-                {liveStats.users > 0 && (
-                  <AnimatedCounter value={String(liveStats.users)} label="Étudiants actifs" index={0} />
-                )}
-                {liveStats.stations > 0 && (
-                  <AnimatedCounter value={String(liveStats.stations)} label="Stations ECOS évaluées" index={1} />
-                )}
-                {liveStats.trainings > 0 && (
-                  <AnimatedCounter value={String(liveStats.trainings)} label="Sessions d'entraînement" index={2} />
-                )}
-              </div>
+              <>
+                <h2 className="text-center text-3xl font-extrabold mb-2">
+                  La communauté <span className="gradient-text">MedContext</span>
+                </h2>
+                <p className="text-center text-muted-foreground mb-10">Des étudiants en médecine s'entraînent déjà sur la plateforme.</p>
+                <div className="grid grid-cols-3 gap-6 text-center">
+                  {liveStats.users > 0 && (
+                    <AnimatedCounter value={String(liveStats.users)} label="Étudiants actifs" index={0} />
+                  )}
+                  {liveStats.stations > 0 && (
+                    <AnimatedCounter value={String(liveStats.stations)} label="Stations ECOS évaluées" index={1} />
+                  )}
+                  {liveStats.trainings > 0 && (
+                    <AnimatedCounter value={String(liveStats.trainings)} label="Sessions d'entraînement" index={2} />
+                  )}
+                </div>
+              </>
             ) : (
-              <div className="grid grid-cols-3 gap-6 text-center">
-                <AnimatedCounter value="356" label="Situations couvertes" index={0} />
-                <AnimatedCounter value="11" label="Domaines de compétences" index={1} />
-                <AnimatedCounter value="100%" label="Gratuit" index={2} />
-              </div>
+              <>
+                <h2 className="text-center text-3xl font-extrabold mb-2">
+                  Le programme <span className="gradient-text">MedContext</span>
+                </h2>
+                <p className="text-center text-muted-foreground mb-10">Un contenu complet pour la préparation aux ECOS.</p>
+                <div className="grid grid-cols-3 gap-6 text-center">
+                  <AnimatedCounter value="356" label="Situations couvertes" index={0} />
+                  <AnimatedCounter value="11" label="Domaines de compétences" index={1} />
+                  <AnimatedCounter value="100%" label="Gratuit" index={2} />
+                </div>
+              </>
             )}
           </motion.div>
         </div>

@@ -202,7 +202,7 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <Helmet><title>Paramètres — MedContext</title></Helmet>
+      <Helmet><title>Paramètres — MedContext</title><meta name="robots" content="noindex" /></Helmet>
       <div className="sticky top-0 z-10 bg-background border-b border-border px-4 py-3">
         <h1 className="text-lg font-bold">Paramètres</h1>
       </div>
