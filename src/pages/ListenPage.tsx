@@ -13,6 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Mic, MicOff, Pin, PinOff, Settings, Keyboard, X, GraduationCap, Monitor, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { useEvenG2 } from '@/hooks/use-even-g2';
+import { EvenG2Controls } from '@/components/EvenG2Controls';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
@@ -42,6 +44,13 @@ export default function ListenPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [matchSource, setMatchSource] = useState<MatchSource>('both');
 
+  // EVEN G2 integration
+  const g2 = useEvenG2({
+    autoSendOnMatch: true,
+    antiFlickerMs: antiFlicker * 1000,
+    language: lang.startsWith('fr') ? 'fr' : lang.startsWith('de') ? 'de' : 'en',
+  });
+
   // Matching state
   const [currentMatch, setCurrentMatch] = useState<MatchResult | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -61,6 +70,17 @@ export default function ListenPage() {
       setMedWords(new Set(keys as string[]));
     });
   }, []);
+
+  // Sync current match to G2 HUD
+  useEffect(() => {
+    if (g2.isConnected && currentMatch) {
+      if (currentMatch.sddFiche) {
+        g2.sendMatchResultToHUD(currentMatch);
+      } else {
+        g2.sendFicheToHUD(currentMatch.fiche);
+      }
+    }
+  }, [g2.isConnected, currentMatch]);
 
   const ficheCount = useLiveQuery(() => db.fiches.count()) ?? 0;
   const sddCount = useLiveQuery(() => db.fichesSDD.count()) ?? 0;
@@ -362,6 +382,7 @@ export default function ListenPage() {
                 <Keyboard className="h-3 w-3" /> {manualMode ? 'Vocal' : 'Manuel'}
               </Button>
             )}
+            <EvenG2Controls g2={g2} compact />
             <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setSettingsOpen(true)}>
               <Settings className="h-3.5 w-3.5" />
             </Button>
@@ -453,6 +474,30 @@ export default function ListenPage() {
                 <option value="en-US">English</option>
               </select>
             </div>
+            {g2.isConnected && (
+              <div>
+                <Label className="text-sm">Source audio</Label>
+                <p className="text-xs text-muted-foreground mb-1">Choisir le microphone pour la reconnaissance vocale</p>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant={!g2.isG2MicActive ? 'default' : 'outline'}
+                    className="text-xs flex-1"
+                    onClick={() => { if (g2.isG2MicActive) g2.stopG2Mic(); }}
+                  >
+                    Micro telephone
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={g2.isG2MicActive ? 'default' : 'outline'}
+                    className="text-xs flex-1"
+                    onClick={() => { if (!g2.isG2MicActive) g2.startG2Mic(); }}
+                  >
+                    Micro EVEN G2
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
