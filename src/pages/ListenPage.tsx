@@ -22,6 +22,9 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { OnboardingTutorial } from '@/components/OnboardingTutorial';
+import { ConsultationMode } from '@/components/ConsultationMode';
+import { EvenG2Guide } from '@/components/EvenG2Guide';
+import { Stethoscope } from 'lucide-react';
 
 // ─── Settings defaults ─────────────────
 const DEFAULTS = {
@@ -57,6 +60,8 @@ export default function ListenPage() {
   const [sentences, setSentences] = useState<string[]>([]);
   const [manualMode, setManualMode] = useState(false);
   const [manualInput, setManualInput] = useState('');
+  const [pageView, setPageView] = useState<'listen' | 'consultation'>('listen');
+  const [guideOpen, setGuideOpen] = useState(false);
   const lastChangeRef = useRef<number>(0);
   const lastMatchIdRef = useRef<number | null>(null);
   const matchIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -240,6 +245,34 @@ export default function ListenPage() {
     )}>
       <Helmet><title>Consultation — MedContext</title><meta name="robots" content="noindex" /></Helmet>
       <OnboardingTutorial />
+
+      {/* Mode toggle: Listen / Consultation */}
+      <div className="shrink-0 px-4 pt-2 flex items-center gap-2">
+        <Button
+          size="sm"
+          variant={pageView === 'listen' ? 'default' : 'outline'}
+          className="gap-1 text-xs h-7"
+          onClick={() => setPageView('listen')}
+        >
+          <Mic className="h-3 w-3" /> Écoute
+        </Button>
+        <Button
+          size="sm"
+          variant={pageView === 'consultation' ? 'default' : 'outline'}
+          className="gap-1 text-xs h-7"
+          onClick={() => setPageView('consultation')}
+        >
+          <Stethoscope className="h-3 w-3" /> Consultation
+        </Button>
+      </div>
+
+      {/* Consultation mode */}
+      {pageView === 'consultation' ? (
+        <div className="flex-1 min-h-0 overflow-y-auto p-4">
+          <ConsultationMode language={lang.startsWith('fr') ? 'fr' : lang.startsWith('de') ? 'de' : 'en'} />
+        </div>
+      ) : (
+      <>
       {/* ─── Zone 1: Sujet détecté (top) ─── */}
       <div className="shrink-0 px-4 py-3 border-b border-border min-h-[15vh] flex flex-col justify-center gap-2">
         {/* Source toggle */}
@@ -430,6 +463,18 @@ export default function ListenPage() {
           {isListening ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
         </button>
       )}
+
+      </>
+      )}
+
+      {/* G2 Connection Guide */}
+      <EvenG2Guide
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        onSelectMobile={() => g2.connect()}
+        onSelectDesktopRelay={() => g2.connect()}
+        onSelectDesktopDirect={() => g2.connect()}
+      />
 
       {/* ─── Settings Dialog ─── */}
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>

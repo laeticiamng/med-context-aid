@@ -16,8 +16,14 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut, RefreshCw, CheckCircle, AlertCircle, ExternalLink, Bug,
+  Palette, Languages, Download, Upload, RotateCcw, Info, Mic, Database, BookOpen, User, LogOut, RefreshCw, CheckCircle, AlertCircle, ExternalLink, Bug, Glasses, Wifi, Eye,
 } from 'lucide-react';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
+import { useEvenG2 } from '@/hooks/use-even-g2';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import type { G2ConnectionMode } from '@/lib/even-g2-bridge';
 import { getErrorBuffer } from '@/lib/error-reporting';
 import { useAuth } from '@/hooks/use-auth';
 import { useIsAdmin } from '@/hooks/use-admin';
@@ -48,11 +54,22 @@ export default function SettingsPage() {
   const [debugMode, setDebugMode] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // G2 settings
+  const g2 = useEvenG2({ autoSendOnMatch: false, antiFlickerMs: 3000 });
+  const [g2Mode, setG2Mode] = useState<G2ConnectionMode>('web-bluetooth');
+  const [g2HudMode, setG2HudMode] = useState<'full' | 'urgent'>('full');
+  const [g2Specialty, setG2Specialty] = useState('');
+  const [g2HudLang, setG2HudLang] = useState<'fr' | 'en' | 'de'>('fr');
+
   useEffect(() => {
     getSetting('theme').then(t => { if (t) setTheme(t as ThemeName); });
     getSetting('lang').then(l => { if (l) setLang(l); });
     getSetting('retention_alerts_disabled').then(v => { if (v === 'true') setRetentionAlertsEnabled(false); });
     getSetting('debug_mode').then(v => { if (v === 'true') setDebugMode(true); });
+    getSetting('g2_connection_mode').then(v => { if (v) setG2Mode(v as G2ConnectionMode); });
+    getSetting('g2_hud_mode').then(v => { if (v === 'urgent') setG2HudMode('urgent'); });
+    getSetting('g2_specialty').then(v => { if (v) setG2Specialty(v); });
+    getSetting('g2_hud_lang').then(v => { if (v) setG2HudLang(v as 'fr' | 'en' | 'de'); });
     db.fiches.count().then(setFicheCount);
     db.sessions.count().then(setSessionCount);
     // Load retention data from localStorage
@@ -349,6 +366,137 @@ export default function SettingsPage() {
                 <option value="fr-FR">Français</option>
                 <option value="en-US">English</option>
               </select>
+            </CardContent>
+          </Card>
+
+          {/* EVEN G2 */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Glasses className="h-4 w-4" /> EVEN G2
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Connection status */}
+              <div className="flex items-center gap-2 text-sm">
+                <div className={`h-2.5 w-2.5 rounded-full ${g2.isConnected ? 'bg-green-500' : 'bg-muted-foreground/30'}`} />
+                <span>{g2.isConnected ? 'Connecté' : 'Déconnecté'}</span>
+                {g2.connectionStatus === 'reconnecting' && (
+                  <span className="text-xs text-orange-500">(reconnexion…)</span>
+                )}
+              </div>
+
+              {/* Connection mode */}
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">Mode de connexion</Label>
+                <RadioGroup
+                  value={g2Mode}
+                  onValueChange={async (v) => {
+                    const mode = v as G2ConnectionMode;
+                    setG2Mode(mode);
+                    await setSetting('g2_connection_mode', mode);
+                  }}
+                  className="space-y-1"
+                >
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem value="web-bluetooth" id="g2-bt" />
+                    <Label htmlFor="g2-bt" className="text-sm cursor-pointer">Direct (Bluetooth) — mobile</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem value="relay" id="g2-relay" />
+                    <Label htmlFor="g2-relay" className="text-sm cursor-pointer flex items-center gap-1">
+                      <Wifi className="h-3 w-3" /> Relais téléphone — desktop
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
+
+              {/* HUD mode */}
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">Affichage HUD</Label>
+                <div className="flex gap-2">
+                  <Button
+                    variant={g2HudMode === 'full' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={async () => { setG2HudMode('full'); g2.setHudMode('full'); await setSetting('g2_hud_mode', 'full'); }}
+                  >
+                    <Eye className="h-3.5 w-3.5 mr-1" /> Complet
+                  </Button>
+                  <Button
+                    variant={g2HudMode === 'urgent' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={async () => { setG2HudMode('urgent'); g2.setHudMode('urgent'); await setSetting('g2_hud_mode', 'urgent'); }}
+                  >
+                    <AlertCircle className="h-3.5 w-3.5 mr-1" /> Urgence
+                  </Button>
+                </div>
+              </div>
+
+              {/* Specialty */}
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Spécialité préférée</Label>
+                <Select
+                  value={g2Specialty}
+                  onValueChange={async (v) => { setG2Specialty(v); await setSetting('g2_specialty', v); }}
+                >
+                  <SelectTrigger className="h-8 text-sm">
+                    <SelectValue placeholder="Généraliste" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {['Généraliste', 'Angiologie', 'Cardiologie', 'Dermatologie', 'Endocrinologie',
+                      'Gastro-entérologie', 'Gériatrie', 'Gynécologie', 'Hématologie', 'Infectiologie',
+                      'Médecine interne', 'Néphrologie', 'Neurologie', 'Oncologie', 'Ophtalmologie',
+                      'ORL', 'Orthopédie', 'Pédiatrie', 'Pneumologie', 'Psychiatrie',
+                      'Rhumatologie', 'Urologie', 'Urgences'].map(s => (
+                      <SelectItem key={s} value={s}>{s}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* HUD language */}
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Langue du HUD</Label>
+                <Select
+                  value={g2HudLang}
+                  onValueChange={async (v) => { setG2HudLang(v as 'fr' | 'en' | 'de'); await setSetting('g2_hud_lang', v); }}
+                >
+                  <SelectTrigger className="h-8 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="fr">Français</SelectItem>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="de">Deutsch</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    g2.sendTestScreen();
+                    toast.success('Écran de test envoyé');
+                  }}
+                  disabled={!g2.isConnected}
+                >
+                  Tester l'affichage
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    g2.disconnect();
+                    toast.info('G2 déconnecté');
+                  }}
+                  disabled={!g2.isConnected}
+                >
+                  Déconnecter
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
