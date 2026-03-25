@@ -11,31 +11,33 @@ import type { HUDScreen } from './hud-formatter';
 /** Connection mode for the G2 bridge. */
 export type G2ConnectionMode = 'web-bluetooth' | 'even-hub-sdk' | 'mentra-sdk';
 
-/** Connection status of the bridge. */
-export type G2ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'error';
+/** Connection status of the bridge (includes 'reconnecting' for auto-reconnect). */
+export type G2ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'error';
 
 /** TouchBar event from the G2 glasses. */
 export interface TouchBarEvent {
   type: 'tap' | 'double-tap' | 'triple-tap' | 'long-press' | 'long-press-release';
   side: 'left' | 'right';
   rawSubcmd: number;
+  timestamp: number;
 }
 
 /** Options for initializing the G2 bridge. */
 export interface EvenG2BridgeOptions {
   mode: G2ConnectionMode;
-  onConnectionChange?: (connected: boolean) => void;
+  onConnectionChange?: (status: G2ConnectionStatus) => void;
   onTouchBarEvent?: (event: TouchBarEvent) => void;
   onMicData?: (audioChunk: Uint8Array, seq: number) => void;
+  onError?: (error: Error) => void;
 }
 
 // ─── BLE Constants ─────────────────
 
 /** G2 BLE Service UUID (primary UART-like service). */
 const G2_SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
-/** G2 TX Characteristic (glasses → phone, notify). */
+/** G2 TX Characteristic (glasses -> phone, notify). */
 const G2_TX_CHAR_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
-/** G2 RX Characteristic (phone → glasses, write). */
+/** G2 RX Characteristic (phone -> glasses, write). */
 const G2_RX_CHAR_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 
 /** Packet header marker. */
@@ -60,6 +62,14 @@ const MAX_BLE_PAYLOAD = 180;
 
 /** Lines per BLE packet for text sending (split screens into 2 packets: 3+2). */
 const LINES_PER_PACKET_1 = 3;
+
+/** Reconnection constants. */
+const RECONNECT_MAX_ATTEMPTS = 5;
+const RECONNECT_BASE_DELAY_MS = 1000;
+const RECONNECT_MAX_DELAY_MS = 30000;
+
+/** Heartbeat interval in ms. */
+const HEARTBEAT_INTERVAL_MS = 5000;
 
 // ─── CRC Calculation ─────────────────
 
@@ -94,43 +104,37 @@ function buildPacket(
   serviceId: number,
   payload: Uint8Array
 ): Uint8Array {
-  const headerLen = 8; // AA 21 seq len 01 01 svc_hi svc_lo
-  const totalLen = headerLen + payload.length + 2; // +2 for CRC
+  const headerLen = 8;
+  const totalLen = headerLen + payload.length + 2;
   const packet = new Uint8Array(totalLen);
 
   packet[0] = HEADER_MARKER;
   packet[1] = 0x21;
   packet[2] = seq & 0xFF;
-  packet[3] = (payload.length + 4) & 0xFF; // len = payload + 4 (01 01 svc_hi svc_lo)
+  packet[3] = (payload.length + 4) & 0xFF;
   packet[4] = 0x01;
   packet[5] = 0x01;
   packet[6] = (serviceId >> 8) & 0xFF;
   packet[7] = serviceId & 0xFF;
 
-  // Copy payload
   packet.set(payload, headerLen);
 
   // CRC over payload only (skip the 8-byte header)
   const crcData = packet.slice(headerLen, headerLen + payload.length);
   const crc = crc16ccitt(crcData);
-  packet[headerLen + payload.length] = crc & 0xFF;       // crc_lo
-  packet[headerLen + payload.length + 1] = (crc >> 8) & 0xFF; // crc_hi
+  packet[headerLen + payload.length] = crc & 0xFF;
+  packet[headerLen + payload.length + 1] = (crc >> 8) & 0xFF;
 
   return packet;
 }
 
-/**
- * Encode text to bytes (UTF-8).
- */
+/** Encode text to bytes (UTF-8). */
 function textToBytes(text: string): Uint8Array {
   return new TextEncoder().encode(text);
 }
 
 /**
  * Build a 0x4E text command payload.
- *
- * Fields: seq, total_package_num, current_package_num, newscreen,
- *         new_char_pos0, new_char_pos1, current_page_num, max_page_num, data
  */
 function buildTextPayload(
   cmdSeq: number,
@@ -148,8 +152,8 @@ function buildTextPayload(
   payload[2] = totalPackets & 0xFF;
   payload[3] = currentPacket & 0xFF;
   payload[4] = newscreen & 0xFF;
-  payload[5] = (newCharPos >> 8) & 0xFF; // new_char_pos0 (high)
-  payload[6] = newCharPos & 0xFF;        // new_char_pos1 (low)
+  payload[5] = (newCharPos >> 8) & 0xFF;
+  payload[6] = newCharPos & 0xFF;
   payload[7] = pageNum & 0xFF;
   payload[8] = maxPages & 0xFF;
   payload.set(textData, 9);
@@ -165,40 +169,31 @@ function parseTouchBarEvent(data: Uint8Array, side: 'left' | 'right'): TouchBarE
   if (data.length < 2 || data[0] !== CMD_TOUCHBAR) return null;
   const subcmd = data[1];
 
+  const base = { side, rawSubcmd: subcmd, timestamp: Date.now() };
+
   switch (subcmd) {
     case 0x00:
-      return { type: 'double-tap', side, rawSubcmd: subcmd };
+      return { ...base, type: 'double-tap' };
     case 0x01:
-      return {
-        type: 'tap',
-        side,
-        rawSubcmd: subcmd,
-      };
+      return { ...base, type: 'tap' };
     case 0x04:
     case 0x05:
-      return { type: 'triple-tap', side, rawSubcmd: subcmd };
+      return { ...base, type: 'triple-tap' };
     case 0x17:
-      return { type: 'long-press', side: 'left', rawSubcmd: subcmd };
+      return { ...base, type: 'long-press', side: 'left' };
     case 0x18:
-      return { type: 'long-press-release', side, rawSubcmd: subcmd };
+      return { ...base, type: 'long-press-release' };
     default:
       return null;
   }
-}
-
-// ─── BLE Channel Abstraction ─────────────────
-
-interface BLEChannel {
-  write(data: Uint8Array): Promise<void>;
-  onNotification(handler: (data: Uint8Array) => void): void;
-  disconnect(): void;
 }
 
 // ─── EvenG2Bridge Class ─────────────────
 
 /**
  * Bridge class for communication with EVEN Realities G2 glasses.
- * Handles BLE connection, text display, mic control, and TouchBar events.
+ * Handles BLE connection, text display, mic control, TouchBar events,
+ * and automatic reconnection with exponential backoff.
  */
 export class EvenG2Bridge {
   private options: EvenG2BridgeOptions;
@@ -223,6 +218,17 @@ export class EvenG2Bridge {
 
   private destroyed = false;
 
+  // Reconnection state
+  private reconnectAttempts = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Heartbeat
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+
+  // Last sent screens for reconnection re-send
+  private lastSentScreens: HUDScreen[] | null = null;
+  private lastSentPage = 0;
+
   constructor(options: EvenG2BridgeOptions) {
     this.options = options;
 
@@ -239,7 +245,7 @@ export class EvenG2Bridge {
   /** Update status and notify listeners. */
   private setStatus(status: G2ConnectionStatus): void {
     this.status = status;
-    this.options.onConnectionChange?.(status === 'connected');
+    this.options.onConnectionChange?.(status);
   }
 
   /** Get next sequence number (0-255 wrapping). */
@@ -269,6 +275,8 @@ export class EvenG2Bridge {
           await this.connectMentra();
           break;
       }
+      this.reconnectAttempts = 0;
+      this.startHeartbeat();
       this.setStatus('connected');
     } catch (err) {
       this.setStatus('error');
@@ -278,6 +286,9 @@ export class EvenG2Bridge {
 
   /** Disconnect from the G2 glasses. */
   async disconnect(): Promise<void> {
+    this.stopReconnect();
+    this.stopHeartbeat();
+
     try {
       if (this.options.mode === 'web-bluetooth') {
         this.leftDevice?.gatt?.disconnect();
@@ -301,7 +312,93 @@ export class EvenG2Bridge {
   destroy(): void {
     this.destroyed = true;
     this.touchBarListeners = [];
+    this.stopReconnect();
+    this.stopHeartbeat();
     this.disconnect();
+  }
+
+  // ─── Heartbeat ─────────────────
+
+  private startHeartbeat(): void {
+    this.stopHeartbeat();
+    // Heartbeat keeps the connection alive; for Web Bluetooth this is a no-op ping
+    this.heartbeatTimer = setInterval(() => {
+      // Connection health check — if GATT is disconnected, trigger reconnect
+      if (this.options.mode === 'web-bluetooth') {
+        const leftConnected = this.leftDevice?.gatt?.connected ?? false;
+        const rightConnected = this.rightDevice?.gatt?.connected ?? false;
+        if (!leftConnected || !rightConnected) {
+          if (this.status === 'connected') {
+            this.handleDisconnection();
+          }
+        }
+      }
+    }, HEARTBEAT_INTERVAL_MS);
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatTimer) {
+      clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
+    }
+  }
+
+  // ─── Auto-Reconnection ─────────────────
+
+  private handleDisconnection(): void {
+    if (this.destroyed) return;
+
+    this.stopHeartbeat();
+
+    if (this.reconnectAttempts < RECONNECT_MAX_ATTEMPTS) {
+      this.setStatus('reconnecting');
+      this.scheduleReconnect();
+    } else {
+      this.setStatus('error');
+      this.options.onError?.(new Error('Max reconnection attempts reached'));
+    }
+  }
+
+  private scheduleReconnect(): void {
+    const delayMs = Math.min(
+      RECONNECT_BASE_DELAY_MS * Math.pow(2, this.reconnectAttempts),
+      RECONNECT_MAX_DELAY_MS
+    );
+    this.reconnectAttempts++;
+
+    this.reconnectTimer = setTimeout(async () => {
+      if (this.destroyed) return;
+
+      try {
+        // For Web Bluetooth, we can try to reconnect to known devices
+        if (this.options.mode === 'web-bluetooth' && this.leftDevice?.gatt && this.rightDevice?.gatt) {
+          await this.leftDevice.gatt.connect();
+          await this.rightDevice.gatt.connect();
+          this.reconnectAttempts = 0;
+          this.startHeartbeat();
+          this.setStatus('connected');
+
+          // Re-send last displayed screen
+          if (this.lastSentScreens && this.lastSentScreens.length > 0) {
+            const page = Math.min(this.lastSentPage, this.lastSentScreens.length - 1);
+            await this.sendSingleScreen(this.lastSentScreens[page]);
+          }
+        } else {
+          // For SDK modes or if devices are gone, try full reconnect
+          await this.connect();
+        }
+      } catch {
+        this.handleDisconnection();
+      }
+    }, delayMs);
+  }
+
+  private stopReconnect(): void {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    this.reconnectAttempts = 0;
   }
 
   // ─── Web Bluetooth Connection ─────────────────
@@ -323,7 +420,6 @@ export class EvenG2Bridge {
     this.leftRxChar = await leftService.getCharacteristic(G2_RX_CHAR_UUID);
     this.leftTxChar = await leftService.getCharacteristic(G2_TX_CHAR_UUID);
 
-    // Subscribe to notifications from left side
     await this.leftTxChar.startNotifications();
     this.leftTxChar.addEventListener('characteristicvaluechanged', (event: Event) => {
       const target = event.target as BluetoothRemoteGATTCharacteristic;
@@ -345,7 +441,6 @@ export class EvenG2Bridge {
     this.rightRxChar = await rightService.getCharacteristic(G2_RX_CHAR_UUID);
     this.rightTxChar = await rightService.getCharacteristic(G2_TX_CHAR_UUID);
 
-    // Subscribe to notifications from right side
     await this.rightTxChar.startNotifications();
     this.rightTxChar.addEventListener('characteristicvaluechanged', (event: Event) => {
       const target = event.target as BluetoothRemoteGATTCharacteristic;
@@ -355,12 +450,12 @@ export class EvenG2Bridge {
       }
     });
 
-    // Listen for disconnections
+    // Listen for disconnections — trigger auto-reconnect
     leftDevice.addEventListener('gattserverdisconnected', () => {
-      if (!this.destroyed) this.setStatus('disconnected');
+      if (!this.destroyed) this.handleDisconnection();
     });
     rightDevice.addEventListener('gattserverdisconnected', () => {
-      if (!this.destroyed) this.setStatus('disconnected');
+      if (!this.destroyed) this.handleDisconnection();
     });
   }
 
@@ -368,7 +463,6 @@ export class EvenG2Bridge {
 
   private async connectEvenHub(): Promise<void> {
     try {
-      // Dynamic import of Even Hub SDK (use variable to prevent static analysis)
       const moduleName = '@evenrealities/even_hub_sdk';
       const evenHub = await (Function('m', 'return import(m)')(moduleName));
       const session = await evenHub.connect();
@@ -387,7 +481,6 @@ export class EvenG2Bridge {
 
   private async connectMentra(): Promise<void> {
     try {
-      // Dynamic import of Mentra SDK (use variable to prevent static analysis)
       const moduleName = '@mentra/sdk';
       const mentra = await (Function('m', 'return import(m)')(moduleName));
       const session = await mentra.createSession();
@@ -397,11 +490,9 @@ export class EvenG2Bridge {
         disconnect: () => session.disconnect(),
       };
 
-      // Listen for transcription events if available
       if (session.events?.onTranscription) {
-        session.events.onTranscription((data: { text: string }) => {
-          // Mic data is handled through the Mentra transcription pipeline
-          // This is exposed as a higher-level abstraction
+        session.events.onTranscription((_data: { text: string }) => {
+          // Handled through Mentra's transcription pipeline
         });
       }
     } catch {
@@ -416,17 +507,14 @@ export class EvenG2Bridge {
   private handleNotification(data: Uint8Array, side: 'left' | 'right'): void {
     if (data.length < 2) return;
 
-    // Check for TouchBar events
     if (data[0] === CMD_TOUCHBAR) {
       const event = parseTouchBarEvent(data, side);
       if (event) {
-        // Adjust tap side: right BLE tap = next page, left BLE tap = prev page
         this.touchBarListeners.forEach(cb => cb(event));
       }
       return;
     }
 
-    // Check for mic data
     if (data[0] === CMD_MIC_DATA && data.length > 2) {
       const seq = data[1];
       const audioChunk = data.slice(2);
@@ -444,8 +532,10 @@ export class EvenG2Bridge {
   async sendToHUD(screens: HUDScreen[]): Promise<void> {
     if (this.status !== 'connected' || screens.length === 0) return;
 
+    this.lastSentScreens = screens;
+    this.lastSentPage = 0;
+
     if (this.options.mode !== 'web-bluetooth') {
-      // For SDK modes, concatenate text and send via high-level API
       const fullText = screens
         .map(s => s.lines.join('\n'))
         .join('\n---\n');
@@ -458,27 +548,20 @@ export class EvenG2Bridge {
       return;
     }
 
-    // Web Bluetooth mode: send screen by screen
     for (let i = 0; i < screens.length; i++) {
       const isLast = i === screens.length - 1;
       await this.sendScreenBLE(screens[i], i, screens.length, isLast);
-
-      // Small delay between screens for display processing
-      if (!isLast) {
-        await delay(100);
-      }
+      if (!isLast) await delay(100);
     }
   }
 
   /**
-   * Send a single screen page to the HUD (for page-by-page navigation).
+   * Send a single screen to the HUD (for page-by-page navigation).
    */
-  async sendCurrentPage(
-    screen: HUDScreen,
-    pageNum: number,
-    totalPages: number
-  ): Promise<void> {
+  async sendSingleScreen(screen: HUDScreen): Promise<void> {
     if (this.status !== 'connected') return;
+
+    this.lastSentPage = screen.pageNum;
 
     if (this.options.mode !== 'web-bluetooth') {
       const text = screen.lines.join('\n');
@@ -490,8 +573,8 @@ export class EvenG2Bridge {
       return;
     }
 
-    const isLast = pageNum === totalPages - 1;
-    await this.sendScreenBLE(screen, pageNum, totalPages, isLast);
+    const isLast = screen.pageNum === screen.totalPages - 1;
+    await this.sendScreenBLE(screen, screen.pageNum, screen.totalPages, isLast);
   }
 
   /**
@@ -500,6 +583,9 @@ export class EvenG2Bridge {
   async clearHUD(): Promise<void> {
     if (this.status !== 'connected') return;
 
+    this.lastSentScreens = null;
+    this.lastSentPage = 0;
+
     if (this.options.mode !== 'web-bluetooth') {
       if (this.externalSession?.showTextWall) {
         this.externalSession.showTextWall('');
@@ -507,13 +593,8 @@ export class EvenG2Bridge {
       return;
     }
 
-    // Send empty text with newscreen indicating done
     const emptyPayload = buildTextPayload(
-      this.nextSeq(),
-      1, 0,
-      NEWSCREEN_TEXT_SHOW_DONE,
-      0, 0, 1,
-      new Uint8Array(0)
+      this.nextSeq(), 1, 0, NEWSCREEN_TEXT_SHOW_DONE, 0, 0, 1, new Uint8Array(0)
     );
     const packet = buildPacket(this.nextSeq(), 0x5401, emptyPayload);
     await this.sendDualBLE(packet);
@@ -521,20 +602,14 @@ export class EvenG2Bridge {
 
   // ─── BLE Screen Sending ─────────────────
 
-  /**
-   * Send a single screen via BLE, splitting into 2 packets (3 lines + 2 lines).
-   * Follows the dual BLE protocol: left first, wait ACK, then right.
-   */
   private async sendScreenBLE(
     screen: HUDScreen,
     pageNum: number,
     totalPages: number,
     isLastPage: boolean
   ): Promise<void> {
-    const lines = screen.lines;
-    const lineTexts = lines.map(l => l || '');
+    const lineTexts = screen.lines.map(l => l || '');
 
-    // Split into 2 packets: first 3 lines, remaining lines
     const firstLines = lineTexts.slice(0, LINES_PER_PACKET_1).join('\n');
     const secondLines = lineTexts.slice(LINES_PER_PACKET_1).join('\n');
 
@@ -542,32 +617,16 @@ export class EvenG2Bridge {
     const cmdSeq = this.nextSeq();
     const newscreen = isLastPage ? NEWSCREEN_TEXT_SHOW_DONE : NEWSCREEN_TEXT_SHOW_NEW;
 
-    // Packet 1: first 3 lines
     const payload1 = buildTextPayload(
-      cmdSeq,
-      totalPackets,
-      0, // current_package_num = 0
-      newscreen,
-      0, // new_char_pos
-      pageNum,
-      totalPages,
-      textToBytes(firstLines)
+      cmdSeq, totalPackets, 0, newscreen, 0, pageNum, totalPages, textToBytes(firstLines)
     );
     const packet1 = buildPacket(this.nextSeq(), 0x5401, payload1);
     await this.sendDualBLE(packet1);
 
-    // Packet 2: remaining lines (if any)
     if (totalPackets === 2) {
       const charPos = firstLines.length;
       const payload2 = buildTextPayload(
-        cmdSeq,
-        totalPackets,
-        1, // current_package_num = 1
-        newscreen,
-        charPos,
-        pageNum,
-        totalPages,
-        textToBytes(secondLines)
+        cmdSeq, totalPackets, 1, newscreen, charPos, pageNum, totalPages, textToBytes(secondLines)
       );
       const packet2 = buildPacket(this.nextSeq(), 0x5401, payload2);
       await this.sendDualBLE(packet2);
@@ -575,34 +634,22 @@ export class EvenG2Bridge {
   }
 
   /**
-   * Send a packet to both BLE channels following the dual-BLE protocol:
-   * 1. Send to left side
-   * 2. Wait for ACK from left
-   * 3. Send to right side
+   * Send a packet to both BLE channels: left first, wait ACK, then right.
    */
   private async sendDualBLE(packet: Uint8Array): Promise<void> {
     if (!this.leftRxChar || !this.rightRxChar) {
       throw new Error('BLE characteristics not available');
     }
 
-    // Send to left
     await this.writeCharacteristic(this.leftRxChar, packet);
-
-    // Wait for ACK from left (with timeout)
     await this.waitForAck('left', 2000);
-
-    // Send to right
     await this.writeCharacteristic(this.rightRxChar, packet);
   }
 
-  /**
-   * Write data to a BLE characteristic, chunking if necessary.
-   */
   private async writeCharacteristic(
     char: BluetoothRemoteGATTCharacteristic,
     data: Uint8Array
   ): Promise<void> {
-    // BLE has a 512-byte MTU limit; chunk conservatively at MAX_BLE_PAYLOAD
     for (let offset = 0; offset < data.length; offset += MAX_BLE_PAYLOAD) {
       const chunk = data.slice(offset, offset + MAX_BLE_PAYLOAD);
       await char.writeValueWithResponse(chunk);
@@ -610,75 +657,53 @@ export class EvenG2Bridge {
   }
 
   /**
-   * Wait for an ACK from the specified side (simplified: short delay).
-   * In a full implementation, this would listen for the specific ACK notification.
+   * Wait for an ACK from the specified side.
+   * Uses a short delay as ACK proxy; production would listen for actual ACK notification.
    */
   private waitForAck(_side: 'left' | 'right', timeoutMs: number): Promise<void> {
-    return new Promise((resolve, reject) => {
-      // For robustness, we use a small delay as ACK proxy.
-      // A production implementation would listen for the actual ACK notification
-      // and resolve/reject based on the response.
+    return new Promise((resolve) => {
       const timer = setTimeout(resolve, 50);
-
-      // The timeout is a safety net
       const safetyTimer = setTimeout(() => {
         clearTimeout(timer);
-        resolve(); // Resolve even on timeout to avoid blocking
+        resolve();
       }, timeoutMs);
-
-      // Clean up safety timer when the main timer fires
       setTimeout(() => clearTimeout(safetyTimer), 60);
     });
   }
 
   // ─── Microphone ─────────────────
 
-  /**
-   * Start the G2 built-in microphone stream.
-   * Sends command 0x0E to the right side only.
-   */
+  /** Start the G2 built-in microphone stream (right side only). */
   async startMicStream(): Promise<void> {
     if (this.status !== 'connected') {
       throw new Error('Not connected to G2');
     }
 
-    if (this.options.mode !== 'web-bluetooth') {
-      // SDK modes handle mic through their own APIs
-      return;
-    }
+    if (this.options.mode !== 'web-bluetooth') return;
 
     if (!this.rightRxChar) {
       throw new Error('Right BLE characteristic not available');
     }
 
-    const payload = new Uint8Array([CMD_MIC_CONTROL, 0x01]); // enable
+    const payload = new Uint8Array([CMD_MIC_CONTROL, 0x01]);
     const packet = buildPacket(this.nextSeq(), 0x5401, payload);
-
-    // Mic control is sent to right side only
     await this.writeCharacteristic(this.rightRxChar, packet);
   }
 
-  /**
-   * Stop the G2 microphone stream.
-   */
+  /** Stop the G2 microphone stream. */
   async stopMicStream(): Promise<void> {
     if (this.status !== 'connected') return;
-
     if (this.options.mode !== 'web-bluetooth') return;
-
     if (!this.rightRxChar) return;
 
-    const payload = new Uint8Array([CMD_MIC_CONTROL, 0x00]); // disable
+    const payload = new Uint8Array([CMD_MIC_CONTROL, 0x00]);
     const packet = buildPacket(this.nextSeq(), 0x5401, payload);
     await this.writeCharacteristic(this.rightRxChar, packet);
   }
 
   // ─── TouchBar Events ─────────────────
 
-  /**
-   * Register a listener for TouchBar events.
-   * Returns an unsubscribe function.
-   */
+  /** Register a listener for TouchBar events. Returns an unsubscribe function. */
   onTouchBarEvent(callback: (event: TouchBarEvent) => void): () => void {
     this.touchBarListeners.push(callback);
     return () => {
@@ -702,13 +727,10 @@ export function detectAvailableMode(): G2ConnectionMode {
   if (typeof navigator !== 'undefined' && !!navigator.bluetooth) {
     return 'web-bluetooth';
   }
-  // Fallback: try Even Hub SDK (available in Even Hub web environment)
   return 'even-hub-sdk';
 }
 
-/**
- * Check if Web Bluetooth API is available in the current browser.
- */
+/** Check if Web Bluetooth API is available in the current browser. */
 export function isWebBluetoothSupported(): boolean {
   return typeof navigator !== 'undefined' && !!navigator.bluetooth;
 }

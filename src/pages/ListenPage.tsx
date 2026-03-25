@@ -71,15 +71,10 @@ export default function ListenPage() {
     });
   }, []);
 
-  // Sync current match to G2 HUD
+  // G2: Sync current match to HUD
   useEffect(() => {
-    if (g2.isConnected && currentMatch) {
-      if (currentMatch.sddFiche) {
-        g2.sendMatchResultToHUD(currentMatch);
-      } else {
-        g2.sendFicheToHUD(currentMatch.fiche);
-      }
-    }
+    if (!g2.isConnected || !currentMatch) return;
+    g2.sendMatchToHUD(currentMatch);
   }, [g2.isConnected, currentMatch]);
 
   const ficheCount = useLiveQuery(() => db.fiches.count()) ?? 0;
@@ -475,28 +470,27 @@ export default function ListenPage() {
               </select>
             </div>
             {g2.isConnected && (
-              <div>
-                <Label className="text-sm">Source audio</Label>
-                <p className="text-xs text-muted-foreground mb-1">Choisir le microphone pour la reconnaissance vocale</p>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant={!g2.isG2MicActive ? 'default' : 'outline'}
-                    className="text-xs flex-1"
-                    onClick={() => { if (g2.isG2MicActive) g2.stopG2Mic(); }}
-                  >
-                    Micro telephone
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={g2.isG2MicActive ? 'default' : 'outline'}
-                    className="text-xs flex-1"
-                    onClick={() => { if (!g2.isG2MicActive) g2.startG2Mic(); }}
-                  >
-                    Micro EVEN G2
-                  </Button>
+              <>
+                <div>
+                  <Label className="text-sm">Source audio</Label>
+                  <p className="text-xs text-muted-foreground mb-1">Choisir le microphone pour la reconnaissance vocale</p>
+                  <ToggleGroup type="single" value={g2.isG2MicActive ? 'g2' : 'phone'} onValueChange={v => {
+                    if (v === 'g2' && !g2.isG2MicActive) g2.startG2Mic();
+                    if (v === 'phone' && g2.isG2MicActive) g2.stopG2Mic();
+                  }}>
+                    <ToggleGroupItem value="phone" className="text-xs px-3 h-7">Micro telephone</ToggleGroupItem>
+                    <ToggleGroupItem value="g2" className="text-xs px-3 h-7">Micro EVEN G2</ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
-              </div>
+                <div>
+                  <Label className="text-sm">Mode HUD</Label>
+                  <p className="text-xs text-muted-foreground mb-1">Complet affiche toutes les sections, Urgence uniquement signes de gravite et TTT</p>
+                  <ToggleGroup type="single" value={g2.hudMode} onValueChange={v => v && g2.setHudMode(v as 'full' | 'urgent')}>
+                    <ToggleGroupItem value="full" className="text-xs px-3 h-7">Complet</ToggleGroupItem>
+                    <ToggleGroupItem value="urgent" className="text-xs px-3 h-7">Urgence</ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
+              </>
             )}
           </div>
         </DialogContent>

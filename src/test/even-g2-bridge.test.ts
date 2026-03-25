@@ -26,6 +26,7 @@ function createMockBLEDevice(rxChar: ReturnType<typeof createMockCharacteristic>
   const disconnectListeners: Array<() => void> = [];
   return {
     gatt: {
+      connected: true,
       connect: vi.fn().mockResolvedValue({
         getPrimaryService: vi.fn().mockResolvedValue({
           getCharacteristic: vi.fn((uuid: string) => {
@@ -71,11 +72,22 @@ function setupMockBluetooth() {
   return { leftRx, leftTx, rightRx, rightTx, leftDevice, rightDevice, mockBluetooth };
 }
 
+function makeScreen(overrides?: Partial<HUDScreen>): HUDScreen {
+  return {
+    lines: ['SDD 42 - Douleur', 'Thoracique aigue', 'Resume rapide', 'de la fiche', 'medicale'],
+    pageNum: 0,
+    totalPages: 1,
+    title: 'SDD 42',
+    section: 'resume',
+    priority: 'high',
+    ...overrides,
+  };
+}
+
 // ─── Tests ─────────────────
 
 describe('EvenG2Bridge', () => {
   beforeEach(() => {
-    // Reset bluetooth mock - delete the property entirely
     delete (navigator as Record<string, unknown>).bluetooth;
   });
 
@@ -134,7 +146,7 @@ describe('EvenG2Bridge', () => {
 
       await bridge.connect();
       expect(bridge.getConnectionStatus()).toBe('connected');
-      expect(onConnectionChange).toHaveBeenCalledWith(true);
+      expect(onConnectionChange).toHaveBeenCalledWith('connected');
 
       bridge.destroy();
     });
@@ -152,7 +164,7 @@ describe('EvenG2Bridge', () => {
       await bridge.disconnect();
 
       expect(bridge.getConnectionStatus()).toBe('disconnected');
-      expect(onConnectionChange).toHaveBeenCalledWith(false);
+      expect(onConnectionChange).toHaveBeenCalledWith('disconnected');
 
       bridge.destroy();
     });
@@ -167,10 +179,7 @@ describe('EvenG2Bridge', () => {
   describe('sendToHUD', () => {
     it('does nothing when not connected', async () => {
       const bridge = new EvenG2Bridge({ mode: 'web-bluetooth' });
-      const screens: HUDScreen[] = [
-        { lines: ['Test'], pageNum: 0, totalPages: 1, title: 'Test' },
-      ];
-      // Should not throw
+      const screens = [makeScreen()];
       await bridge.sendToHUD(screens);
       bridge.destroy();
     });
@@ -181,18 +190,8 @@ describe('EvenG2Bridge', () => {
       const bridge = new EvenG2Bridge({ mode: 'web-bluetooth' });
       await bridge.connect();
 
-      const screens: HUDScreen[] = [
-        {
-          lines: ['SDD 42 - Douleur', 'Thoracique aigue', 'Resume rapide', 'de la fiche', 'medicale'],
-          pageNum: 0,
-          totalPages: 1,
-          title: 'SDD 42',
-        },
-      ];
+      await bridge.sendToHUD([makeScreen()]);
 
-      await bridge.sendToHUD(screens);
-
-      // Both sides should have received data
       expect(leftRx.writeValueWithResponse).toHaveBeenCalled();
       expect(rightRx.writeValueWithResponse).toHaveBeenCalled();
 
@@ -215,17 +214,20 @@ describe('EvenG2Bridge', () => {
         return Promise.resolve();
       });
 
-      const screens: HUDScreen[] = [
-        { lines: ['Test line'], pageNum: 0, totalPages: 1, title: 'Test' },
-      ];
+      await bridge.sendToHUD([makeScreen()]);
 
-      await bridge.sendToHUD(screens);
-
-      // Verify left was called before right
       const firstLeft = callOrder.indexOf('left');
       const firstRight = callOrder.indexOf('right');
       expect(firstLeft).toBeLessThan(firstRight);
 
+      bridge.destroy();
+    });
+  });
+
+  describe('sendSingleScreen', () => {
+    it('does nothing when not connected', async () => {
+      const bridge = new EvenG2Bridge({ mode: 'web-bluetooth' });
+      await bridge.sendSingleScreen(makeScreen());
       bridge.destroy();
     });
   });
@@ -241,12 +243,33 @@ describe('EvenG2Bridge', () => {
       unsubscribe();
       bridge.destroy();
     });
+
+    it('includes timestamp in touch events', async () => {
+      const { leftTx } = setupMockBluetooth();
+
+      const events: { timestamp: number }[] = [];
+      const bridge = new EvenG2Bridge({
+        mode: 'web-bluetooth',
+        onTouchBarEvent: (event) => events.push(event),
+      });
+
+      await bridge.connect();
+
+      // Simulate a TouchBar tap notification
+      const tapData = new Uint8Array([0xF5, 0x01]);
+      leftTx._simulateNotification(tapData);
+
+      expect(events.length).toBe(1);
+      expect(events[0].timestamp).toBeGreaterThan(0);
+
+      bridge.destroy();
+    });
   });
 
   describe('clearHUD', () => {
     it('does nothing when not connected', async () => {
       const bridge = new EvenG2Bridge({ mode: 'web-bluetooth' });
-      await bridge.clearHUD(); // Should not throw
+      await bridge.clearHUD();
       bridge.destroy();
     });
   });
@@ -264,13 +287,11 @@ describe('EvenG2Bridge', () => {
       const bridge = new EvenG2Bridge({ mode: 'web-bluetooth' });
       await bridge.connect();
 
-      // Reset call counts after connection
       leftRx.writeValueWithResponse.mockClear();
       rightRx.writeValueWithResponse.mockClear();
 
       await bridge.startMicStream();
 
-      // Mic command should only go to right side
       expect(rightRx.writeValueWithResponse).toHaveBeenCalled();
       expect(leftRx.writeValueWithResponse).not.toHaveBeenCalled();
 

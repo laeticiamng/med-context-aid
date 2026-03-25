@@ -7,6 +7,9 @@
 import type { FicheSDD } from './ecos-types';
 import type { MedFiche } from './db';
 
+/** HUD screen priority level for display ordering. */
+export type HUDPriority = 'critical' | 'high' | 'normal';
+
 /** A single screen page for the G2 HUD display. */
 export interface HUDScreen {
   /** Lines of text to display (max 5) */
@@ -17,6 +20,10 @@ export interface HUDScreen {
   totalPages: number;
   /** Condensed title of the fiche */
   title: string;
+  /** Section identifier for navigation */
+  section: string;
+  /** Display priority for urgency filtering */
+  priority: HUDPriority;
 }
 
 /** Options for HUD formatting. */
@@ -59,14 +66,18 @@ const ABBREVIATIONS_FR: Record<string, string> = {
   'insuffisance renale': 'IR',
   'insuffisance cardiaque': 'IC',
   'insuffisance respiratoire': 'I. Resp',
+  'insuffisance': 'insuff.',
+  'hemorragie': 'hemor.',
+  'hemorragies': 'hemor.',
   'pression arterielle': 'PA',
   'frequence cardiaque': 'FC',
   'frequence respiratoire': 'FR',
-  'temperature': 'T°',
+  'temperature': 'T\u00B0',
   'saturation en oxygene': 'SpO2',
   'intraveineuse': 'IV',
   'intramusculaire': 'IM',
   'voie orale': 'PO',
+  'per os': 'PO',
   'par jour': '/j',
   'par exemple': 'ex.',
   'c\'est-a-dire': 'cad',
@@ -86,6 +97,7 @@ const ABBREVIATIONS_FR: Record<string, string> = {
   'transaminases': 'TAs',
   'bilirubine': 'bili',
   'prelevement': 'prelev.',
+  'prescription': 'Rx',
   'chirurgical': 'chir.',
   'chirurgicale': 'chir.',
   'hospitalisation': 'hospit.',
@@ -145,6 +157,8 @@ const ABBREVIATIONS_EN: Record<string, string> = {
   'medications': 'meds',
   'surgery': 'Sx',
   'surgical': 'Sx',
+  'hemorrhage': 'hem.',
+  'prescription': 'Rx',
 };
 
 const ABBREVIATIONS_DE: Record<string, string> = {
@@ -156,12 +170,12 @@ const ABBREVIATIONS_DE: Record<string, string> = {
   'elektrokardiogramm': 'EKG',
   'computertomographie': 'CT',
   'magnetresonanztomographie': 'MRT',
-  'roentgen': 'Rö',
+  'roentgen': 'R\u00F6',
   'ultraschall': 'US',
   'blutdruck': 'BD',
   'herzfrequenz': 'HF',
   'atemfrequenz': 'AF',
-  'temperatur': 'T°',
+  'temperatur': 'T\u00B0',
   'sauerstoff': 'O2',
   'intravenos': 'i.v.',
   'intramuskular': 'i.m.',
@@ -173,6 +187,8 @@ const ABBREVIATIONS_DE: Record<string, string> = {
   'medikament': 'Med.',
   'medikamente': 'Med.',
   'operation': 'OP',
+  'insuffizienz': 'Insuff.',
+  'blutung': 'Blutg.',
 };
 
 const ABBREVIATION_MAPS: Record<string, Record<string, string>> = {
@@ -207,7 +223,8 @@ export function stripEmojis(text: string): string {
 
 /**
  * Word-wrap text to fit within maxChars per line.
- * Breaks on word boundaries; forces break on long words.
+ * Breaks on word boundaries; never cuts a word in the middle.
+ * Long words exceeding maxChars are truncated with "...".
  */
 export function wordWrap(text: string, maxChars: number): string[] {
   if (!text || text.trim().length === 0) return [];
@@ -222,14 +239,12 @@ export function wordWrap(text: string, maxChars: number): string[] {
     let currentLine = '';
     for (const word of words) {
       if (word.length > maxChars) {
-        // Force-break long words
+        // Truncate long words with "..." instead of splitting mid-word
         if (currentLine) {
           lines.push(currentLine);
           currentLine = '';
         }
-        for (let i = 0; i < word.length; i += maxChars) {
-          lines.push(word.slice(i, i + maxChars));
-        }
+        lines.push(word.slice(0, maxChars - 3) + '...');
         continue;
       }
       if (currentLine.length === 0) {
@@ -250,8 +265,16 @@ export function wordWrap(text: string, maxChars: number): string[] {
 }
 
 /**
- * Condense text into a fixed number of lines, applying abbreviations
+ * Condense text into a fixed number of lines, applying medical abbreviations
  * and removing superfluous formatting.
+ *
+ * Pipeline:
+ * 1. Strip emojis
+ * 2. Remove bullet points and list markers
+ * 3. Collapse multiple newlines/spaces
+ * 4. Apply medical abbreviations (longest-first matching)
+ * 5. Word-wrap to maxCharsPerLine
+ * 6. Truncate to maxLines
  */
 export function condenseText(
   text: string,
@@ -267,7 +290,7 @@ export function condenseText(
   processed = stripEmojis(processed);
 
   // Remove bullet points and list markers
-  processed = processed.replace(/^[\s]*[-•*✓✗→▸►●○■□]\s*/gm, '');
+  processed = processed.replace(/^[\s]*[-\u2022*\u2713\u2717\u2192\u25B8\u25BA\u25CF\u25CB\u25A0\u25A1]\s*/gm, '');
   processed = processed.replace(/^\s*\d+[.)]\s*/gm, '');
 
   // Collapse multiple newlines and spaces
@@ -278,22 +301,16 @@ export function condenseText(
   // Apply medical abbreviations (longest first to avoid partial matches)
   const abbrMap = ABBREVIATION_MAPS[language] || ABBREVIATION_MAPS.fr;
   const sortedTerms = Object.keys(abbrMap).sort((a, b) => b.length - a.length);
-  const normalizedProcessed = processed.toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
   for (const term of sortedTerms) {
-    const regex = new RegExp(escapeRegex(term), 'gi');
-    // Apply on the normalized version to find positions, replace in original
     const normalizedTerm = term.toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const normalizedRegex = new RegExp(escapeRegex(normalizedTerm), 'gi');
-    // Simple approach: normalize the processed text, find & replace
     const tempNormalized = processed.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    let match: RegExpExecArray | null;
     const replacements: Array<{ start: number; end: number; replacement: string }> = [];
 
-    // Reset regex lastIndex
     normalizedRegex.lastIndex = 0;
+    let match: RegExpExecArray | null;
     while ((match = normalizedRegex.exec(tempNormalized)) !== null) {
       replacements.push({
         start: match.index,
@@ -315,7 +332,6 @@ export function condenseText(
   // Truncate to maxLines
   if (allLines.length <= maxLines) return allLines;
 
-  // Take first maxLines-1 lines + indicate truncation
   const result = allLines.slice(0, maxLines);
   const lastLine = result[maxLines - 1];
   if (lastLine && lastLine.length > maxCharsPerLine - 3) {
@@ -347,7 +363,9 @@ function buildSectionScreen(
   sectionTitle: string,
   content: string,
   opts: HUDFormatterOptions,
-  ficheTitle: string
+  ficheTitle: string,
+  section: string,
+  priority: HUDPriority
 ): HUDScreen | null {
   if (!content || content.trim().length === 0) return null;
 
@@ -363,9 +381,11 @@ function buildSectionScreen(
 
   return {
     lines: [headerLine, ...contentLines].slice(0, opts.maxLinesPerScreen),
-    pageNum: 0, // Will be set by caller
-    totalPages: 0, // Will be set by caller
+    pageNum: 0,
+    totalPages: 0,
     title: ficheTitle,
+    section,
+    priority,
   };
 }
 
@@ -376,7 +396,9 @@ function buildListScreen(
   sectionTitle: string,
   items: string[],
   opts: HUDFormatterOptions,
-  ficheTitle: string
+  ficheTitle: string,
+  section: string,
+  priority: HUDPriority
 ): HUDScreen | null {
   if (!items || items.length === 0) return null;
 
@@ -384,7 +406,7 @@ function buildListScreen(
   const itemLines = items
     .slice(0, opts.maxLinesPerScreen - 1)
     .map(item => {
-      let cleaned = opts.stripEmoji ? stripEmojis(item) : item;
+      const cleaned = opts.stripEmoji ? stripEmojis(item) : item;
       return truncate(cleaned, opts.maxCharsPerLine);
     });
 
@@ -395,19 +417,29 @@ function buildListScreen(
     pageNum: 0,
     totalPages: 0,
     title: ficheTitle,
+    section,
+    priority,
   };
+}
+
+/** Assign sequential page numbers to a screen array. */
+function numberScreens(screens: HUDScreen[]): void {
+  for (let i = 0; i < screens.length; i++) {
+    screens[i].pageNum = i;
+    screens[i].totalPages = screens.length;
+  }
 }
 
 /**
  * Format a FicheSDD into an array of HUDScreens for the G2 display.
  *
- * Screen layout:
- * 1. TITRE + resume rapide
- * 2. SIGNES DE GRAVITE (if present)
- * 3. URGENCE VITALE (if present)
- * 4. BILAN + TRAITEMENT
- * 5. REFLEXES ECOS
- * 6. PIEGES (if present)
+ * Screen layout (empty sections are skipped):
+ * 1. TITRE + resume rapide (priority: high)
+ * 2. SIGNES DE GRAVITE (priority: critical)
+ * 3. URGENCE VITALE (priority: critical) — if present
+ * 4. BILAN + TRAITEMENT (priority: high)
+ * 5. REFLEXES ECOS (priority: normal)
+ * 6. PIEGES (priority: normal) — if present
  */
 export function formatFicheSDD(
   fiche: FicheSDD,
@@ -419,7 +451,7 @@ export function formatFicheSDD(
 
   // Screen 1: TITRE + resumeRapide
   const titleLine = truncate(
-    `SDD ${fiche.numero} - ${opts.stripEmoji ? stripEmojis(fiche.titre) : fiche.titre}`,
+    `SDD ${fiche.numero} ${opts.stripEmoji ? stripEmojis(fiche.titre) : fiche.titre}`,
     opts.maxCharsPerLine
   );
   const resumeLines = condenseText(
@@ -433,24 +465,30 @@ export function formatFicheSDD(
     pageNum: 0,
     totalPages: 0,
     title: ficheTitle,
+    section: 'resume',
+    priority: 'high',
   });
 
   // Screen 2: SIGNES DE GRAVITE
   const graviteScreen = buildSectionScreen(
-    '== SIGNES GRAVITE ==',
+    'SIGNES DE GRAVITE',
     fiche.signesGravite,
     opts,
-    ficheTitle
+    ficheTitle,
+    'gravite',
+    'critical'
   );
   if (graviteScreen) screens.push(graviteScreen);
 
   // Screen 3: URGENCE VITALE (optional)
   if (fiche.urgenceVitale) {
     const urgenceScreen = buildSectionScreen(
-      '== URGENCE VITALE ==',
+      'URGENCE VITALE',
       fiche.urgenceVitale,
       opts,
-      ficheTitle
+      ficheTitle,
+      'urgence',
+      'critical'
     );
     if (urgenceScreen) screens.push(urgenceScreen);
   }
@@ -469,40 +507,93 @@ export function formatFicheSDD(
     opts.language
   );
   if (bilanLines.length > 0 || tttLines.length > 0) {
-    const header = truncate('== BILAN / TTT ==', opts.maxCharsPerLine);
+    const header = truncate('BILAN / TTT', opts.maxCharsPerLine);
     const combined = [header, ...bilanLines, ...tttLines].slice(0, opts.maxLinesPerScreen);
     screens.push({
       lines: combined,
       pageNum: 0,
       totalPages: 0,
       title: ficheTitle,
+      section: 'bilan',
+      priority: 'high',
     });
   }
 
   // Screen 5: REFLEXES ECOS
   const reflexesScreen = buildListScreen(
-    '== REFLEXES ECOS ==',
+    'REFLEXES',
     fiche.reflexesECOS || [],
     opts,
-    ficheTitle
+    ficheTitle,
+    'reflexes',
+    'normal'
   );
   if (reflexesScreen) screens.push(reflexesScreen);
 
   // Screen 6: PIEGES (optional)
   const piegesScreen = buildListScreen(
-    '== PIEGES ==',
+    'PIEGES',
     fiche.piegesFrequents || [],
     opts,
-    ficheTitle
+    ficheTitle,
+    'pieges',
+    'normal'
   );
   if (piegesScreen) screens.push(piegesScreen);
 
-  // Set page numbers
-  for (let i = 0; i < screens.length; i++) {
-    screens[i].pageNum = i;
-    screens[i].totalPages = screens.length;
+  numberScreens(screens);
+  return screens;
+}
+
+/**
+ * Format a FicheSDD in urgent mode.
+ * Only shows critical/high-priority content: signes de gravite, urgence vitale, traitement.
+ * Maximum 3 screens for rapid consultation.
+ */
+export function formatUrgent(
+  fiche: FicheSDD,
+  options?: Partial<HUDFormatterOptions>
+): HUDScreen[] {
+  const opts: HUDFormatterOptions = { ...DEFAULT_OPTIONS, ...options };
+  const screens: HUDScreen[] = [];
+  const ficheTitle = `SDD ${fiche.numero}`;
+
+  // Screen 1: SIGNES DE GRAVITE (critical)
+  const graviteScreen = buildSectionScreen(
+    'SIGNES DE GRAVITE',
+    fiche.signesGravite,
+    opts,
+    ficheTitle,
+    'gravite',
+    'critical'
+  );
+  if (graviteScreen) screens.push(graviteScreen);
+
+  // Screen 2: URGENCE VITALE (critical) — if present
+  if (fiche.urgenceVitale) {
+    const urgenceScreen = buildSectionScreen(
+      'URGENCE VITALE',
+      fiche.urgenceVitale,
+      opts,
+      ficheTitle,
+      'urgence',
+      'critical'
+    );
+    if (urgenceScreen) screens.push(urgenceScreen);
   }
 
+  // Screen 3: TRAITEMENT (high)
+  const tttScreen = buildSectionScreen(
+    'TTT',
+    fiche.principesTraitement,
+    opts,
+    ficheTitle,
+    'bilan',
+    'high'
+  );
+  if (tttScreen) screens.push(tttScreen);
+
+  numberScreens(screens);
   return screens;
 }
 
@@ -518,7 +609,6 @@ export function formatMedFiche(
   const screens: HUDScreen[] = [];
   const ficheTitle = fiche.titre;
 
-  // First screen: title + resume or start of content
   const titleLine = truncate(
     opts.stripEmoji ? stripEmojis(fiche.titre) : fiche.titre,
     opts.maxCharsPerLine
@@ -530,7 +620,7 @@ export function formatMedFiche(
 
   const allContentLines = condenseText(
     contentText,
-    999, // Don't limit — we'll paginate ourselves
+    999, // Don't limit — we paginate below
     opts.maxCharsPerLine,
     opts.language
   );
@@ -542,9 +632,11 @@ export function formatMedFiche(
     pageNum: 0,
     totalPages: 0,
     title: ficheTitle,
+    section: 'contenu',
+    priority: 'normal',
   });
 
-  // Remaining pages: maxLines content lines each
+  // Remaining pages
   let offset = opts.maxLinesPerScreen - 1;
   while (offset < allContentLines.length) {
     const pageLines = allContentLines.slice(offset, offset + opts.maxLinesPerScreen);
@@ -553,15 +645,12 @@ export function formatMedFiche(
       pageNum: 0,
       totalPages: 0,
       title: ficheTitle,
+      section: 'contenu',
+      priority: 'normal',
     });
     offset += opts.maxLinesPerScreen;
   }
 
-  // Set page numbers
-  for (let i = 0; i < screens.length; i++) {
-    screens[i].pageNum = i;
-    screens[i].totalPages = screens.length;
-  }
-
+  numberScreens(screens);
   return screens;
 }

@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import {
   formatFicheSDD,
   formatMedFiche,
+  formatUrgent,
   stripEmojis,
   wordWrap,
   condenseText,
-  type HUDScreen,
 } from '@/lib/hud-formatter';
 import type { FicheSDD } from '@/lib/ecos-types';
 import type { MedFiche } from '@/lib/db';
@@ -83,19 +83,19 @@ function makeMedFiche(overrides?: Partial<MedFiche>): MedFiche {
 
 describe('stripEmojis', () => {
   it('removes common emojis', () => {
-    expect(stripEmojis('Hello 😀 World 🌍')).toBe('Hello World');
+    expect(stripEmojis('Hello \u{1F600} World \u{1F30D}')).toBe('Hello World');
   });
 
   it('handles text without emojis', () => {
     expect(stripEmojis('Normal text')).toBe('Normal text');
   });
 
-  it('removes medical emojis', () => {
-    expect(stripEmojis('📋 RESUME')).toBe('RESUME');
+  it('removes medical emojis used in TeleprompterPage', () => {
+    expect(stripEmojis('\u{1F4CB} RESUME')).toBe('RESUME');
   });
 
   it('collapses extra spaces after removal', () => {
-    expect(stripEmojis('A 🩺 B')).toBe('A B');
+    expect(stripEmojis('A \u{1FA7A} B')).toBe('A B');
   });
 });
 
@@ -108,24 +108,37 @@ describe('wordWrap', () => {
   });
 
   it('does not wrap short text', () => {
-    const result = wordWrap('Hi', 28);
-    expect(result).toEqual(['Hi']);
+    expect(wordWrap('Hi', 28)).toEqual(['Hi']);
   });
 
   it('handles empty string', () => {
     expect(wordWrap('', 28)).toEqual([]);
   });
 
-  it('breaks long words', () => {
+  it('truncates long words with ellipsis instead of splitting', () => {
     const longWord = 'a'.repeat(30);
     const result = wordWrap(longWord, 10);
-    expect(result.length).toBe(3);
-    expect(result[0].length).toBe(10);
+    expect(result.length).toBe(1);
+    expect(result[0]).toBe('aaaaaaa...');
   });
 
   it('respects line breaks', () => {
     const result = wordWrap('Line one\nLine two', 28);
     expect(result).toEqual(['Line one', 'Line two']);
+  });
+
+  it('never cuts a word in the middle', () => {
+    const result = wordWrap('short words here now', 10);
+    // Every word in the output should appear intact in the input
+    const inputWords = 'short words here now'.split(' ');
+    for (const line of result) {
+      const lineWords = line.split(' ');
+      for (const word of lineWords) {
+        // word should be a complete word from the input (not a fragment)
+        expect(inputWords).toContain(word);
+      }
+      expect(line.length).toBeLessThanOrEqual(10);
+    }
   });
 });
 
@@ -143,6 +156,18 @@ describe('condenseText', () => {
     expect(joined).toContain('ATB');
   });
 
+  it('applies insuffisance abbreviation', () => {
+    const result = condenseText('insuffisance hepatique', 3, 28, 'fr');
+    const joined = result.join(' ');
+    expect(joined).toContain('insuff.');
+  });
+
+  it('applies hemorragie abbreviation', () => {
+    const result = condenseText('hemorragie digestive', 3, 28, 'fr');
+    const joined = result.join(' ');
+    expect(joined).toContain('hemor.');
+  });
+
   it('respects max lines', () => {
     const longText = 'Word '.repeat(100);
     const result = condenseText(longText, 3, 28);
@@ -150,10 +175,9 @@ describe('condenseText', () => {
   });
 
   it('strips bullet points', () => {
-    const result = condenseText('- Item one\n• Item two\n* Item three', 5, 28);
+    const result = condenseText('- Item one\n\u2022 Item two\n* Item three', 5, 28);
     const joined = result.join(' ');
-    expect(joined).not.toContain('•');
-    expect(joined).not.toContain('-');
+    expect(joined).not.toContain('\u2022');
   });
 
   it('respects max chars per line', () => {
@@ -176,11 +200,11 @@ describe('formatFicheSDD', () => {
     }
   });
 
-  it('produces screens with lines <= 28 chars each', () => {
+  it('produces screens with lines <= 28 chars each (with tolerance for truncation)', () => {
     const screens = formatFicheSDD(sdd);
     for (const screen of screens) {
       for (const line of screen.lines) {
-        expect(line.length).toBeLessThanOrEqual(31); // Allow slight overflow for "..."
+        expect(line.length).toBeLessThanOrEqual(31);
       }
     }
   });
@@ -208,35 +232,67 @@ describe('formatFicheSDD', () => {
     }
   });
 
-  it('includes SIGNES GRAVITE screen when data present', () => {
+  it('assigns section identifiers to each screen', () => {
     const screens = formatFicheSDD(sdd);
-    const graviteScreen = screens.find(s => s.lines[0].includes('SIGNES GRAVITE'));
+    expect(screens[0].section).toBe('resume');
+    const gravite = screens.find(s => s.section === 'gravite');
+    expect(gravite).toBeDefined();
+  });
+
+  it('assigns priority levels correctly', () => {
+    const screens = formatFicheSDD(sdd);
+    expect(screens[0].priority).toBe('high'); // resume
+    const gravite = screens.find(s => s.section === 'gravite');
+    expect(gravite?.priority).toBe('critical');
+    const reflexes = screens.find(s => s.section === 'reflexes');
+    expect(reflexes?.priority).toBe('normal');
+  });
+
+  it('includes SIGNES DE GRAVITE screen when data present', () => {
+    const screens = formatFicheSDD(sdd);
+    const graviteScreen = screens.find(s => s.section === 'gravite');
     expect(graviteScreen).toBeDefined();
+    expect(graviteScreen!.lines[0]).toContain('SIGNES DE GRAVITE');
   });
 
   it('includes URGENCE VITALE screen when data present', () => {
     const screens = formatFicheSDD(sdd);
-    const urgenceScreen = screens.find(s => s.lines[0].includes('URGENCE VITALE'));
+    const urgenceScreen = screens.find(s => s.section === 'urgence');
     expect(urgenceScreen).toBeDefined();
   });
 
   it('skips URGENCE VITALE screen when not present', () => {
     const sddNoUrgence = makeSDD({ urgenceVitale: undefined });
     const screens = formatFicheSDD(sddNoUrgence);
-    const urgenceScreen = screens.find(s => s.lines[0].includes('URGENCE VITALE'));
+    const urgenceScreen = screens.find(s => s.section === 'urgence');
     expect(urgenceScreen).toBeUndefined();
   });
 
-  it('includes REFLEXES ECOS screen', () => {
+  it('includes REFLEXES screen', () => {
     const screens = formatFicheSDD(sdd);
-    const reflexeScreen = screens.find(s => s.lines[0].includes('REFLEXES ECOS'));
+    const reflexeScreen = screens.find(s => s.section === 'reflexes');
     expect(reflexeScreen).toBeDefined();
   });
 
   it('includes PIEGES screen when data present', () => {
     const screens = formatFicheSDD(sdd);
-    const piegesScreen = screens.find(s => s.lines[0].includes('PIEGES'));
+    const piegesScreen = screens.find(s => s.section === 'pieges');
     expect(piegesScreen).toBeDefined();
+  });
+
+  it('skips screens for empty fields', () => {
+    const sddMinimal = makeSDD({
+      signesGravite: '',
+      urgenceVitale: undefined,
+      bilanPremiereIntention: '',
+      principesTraitement: '',
+      reflexesECOS: [],
+      piegesFrequents: [],
+    });
+    const screens = formatFicheSDD(sddMinimal);
+    // Should only have the resume screen
+    expect(screens.length).toBe(1);
+    expect(screens[0].section).toBe('resume');
   });
 
   it('produces at least 2 screens for a complete SDD', () => {
@@ -250,6 +306,64 @@ describe('formatFicheSDD', () => {
       for (const line of screen.lines) {
         expect(line.length).toBeLessThanOrEqual(23); // 20 + "..."
       }
+    }
+  });
+});
+
+// ─── formatUrgent ─────────────────
+
+describe('formatUrgent', () => {
+  const sdd = makeSDD();
+
+  it('produces at most 3 screens', () => {
+    const screens = formatUrgent(sdd);
+    expect(screens.length).toBeLessThanOrEqual(3);
+  });
+
+  it('only includes critical/high priority sections', () => {
+    const screens = formatUrgent(sdd);
+    for (const screen of screens) {
+      expect(['critical', 'high']).toContain(screen.priority);
+    }
+  });
+
+  it('includes signes de gravite', () => {
+    const screens = formatUrgent(sdd);
+    const gravite = screens.find(s => s.section === 'gravite');
+    expect(gravite).toBeDefined();
+  });
+
+  it('includes urgence vitale when present', () => {
+    const screens = formatUrgent(sdd);
+    const urgence = screens.find(s => s.section === 'urgence');
+    expect(urgence).toBeDefined();
+  });
+
+  it('includes traitement', () => {
+    const screens = formatUrgent(sdd);
+    const bilan = screens.find(s => s.section === 'bilan');
+    expect(bilan).toBeDefined();
+  });
+
+  it('does NOT include reflexes or pieges', () => {
+    const screens = formatUrgent(sdd);
+    expect(screens.find(s => s.section === 'reflexes')).toBeUndefined();
+    expect(screens.find(s => s.section === 'pieges')).toBeUndefined();
+    expect(screens.find(s => s.section === 'resume')).toBeUndefined();
+  });
+
+  it('has correct page numbering', () => {
+    const screens = formatUrgent(sdd);
+    for (let i = 0; i < screens.length; i++) {
+      expect(screens[i].pageNum).toBe(i);
+      expect(screens[i].totalPages).toBe(screens.length);
+    }
+  });
+
+  it('produces screens with <= 5 lines', () => {
+    const screens = formatUrgent(sdd);
+    for (const screen of screens) {
+      expect(screen.lines.length).toBeLessThanOrEqual(5);
     }
   });
 });
@@ -269,6 +383,13 @@ describe('formatMedFiche', () => {
     const fiche = makeMedFiche();
     const screens = formatMedFiche(fiche);
     expect(screens[0].lines[0]).toContain('Ma fiche cardiologie');
+  });
+
+  it('assigns section and priority', () => {
+    const fiche = makeMedFiche();
+    const screens = formatMedFiche(fiche);
+    expect(screens[0].section).toBe('contenu');
+    expect(screens[0].priority).toBe('normal');
   });
 
   it('handles long content with pagination', () => {

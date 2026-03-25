@@ -1,6 +1,7 @@
 /**
  * React hook for integrating EVEN Realities G2 glasses with MedContext.
- * Provides connection management, HUD display, navigation, and mic control.
+ * Provides connection management, HUD display, navigation, mic control,
+ * and urgency mode switching.
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -15,12 +16,16 @@ import {
 import {
   formatFicheSDD,
   formatMedFiche,
+  formatUrgent,
   type HUDScreen,
   type HUDFormatterOptions,
 } from '@/lib/hud-formatter';
 import type { FicheSDD } from '@/lib/ecos-types';
 import type { MedFiche } from '@/lib/db';
 import type { MatchResult } from '@/lib/matching';
+
+/** HUD display mode. */
+export type HUDMode = 'full' | 'urgent';
 
 /** Options for the useEvenG2 hook. */
 export interface UseEvenG2Options {
@@ -32,6 +37,10 @@ export interface UseEvenG2Options {
   preferredMode?: G2ConnectionMode;
   /** Language for HUD formatting (default 'fr'). */
   language?: 'fr' | 'en' | 'de';
+  /** HUD display mode (default 'full'). 'urgent' shows only critical sections. */
+  hudMode?: HUDMode;
+  /** Auto-page delay in ms. 0 = manual navigation only (default 0). */
+  autoPageDelay?: number;
 }
 
 /** Return type of the useEvenG2 hook. */
@@ -40,19 +49,27 @@ export interface UseEvenG2Return {
   isConnected: boolean;
   /** Whether a connection attempt is in progress. */
   isConnecting: boolean;
+  /** Whether a reconnection attempt is in progress. */
+  isReconnecting: boolean;
   /** Connection error message, if any. */
   connectionError: string | null;
+  /** Raw connection status. */
+  connectionStatus: G2ConnectionStatus;
   /** Connect to the G2 glasses. */
   connect: () => Promise<void>;
   /** Disconnect from the G2 glasses. */
   disconnect: () => Promise<void>;
 
+  /** All HUD screens for the current fiche. */
+  currentScreens: HUDScreen[] | null;
   /** The currently displayed HUD screen. */
   currentScreen: HUDScreen | null;
   /** Current page index (0-based). */
   currentPage: number;
   /** Total number of pages for the current fiche. */
   totalPages: number;
+  /** Title of the currently displayed fiche. */
+  currentFicheTitle: string | null;
 
   /** Navigate to the next page. */
   nextPage: () => void;
@@ -61,10 +78,12 @@ export interface UseEvenG2Return {
   /** Navigate to a specific page. */
   goToPage: (page: number) => void;
 
-  /** Send a FicheSDD or MedFiche to the HUD. */
-  sendFicheToHUD: (fiche: FicheSDD | MedFiche) => void;
-  /** Send a MatchResult to the HUD (extracts the appropriate fiche type). */
-  sendMatchResultToHUD: (match: MatchResult) => void;
+  /** Send a MatchResult to the HUD. Determines fiche type and formats accordingly. */
+  sendMatchToHUD: (match: MatchResult) => void;
+  /** Send a FicheSDD to the HUD. */
+  sendFicheToHUD: (fiche: FicheSDD) => void;
+  /** Send a MedFiche to the HUD. */
+  sendMedFicheToHUD: (fiche: MedFiche) => void;
   /** Clear the HUD display. */
   clearHUD: () => void;
 
@@ -74,21 +93,35 @@ export interface UseEvenG2Return {
   startG2Mic: () => Promise<void>;
   /** Stop the G2 mic stream. */
   stopG2Mic: () => Promise<void>;
-  /** Transcript from G2 mic (if STT pipeline is configured). */
-  g2Transcript: string;
+
+  /** Current HUD mode ('full' or 'urgent'). */
+  hudMode: HUDMode;
+  /** Switch HUD display mode. */
+  setHudMode: (mode: HUDMode) => void;
 
   /** Whether Web Bluetooth is supported in this browser. */
   isWebBluetoothSupported: boolean;
+  /** Available connection modes in the current environment. */
+  availableModes: G2ConnectionMode[];
 }
 
 const DEFAULT_OPTIONS: UseEvenG2Options = {
   autoSendOnMatch: true,
   antiFlickerMs: 3000,
   language: 'fr',
+  hudMode: 'full',
+  autoPageDelay: 0,
 };
 
 /**
  * Hook for integrating EVEN G2 glasses into MedContext components.
+ *
+ * Features:
+ * - Connection management with auto-reconnection
+ * - HUD display with anti-flicker and dedup
+ * - TouchBar navigation (tap right=next, tap left=prev, double-tap=clear, long-press=toggle mode)
+ * - Urgency mode (only critical sections)
+ * - Mic control
  */
 export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return {
   const opts = { ...DEFAULT_OPTIONS, ...options };
@@ -101,24 +134,35 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
   const [screens, setScreens] = useState<HUDScreen[]>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [currentScreen, setCurrentScreen] = useState<HUDScreen | null>(null);
+  const [currentFicheTitle, setCurrentFicheTitle] = useState<string | null>(null);
+
+  // HUD mode
+  const [hudMode, setHudModeState] = useState<HUDMode>(opts.hudMode || 'full');
 
   // Mic state
   const [isG2MicActive, setIsG2MicActive] = useState(false);
-  const [g2Transcript, setG2Transcript] = useState('');
 
   // Refs
   const bridgeRef = useRef<EvenG2Bridge | null>(null);
   const lastSendTimeRef = useRef<number>(0);
+  const lastFicheIdRef = useRef<number | null>(null);
   const screensRef = useRef<HUDScreen[]>([]);
+  const hudModeRef = useRef<HUDMode>(hudMode);
 
-  // Keep screensRef in sync
+  // Keep refs in sync
   screensRef.current = screens;
+  hudModeRef.current = hudMode;
 
   // HUD formatter options
   const formatterOptions: Partial<HUDFormatterOptions> = {
     language: opts.language,
     stripEmoji: true,
   };
+
+  // Detect available modes
+  const availableModes: G2ConnectionMode[] = [];
+  if (isWebBluetoothSupported()) availableModes.push('web-bluetooth');
+  availableModes.push('even-hub-sdk', 'mentra-sdk');
 
   // ─── Bridge lifecycle ─────────────────
 
@@ -140,9 +184,9 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
 
     const bridge = new EvenG2Bridge({
       mode,
-      onConnectionChange: (connected) => {
-        setConnectionStatus(connected ? 'connected' : 'disconnected');
-        if (!connected) {
+      onConnectionChange: (status: G2ConnectionStatus) => {
+        setConnectionStatus(status);
+        if (status === 'disconnected' || status === 'error') {
           setIsG2MicActive(false);
         }
       },
@@ -150,9 +194,11 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
         handleTouchBarEvent(event);
       },
       onMicData: (_audioChunk, _seq) => {
-        // In a full implementation, audio chunks would be sent to a STT service
-        // (Whisper API, Deepgram, etc.) and the transcript would be updated.
-        // For now, mic data is received but STT pipeline is not yet integrated.
+        // Audio chunks received but STT pipeline not yet integrated.
+        // Future: send to Whisper/Deepgram and update transcript.
+      },
+      onError: (error: Error) => {
+        setConnectionError(error.message);
       },
     });
 
@@ -179,6 +225,8 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
     setScreens([]);
     setCurrentPage(0);
     setCurrentScreen(null);
+    setCurrentFicheTitle(null);
+    lastFicheIdRef.current = null;
   }, []);
 
   // ─── TouchBar Navigation ─────────────────
@@ -187,19 +235,29 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
     switch (event.type) {
       case 'tap':
         if (event.side === 'right') {
-          // Right tap = next page
           navigateToPage(currentPage + 1);
         } else {
-          // Left tap = previous page
           navigateToPage(currentPage - 1);
         }
         break;
       case 'double-tap':
-        // Double-tap = clear / return to dashboard
         clearHUDInternal();
+        break;
+      case 'long-press':
+        // Long-press left toggles HUD mode
+        if (event.side === 'left') {
+          const newMode = hudModeRef.current === 'full' ? 'urgent' : 'full';
+          setHudModeState(newMode);
+        }
         break;
     }
   }, [currentPage]);
+
+  // ─── HUD Mode ─────────────────
+
+  const setHudMode = useCallback((mode: HUDMode) => {
+    setHudModeState(mode);
+  }, []);
 
   // ─── Page Navigation ─────────────────
 
@@ -211,14 +269,9 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
     setCurrentPage(clampedPage);
     setCurrentScreen(currentScreens[clampedPage]);
 
-    // Send the page to the HUD
     const bridge = bridgeRef.current;
     if (bridge?.getConnectionStatus() === 'connected') {
-      bridge.sendCurrentPage(
-        currentScreens[clampedPage],
-        clampedPage,
-        currentScreens.length
-      );
+      bridge.sendSingleScreen(currentScreens[clampedPage]);
     }
   }, []);
 
@@ -236,12 +289,13 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
 
   // ─── HUD Display ─────────────────
 
-  const sendScreensToHUD = useCallback((newScreens: HUDScreen[]) => {
+  const sendScreensToHUD = useCallback((newScreens: HUDScreen[], ficheTitle: string) => {
     if (newScreens.length === 0) return;
 
     setScreens(newScreens);
     setCurrentPage(0);
     setCurrentScreen(newScreens[0]);
+    setCurrentFicheTitle(ficheTitle);
 
     const bridge = bridgeRef.current;
     if (bridge?.getConnectionStatus() === 'connected') {
@@ -249,33 +303,51 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
     }
   }, []);
 
-  const sendFicheToHUD = useCallback((fiche: FicheSDD | MedFiche) => {
+  const sendFicheToHUD = useCallback((fiche: FicheSDD) => {
     // Anti-flicker check
     const now = Date.now();
     if (now - lastSendTimeRef.current < opts.antiFlickerMs) return;
+
+    // Dedup: same fiche => don't re-send
+    if (fiche.id !== undefined && fiche.id === lastFicheIdRef.current) return;
+
     lastSendTimeRef.current = now;
+    lastFicheIdRef.current = fiche.id ?? null;
 
-    // Determine fiche type and format
-    const isSDD = 'numero' in fiche && 'famille' in fiche;
-    const hudScreens = isSDD
-      ? formatFicheSDD(fiche as FicheSDD, formatterOptions)
-      : formatMedFiche(fiche as MedFiche, formatterOptions);
+    const hudScreens = hudModeRef.current === 'urgent'
+      ? formatUrgent(fiche, formatterOptions)
+      : formatFicheSDD(fiche, formatterOptions);
 
-    sendScreensToHUD(hudScreens);
+    sendScreensToHUD(hudScreens, `SDD ${fiche.numero} - ${fiche.titre}`);
   }, [opts.antiFlickerMs, formatterOptions, sendScreensToHUD]);
 
-  const sendMatchResultToHUD = useCallback((match: MatchResult) => {
+  const sendMedFicheToHUD = useCallback((fiche: MedFiche) => {
+    const now = Date.now();
+    if (now - lastSendTimeRef.current < opts.antiFlickerMs) return;
+
+    if (fiche.id !== undefined && fiche.id === lastFicheIdRef.current) return;
+
+    lastSendTimeRef.current = now;
+    lastFicheIdRef.current = fiche.id ?? null;
+
+    const hudScreens = formatMedFiche(fiche, formatterOptions);
+    sendScreensToHUD(hudScreens, fiche.titre);
+  }, [opts.antiFlickerMs, formatterOptions, sendScreensToHUD]);
+
+  const sendMatchToHUD = useCallback((match: MatchResult) => {
     if (match.sddFiche) {
       sendFicheToHUD(match.sddFiche);
     } else {
-      sendFicheToHUD(match.fiche);
+      sendMedFicheToHUD(match.fiche);
     }
-  }, [sendFicheToHUD]);
+  }, [sendFicheToHUD, sendMedFicheToHUD]);
 
   const clearHUDInternal = useCallback(() => {
     setScreens([]);
     setCurrentPage(0);
     setCurrentScreen(null);
+    setCurrentFicheTitle(null);
+    lastFicheIdRef.current = null;
 
     const bridge = bridgeRef.current;
     if (bridge?.getConnectionStatus() === 'connected') {
@@ -292,7 +364,7 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
     try {
       await bridge.startMicStream();
       setIsG2MicActive(true);
-    } catch (err) {
+    } catch {
       setIsG2MicActive(false);
     }
   }, []);
@@ -311,27 +383,35 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
   return {
     isConnected: connectionStatus === 'connected',
     isConnecting: connectionStatus === 'connecting',
+    isReconnecting: connectionStatus === 'reconnecting',
     connectionError,
+    connectionStatus,
     connect,
     disconnect,
 
+    currentScreens: screens.length > 0 ? screens : null,
     currentScreen,
     currentPage,
     totalPages: screens.length,
+    currentFicheTitle,
 
     nextPage,
     prevPage,
     goToPage,
 
+    sendMatchToHUD,
     sendFicheToHUD,
-    sendMatchResultToHUD,
+    sendMedFicheToHUD,
     clearHUD: clearHUDInternal,
 
     isG2MicActive,
     startG2Mic,
     stopG2Mic,
-    g2Transcript,
+
+    hudMode,
+    setHudMode,
 
     isWebBluetoothSupported: isWebBluetoothSupported(),
+    availableModes,
   };
 }

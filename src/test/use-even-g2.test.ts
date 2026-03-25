@@ -10,7 +10,7 @@ vi.mock('@/lib/even-g2-bridge', () => {
     destroy: vi.fn(),
     getConnectionStatus: vi.fn().mockReturnValue('disconnected'),
     sendToHUD: vi.fn().mockResolvedValue(undefined),
-    sendCurrentPage: vi.fn().mockResolvedValue(undefined),
+    sendSingleScreen: vi.fn().mockResolvedValue(undefined),
     clearHUD: vi.fn().mockResolvedValue(undefined),
     startMicStream: vi.fn().mockResolvedValue(undefined),
     stopMicStream: vi.fn().mockResolvedValue(undefined),
@@ -18,11 +18,7 @@ vi.mock('@/lib/even-g2-bridge', () => {
   };
 
   return {
-    EvenG2Bridge: vi.fn().mockImplementation((opts: { onConnectionChange?: (c: boolean) => void }) => {
-      // Store the callback so tests can trigger it
-      (mockBridge as Record<string, unknown>)._onConnectionChange = opts.onConnectionChange;
-      return mockBridge;
-    }),
+    EvenG2Bridge: vi.fn().mockImplementation(() => mockBridge),
     detectAvailableMode: vi.fn().mockReturnValue('web-bluetooth'),
     isWebBluetoothSupported: vi.fn().mockReturnValue(true),
     _mockBridge: mockBridge,
@@ -39,15 +35,24 @@ describe('useEvenG2', () => {
 
     expect(result.current.isConnected).toBe(false);
     expect(result.current.isConnecting).toBe(false);
+    expect(result.current.isReconnecting).toBe(false);
     expect(result.current.connectionError).toBeNull();
+    expect(result.current.connectionStatus).toBe('disconnected');
     expect(result.current.currentScreen).toBeNull();
+    expect(result.current.currentScreens).toBeNull();
     expect(result.current.currentPage).toBe(0);
     expect(result.current.totalPages).toBe(0);
+    expect(result.current.currentFicheTitle).toBeNull();
   });
 
   it('reports Web Bluetooth support', () => {
     const { result } = renderHook(() => useEvenG2());
     expect(result.current.isWebBluetoothSupported).toBe(true);
+  });
+
+  it('reports available modes', () => {
+    const { result } = renderHook(() => useEvenG2());
+    expect(result.current.availableModes).toContain('web-bluetooth');
   });
 
   it('exposes navigation functions', () => {
@@ -69,15 +74,32 @@ describe('useEvenG2', () => {
   it('exposes HUD control functions', () => {
     const { result } = renderHook(() => useEvenG2());
 
+    expect(typeof result.current.sendMatchToHUD).toBe('function');
     expect(typeof result.current.sendFicheToHUD).toBe('function');
-    expect(typeof result.current.sendMatchResultToHUD).toBe('function');
+    expect(typeof result.current.sendMedFicheToHUD).toBe('function');
     expect(typeof result.current.clearHUD).toBe('function');
+  });
+
+  it('has default hudMode of full', () => {
+    const { result } = renderHook(() => useEvenG2());
+    expect(result.current.hudMode).toBe('full');
+  });
+
+  it('allows switching hudMode', () => {
+    const { result } = renderHook(() => useEvenG2());
+
+    act(() => {
+      result.current.setHudMode('urgent');
+    });
+
+    expect(result.current.hudMode).toBe('urgent');
   });
 
   it('anti-flicker prevents rapid sends', () => {
     const { result } = renderHook(() => useEvenG2({ antiFlickerMs: 5000 }));
 
     const fiche = {
+      id: 1,
       numero: 1,
       titre: 'Test',
       famille: 'I' as const,
@@ -120,13 +142,15 @@ describe('useEvenG2', () => {
       result.current.sendFicheToHUD(fiche);
     });
 
-    // Second immediate send should be blocked by anti-flicker
+    // Second immediate send with same ID should be blocked (dedup)
     act(() => {
-      result.current.sendFicheToHUD({ ...fiche, numero: 2 });
+      result.current.sendFicheToHUD(fiche);
     });
 
-    // The screens should only reflect the first fiche
-    // (anti-flicker prevents the second from being sent)
+    // Second send with different ID should be blocked (anti-flicker)
+    act(() => {
+      result.current.sendFicheToHUD({ ...fiche, id: 2, numero: 2 });
+    });
   });
 
   it('cleans up on unmount', () => {
