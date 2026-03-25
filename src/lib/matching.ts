@@ -21,7 +21,7 @@ export interface MatchResult {
   matchedWords: string[];
 }
 
-export async function matchText(text: string, source: MatchSource = 'both'): Promise<MatchResult[]> {
+export async function matchText(text: string, source: MatchSource = 'both', specialtyBoost?: string[]): Promise<MatchResult[]> {
   const words = tokenize(text);
   if (words.length === 0) return [];
 
@@ -61,6 +61,27 @@ export async function matchText(text: string, source: MatchSource = 'both'): Pro
     if (!scores[key]) scores[key] = { score: 0, matchedWords: new Set(), source: src };
     scores[key].score += s;
     scores[key].matchedWords.add(entry.word);
+  }
+
+  // Apply specialty boost if active
+  if (specialtyBoost && specialtyBoost.length > 0) {
+    const sddKeys = Object.keys(scores).filter(k => scores[k].source === 'sdd');
+    if (sddKeys.length > 0) {
+      const sddIds = sddKeys.map(k => Number(k.split('-')[1]));
+      const sddFiches = await db.fichesSDD.where('id').anyOf(sddIds).toArray();
+      const sddMap = new Map(sddFiches.map(f => [f.id!, f]));
+      const boostLower = specialtyBoost.map(b => b.toLowerCase());
+
+      for (const key of sddKeys) {
+        const id = Number(key.split('-')[1]);
+        const sdd = sddMap.get(id);
+        if (sdd?.specialites?.some(s =>
+          boostLower.some(b => s.toLowerCase().includes(b))
+        )) {
+          scores[key].score *= 1.5;
+        }
+      }
+    }
   }
 
   const topKeys = Object.entries(scores)

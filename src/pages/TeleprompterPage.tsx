@@ -20,7 +20,11 @@ import {
 } from 'lucide-react';
 import { cn, extractNumericPrefix } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import EcosFlashReview from '@/components/ecos/EcosFlashReview';
+import { useEvenG2 } from '@/hooks/use-even-g2';
+import { EvenG2Controls } from '@/components/EvenG2Controls';
+import { Glasses } from 'lucide-react';
 
 type PageMode = 'teleprompter' | 'flash';
 type ScrollMode = 'manual' | 'auto' | 'vocal';
@@ -74,6 +78,10 @@ export default function TeleprompterPage() {
   const contentRef = useRef<HTMLDivElement>(null);
   const scrollAnimRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number>(0);
+
+  // G2 integration
+  const g2 = useEvenG2({ autoSendOnMatch: false, antiFlickerMs: 1000 });
+  const [g2Only, setG2Only] = useState(false);
 
   // Handle URL param ?sdd=NUM
   useEffect(() => {
@@ -189,6 +197,10 @@ export default function TeleprompterPage() {
   const selectSDD = (sdd: FicheSDD) => {
     setSelectedContent(sddToContent(sdd));
     if (contentRef.current) contentRef.current.scrollTop = 0;
+    // Send to G2 if connected
+    if (g2.isConnected) {
+      g2.sendFicheToHUD(sdd);
+    }
   };
 
   // ─── Flash mode ───
@@ -316,19 +328,38 @@ export default function TeleprompterPage() {
       </div>
 
       {/* Content */}
-      <div
-        ref={contentRef}
-        className="flex-1 overflow-y-auto px-6 py-8"
-        style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}
-      >
-        {selectedContent.resumeRapide && (
-          <div className="mb-6 pb-4 border-b border-border">
-            <p className="text-[0.85em] font-medium text-muted-foreground mb-1">Résumé</p>
-            <p>{selectedContent.resumeRapide}</p>
+      {g2Only && g2.isConnected ? (
+        <div className="flex-1 flex flex-col items-center justify-center px-6 py-8 text-center">
+          <Glasses className="h-12 w-12 text-primary mb-4" />
+          <p className="text-lg font-semibold">{selectedContent.titre}</p>
+          <p className="text-sm text-muted-foreground mt-2">
+            Contenu affiché sur les lunettes EVEN G2
+          </p>
+          {g2.totalPages > 0 && (
+            <p className="text-xs text-muted-foreground mt-1">
+              Page {g2.currentPage + 1} / {g2.totalPages}
+            </p>
+          )}
+          <div className="flex gap-2 mt-4">
+            <Button variant="outline" size="sm" onClick={g2.prevPage}>Précédent</Button>
+            <Button variant="outline" size="sm" onClick={g2.nextPage}>Suivant</Button>
           </div>
-        )}
-        <div className="whitespace-pre-wrap">{selectedContent.contenu}</div>
-      </div>
+        </div>
+      ) : (
+        <div
+          ref={contentRef}
+          className="flex-1 overflow-y-auto px-6 py-8"
+          style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}
+        >
+          {selectedContent.resumeRapide && (
+            <div className="mb-6 pb-4 border-b border-border">
+              <p className="text-[0.85em] font-medium text-muted-foreground mb-1">Résumé</p>
+              <p>{selectedContent.resumeRapide}</p>
+            </div>
+          )}
+          <div className="whitespace-pre-wrap">{selectedContent.contenu}</div>
+        </div>
+      )}
 
       {/* Bottom controls */}
       <div className="shrink-0 border-t border-border bg-background/95 px-4 py-2">
@@ -409,6 +440,25 @@ export default function TeleprompterPage() {
                 <Slider min={50} max={300} step={10} value={[speed]} onValueChange={v => setSpeed(v[0])} />
               </div>
             )}
+            {/* G2 settings */}
+            <div className="border-t pt-4 space-y-3">
+              <Label className="text-sm flex items-center gap-2">
+                <Glasses className="h-4 w-4" /> EVEN G2
+              </Label>
+              <EvenG2Controls g2={g2} compact />
+              {g2.isConnected && (
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="g2-only" className="text-sm cursor-pointer">
+                    Mode G2 seul (contenu sur lunettes uniquement)
+                  </Label>
+                  <Switch
+                    id="g2-only"
+                    checked={g2Only}
+                    onCheckedChange={setG2Only}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>

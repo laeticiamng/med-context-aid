@@ -14,6 +14,12 @@ function createMockCharacteristic() {
         listeners.push(handler as (event: { target: { value: { buffer: ArrayBuffer } } }) => void);
       }
     }),
+    removeEventListener: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
+      if (event === 'characteristicvaluechanged') {
+        const idx = listeners.indexOf(handler as (event: { target: { value: { buffer: ArrayBuffer } } }) => void);
+        if (idx >= 0) listeners.splice(idx, 1);
+      }
+    }),
     _listeners: listeners,
     _simulateNotification(data: Uint8Array) {
       const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
@@ -107,17 +113,51 @@ describe('EvenG2Bridge', () => {
   });
 
   describe('detectAvailableMode', () => {
-    it('returns web-bluetooth when available', () => {
+    it('returns relay on desktop even with bluetooth (G2 single-connection BLE)', () => {
       Object.defineProperty(navigator, 'bluetooth', {
         value: {},
         writable: true,
         configurable: true,
       });
-      expect(detectAvailableMode()).toBe('web-bluetooth');
+      // Desktop UA (no mobile) → relay mode because G2 is likely on phone
+      expect(detectAvailableMode()).toBe('relay');
     });
 
-    it('falls back to even-hub-sdk when bluetooth not available', () => {
+    it('returns web-bluetooth on mobile with bluetooth', () => {
+      Object.defineProperty(navigator, 'bluetooth', {
+        value: {},
+        writable: true,
+        configurable: true,
+      });
+      // Simulate mobile UA
+      const origUA = navigator.userAgent;
+      Object.defineProperty(navigator, 'userAgent', {
+        value: 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',
+        writable: true,
+        configurable: true,
+      });
+      expect(detectAvailableMode()).toBe('web-bluetooth');
+      Object.defineProperty(navigator, 'userAgent', {
+        value: origUA,
+        writable: true,
+        configurable: true,
+      });
+    });
+
+    it('falls back to even-hub-sdk when bluetooth not available on mobile', () => {
+      // No bluetooth + mobile-like but no BLE
+      const origUA = navigator.userAgent;
+      Object.defineProperty(navigator, 'userAgent', {
+        value: 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',
+        writable: true,
+        configurable: true,
+      });
       expect(detectAvailableMode()).toBe('even-hub-sdk');
+      Object.defineProperty(navigator, 'userAgent', {
+        value: origUA,
+        writable: true,
+        configurable: true,
+      });
     });
   });
 

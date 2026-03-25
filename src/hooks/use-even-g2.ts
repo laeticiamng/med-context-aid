@@ -12,6 +12,7 @@ import {
   type G2ConnectionMode,
   type G2ConnectionStatus,
   type TouchBarEvent,
+  type RelayOptions,
 } from '@/lib/even-g2-bridge';
 import {
   formatFicheSDD,
@@ -41,6 +42,8 @@ export interface UseEvenG2Options {
   hudMode?: HUDMode;
   /** Auto-page delay in ms. 0 = manual navigation only (default 0). */
   autoPageDelay?: number;
+  /** Relay options for 'relay' connection mode. */
+  relayOptions?: RelayOptions;
 }
 
 /** Return type of the useEvenG2 hook. */
@@ -98,6 +101,11 @@ export interface UseEvenG2Return {
   hudMode: HUDMode;
   /** Switch HUD display mode. */
   setHudMode: (mode: HUDMode) => void;
+
+  /** Alias for sendMatchToHUD — used by ConsultationMode. */
+  sendMatchToG2: (match: MatchResult) => void;
+  /** Send a test screen to verify the HUD is working. */
+  sendTestScreen: () => void;
 
   /** Whether Web Bluetooth is supported in this browser. */
   isWebBluetoothSupported: boolean;
@@ -162,7 +170,7 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
   // Detect available modes
   const availableModes: G2ConnectionMode[] = [];
   if (isWebBluetoothSupported()) availableModes.push('web-bluetooth');
-  availableModes.push('even-hub-sdk', 'mentra-sdk');
+  availableModes.push('relay', 'even-hub-sdk', 'mentra-sdk');
 
   // ─── Bridge lifecycle ─────────────────
 
@@ -184,6 +192,7 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
 
     const bridge = new EvenG2Bridge({
       mode,
+      relayOptions: opts.relayOptions,
       onConnectionChange: (status: G2ConnectionStatus) => {
         setConnectionStatus(status);
         if (status === 'disconnected' || status === 'error') {
@@ -355,6 +364,20 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
     }
   }, []);
 
+  // ─── Test Screen ─────────────────
+
+  const sendTestScreen = useCallback(() => {
+    const testScreen: HUDScreen = {
+      lines: ['MedContext', 'Test HUD OK', '─────────', new Date().toLocaleTimeString('fr-FR'), ''],
+      pageNum: 0,
+      totalPages: 1,
+      title: 'Test',
+      section: 'test',
+      priority: 'normal',
+    };
+    sendScreensToHUD([testScreen], 'Test');
+  }, [sendScreensToHUD]);
+
   // ─── Mic Control ─────────────────
 
   const startG2Mic = useCallback(async () => {
@@ -410,6 +433,9 @@ export function useEvenG2(options?: Partial<UseEvenG2Options>): UseEvenG2Return 
 
     hudMode,
     setHudMode,
+
+    sendMatchToG2: sendMatchToHUD,
+    sendTestScreen,
 
     isWebBluetoothSupported: isWebBluetoothSupported(),
     availableModes,

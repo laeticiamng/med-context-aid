@@ -1,7 +1,7 @@
 /**
  * EVEN Realities G2 Bridge
  * Manages BLE communication with the G2 smart glasses.
- * Supports three modes: Web Bluetooth API, Even Hub SDK, and MentraOS SDK.
+ * Supports four modes: Web Bluetooth API, Even Hub SDK, MentraOS SDK, and Phone Relay.
  */
 
 import type { HUDScreen } from './hud-formatter';
@@ -9,7 +9,7 @@ import type { HUDScreen } from './hud-formatter';
 // ─── Types ─────────────────
 
 /** Connection mode for the G2 bridge. */
-export type G2ConnectionMode = 'web-bluetooth' | 'even-hub-sdk' | 'mentra-sdk';
+export type G2ConnectionMode = 'web-bluetooth' | 'even-hub-sdk' | 'mentra-sdk' | 'relay';
 
 /** Connection status of the bridge (includes 'reconnecting' for auto-reconnect). */
 export type G2ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'error';
@@ -22,9 +22,19 @@ export interface TouchBarEvent {
   timestamp: number;
 }
 
+/** Options for the phone relay connection. */
+export interface RelayOptions {
+  strategy: 'websocket' | 'supabase-realtime' | 'phone-only';
+  phoneIp?: string;
+  phonePort?: number;
+  supabaseChannel?: string;
+  onRelayStatus?: (status: 'disconnected' | 'connecting' | 'connected' | 'error') => void;
+}
+
 /** Options for initializing the G2 bridge. */
 export interface EvenG2BridgeOptions {
   mode: G2ConnectionMode;
+  relayOptions?: RelayOptions;
   onConnectionChange?: (status: G2ConnectionStatus) => void;
   onTouchBarEvent?: (event: TouchBarEvent) => void;
   onMicData?: (audioChunk: Uint8Array, seq: number) => void;
@@ -216,6 +226,9 @@ export class EvenG2Bridge {
     disconnect?: () => void;
   } | null = null;
 
+  // Relay mode
+  private relay: import('./even-g2-relay').EvenG2Relay | null = null;
+
   private destroyed = false;
 
   // Reconnection state
@@ -274,6 +287,9 @@ export class EvenG2Bridge {
         case 'mentra-sdk':
           await this.connectMentra();
           break;
+        case 'relay':
+          await this.connectRelay();
+          break;
       }
       this.reconnectAttempts = 0;
       this.startHeartbeat();
@@ -299,6 +315,9 @@ export class EvenG2Bridge {
         this.rightRxChar = null;
         this.leftTxChar = null;
         this.rightTxChar = null;
+      } else if (this.options.mode === 'relay') {
+        this.relay?.disconnect();
+        this.relay = null;
       } else {
         this.externalSession?.disconnect?.();
         this.externalSession = null;
@@ -502,6 +521,23 @@ export class EvenG2Bridge {
     }
   }
 
+  // ─── Phone Relay Connection ─────────────────
+
+  private async connectRelay(): Promise<void> {
+    const { EvenG2Relay } = await import('./even-g2-relay');
+    const relayOpts = this.options.relayOptions ?? { strategy: 'supabase-realtime' as const };
+    this.relay = new EvenG2Relay({
+      ...relayOpts,
+      onRelayStatus: (status) => {
+        relayOpts.onRelayStatus?.(status);
+        if (status === 'error') {
+          this.handleDisconnection();
+        }
+      },
+    });
+    await this.relay.connect();
+  }
+
   // ─── Notification Handling ─────────────────
 
   private handleNotification(data: Uint8Array, side: 'left' | 'right'): void {
@@ -535,6 +571,11 @@ export class EvenG2Bridge {
     this.lastSentScreens = screens;
     this.lastSentPage = 0;
 
+    if (this.options.mode === 'relay' && this.relay) {
+      await this.relay.sendScreens(screens);
+      return;
+    }
+
     if (this.options.mode !== 'web-bluetooth') {
       const fullText = screens
         .map(s => s.lines.join('\n'))
@@ -563,6 +604,11 @@ export class EvenG2Bridge {
 
     this.lastSentPage = screen.pageNum;
 
+    if (this.options.mode === 'relay' && this.relay) {
+      await this.relay.sendSingleScreen(screen);
+      return;
+    }
+
     if (this.options.mode !== 'web-bluetooth') {
       const text = screen.lines.join('\n');
       if (this.externalSession?.showTextWall) {
@@ -585,6 +631,11 @@ export class EvenG2Bridge {
 
     this.lastSentScreens = null;
     this.lastSentPage = 0;
+
+    if (this.options.mode === 'relay' && this.relay) {
+      await this.relay.clearHUD();
+      return;
+    }
 
     if (this.options.mode !== 'web-bluetooth') {
       if (this.externalSession?.showTextWall) {
@@ -658,16 +709,42 @@ export class EvenG2Bridge {
 
   /**
    * Wait for an ACK from the specified side.
-   * Uses a short delay as ACK proxy; production would listen for actual ACK notification.
+   * Listens for a 0xC9 success response on the TX characteristic.
+   * Falls back to timeout if no ACK is received (degraded mode — don't block).
    */
-  private waitForAck(_side: 'left' | 'right', timeoutMs: number): Promise<void> {
+  private waitForAck(side: 'left' | 'right', timeoutMs: number): Promise<void> {
     return new Promise((resolve) => {
-      const timer = setTimeout(resolve, 50);
-      const safetyTimer = setTimeout(() => {
-        clearTimeout(timer);
-        resolve();
+      const txChar = side === 'left' ? this.leftTxChar : this.rightTxChar;
+      if (!txChar) { resolve(); return; }
+
+      let resolved = false;
+
+      const onNotification = (event: Event) => {
+        if (resolved) return;
+        const target = event.target as BluetoothRemoteGATTCharacteristic;
+        const value = target.value;
+        if (value) {
+          const data = new Uint8Array(value.buffer);
+          // Check for ACK response (0xC9 = success)
+          if (data.length >= 2 && data[1] === 0xC9) {
+            resolved = true;
+            txChar.removeEventListener('characteristicvaluechanged', onNotification);
+            clearTimeout(timer);
+            resolve();
+          }
+        }
+      };
+
+      txChar.addEventListener('characteristicvaluechanged', onNotification);
+
+      const timer = setTimeout(() => {
+        if (!resolved) {
+          resolved = true;
+          txChar.removeEventListener('characteristicvaluechanged', onNotification);
+          // Timeout — resolve anyway (degraded mode, don't block sending)
+          resolve();
+        }
       }, timeoutMs);
-      setTimeout(() => clearTimeout(safetyTimer), 60);
     });
   }
 
@@ -721,12 +798,25 @@ function delay(ms: number): Promise<void> {
 
 /**
  * Detect the best available connection mode.
- * Returns 'web-bluetooth' if available, otherwise tries SDK modes.
+ *
+ * On mobile (Android/iOS) with Web Bluetooth → 'web-bluetooth'
+ *   (the phone connects directly to G2 via BLE).
+ * On desktop → 'relay' because the G2 is likely already connected
+ *   to the phone and invisible in BLE (single-connection limitation).
+ * Fallback → 'even-hub-sdk'.
  */
 export function detectAvailableMode(): G2ConnectionMode {
-  if (typeof navigator !== 'undefined' && !!navigator.bluetooth) {
+  const isMobile = typeof navigator !== 'undefined'
+    && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (isMobile && typeof navigator !== 'undefined' && !!navigator.bluetooth) {
     return 'web-bluetooth';
   }
+
+  if (!isMobile && typeof navigator !== 'undefined') {
+    return 'relay';
+  }
+
   return 'even-hub-sdk';
 }
 
