@@ -709,7 +709,7 @@ export class EvenG2Bridge {
   }
 
   private async writeCharacteristic(
-    char: BluetoothRemoteGATTCharacteristic,
+    char: BLECharacteristic,
     data: Uint8Array
   ): Promise<void> {
     for (let offset = 0; offset < data.length; offset += MAX_BLE_PAYLOAD) {
