@@ -434,7 +434,7 @@ export class EvenG2Bridge {
   // ─── Web Bluetooth Connection ─────────────────
 
   private async connectWebBluetooth(): Promise<void> {
-    if (typeof navigator === 'undefined' || !navigator.bluetooth) {
+    if (typeof navigator === 'undefined' || !getWebBluetooth()) {
       throw new Error('Web Bluetooth API not available in this browser');
     }
 
