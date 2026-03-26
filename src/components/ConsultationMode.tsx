@@ -86,9 +86,7 @@ export function ConsultationMode({ language = 'fr' }: ConsultationModeProps) {
   // Speech
   const langCode = language === 'fr' ? 'fr-FR' : language === 'de' ? 'de-DE' : 'en-US';
   const speech = useSpeechRecognition({
-    language: langCode,
-    continuous: true,
-    interimResults: true,
+    lang: langCode,
   });
 
   // ─── Matching logic (5-sentence buffer) ─────────────────
@@ -131,7 +129,7 @@ export function ConsultationMode({ language = 'fr' }: ConsultationModeProps) {
     if (text.length < 5) return;
 
     // Add as sentence when it seems complete
-    if (speech.isFinal) {
+    if (speech.transcript) {
       sentencesRef.current.push(text);
       addEvent({ type: 'speech-segment', data: { speechText: text } });
 
@@ -144,7 +142,7 @@ export function ConsultationMode({ language = 'fr' }: ConsultationModeProps) {
       if (matchTimerRef.current) clearTimeout(matchTimerRef.current);
       matchTimerRef.current = setTimeout(runMatch, 500);
     }
-  }, [speech.transcript, speech.isFinal, isRunning, runMatch]);
+  }, [speech.transcript, isRunning, runMatch]);
 
   // ─── Session controls ─────────────────
 

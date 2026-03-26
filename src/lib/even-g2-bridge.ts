@@ -6,6 +6,17 @@
 
 import type { HUDScreen } from './hud-formatter';
 
+// ─── Web Bluetooth type shims (not in default lib.dom.d.ts) ─────
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type BLEDevice = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type BLECharacteristic = any;
+
+/** Helper to access navigator.bluetooth which is not in standard TS types. */
+function getWebBluetooth(): any {
+  return (navigator as any).bluetooth;
+}
+
 // ─── Types ─────────────────
 
 /** Connection mode for the G2 bridge. */
@@ -212,12 +223,12 @@ export class EvenG2Bridge {
   private touchBarListeners: Array<(event: TouchBarEvent) => void> = [];
 
   // Web Bluetooth mode
-  private leftDevice: BluetoothDevice | null = null;
-  private rightDevice: BluetoothDevice | null = null;
-  private leftRxChar: BluetoothRemoteGATTCharacteristic | null = null;
-  private rightRxChar: BluetoothRemoteGATTCharacteristic | null = null;
-  private leftTxChar: BluetoothRemoteGATTCharacteristic | null = null;
-  private rightTxChar: BluetoothRemoteGATTCharacteristic | null = null;
+  private leftDevice: BLEDevice = null;
+  private rightDevice: BLEDevice = null;
+  private leftRxChar: BLECharacteristic = null;
+  private rightRxChar: BLECharacteristic = null;
+  private leftTxChar: BLECharacteristic = null;
+  private rightTxChar: BLECharacteristic = null;
 
   // Even Hub SDK / Mentra SDK mode
   private externalSession: {
@@ -423,12 +434,12 @@ export class EvenG2Bridge {
   // ─── Web Bluetooth Connection ─────────────────
 
   private async connectWebBluetooth(): Promise<void> {
-    if (typeof navigator === 'undefined' || !navigator.bluetooth) {
+    if (typeof navigator === 'undefined' || !getWebBluetooth()) {
       throw new Error('Web Bluetooth API not available in this browser');
     }
 
     // Request left glasses
-    const leftDevice = await navigator.bluetooth.requestDevice({
+    const leftDevice = await getWebBluetooth().requestDevice({
       filters: [{ services: [G2_SERVICE_UUID] }],
       optionalServices: [G2_SERVICE_UUID],
     });
@@ -441,7 +452,7 @@ export class EvenG2Bridge {
 
     await this.leftTxChar.startNotifications();
     this.leftTxChar.addEventListener('characteristicvaluechanged', (event: Event) => {
-      const target = event.target as BluetoothRemoteGATTCharacteristic;
+      const target = event.target as any;
       const value = target.value;
       if (value) {
         this.handleNotification(new Uint8Array(value.buffer), 'left');
@@ -449,7 +460,7 @@ export class EvenG2Bridge {
     });
 
     // Request right glasses
-    const rightDevice = await navigator.bluetooth.requestDevice({
+    const rightDevice = await getWebBluetooth().requestDevice({
       filters: [{ services: [G2_SERVICE_UUID] }],
       optionalServices: [G2_SERVICE_UUID],
     });
@@ -462,7 +473,7 @@ export class EvenG2Bridge {
 
     await this.rightTxChar.startNotifications();
     this.rightTxChar.addEventListener('characteristicvaluechanged', (event: Event) => {
-      const target = event.target as BluetoothRemoteGATTCharacteristic;
+      const target = event.target as any;
       const value = target.value;
       if (value) {
         this.handleNotification(new Uint8Array(value.buffer), 'right');
@@ -698,7 +709,7 @@ export class EvenG2Bridge {
   }
 
   private async writeCharacteristic(
-    char: BluetoothRemoteGATTCharacteristic,
+    char: BLECharacteristic,
     data: Uint8Array
   ): Promise<void> {
     for (let offset = 0; offset < data.length; offset += MAX_BLE_PAYLOAD) {
@@ -721,7 +732,7 @@ export class EvenG2Bridge {
 
       const onNotification = (event: Event) => {
         if (resolved) return;
-        const target = event.target as BluetoothRemoteGATTCharacteristic;
+        const target = event.target as any;
         const value = target.value;
         if (value) {
           const data = new Uint8Array(value.buffer);
@@ -809,7 +820,7 @@ export function detectAvailableMode(): G2ConnectionMode {
   const isMobile = typeof navigator !== 'undefined'
     && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-  if (isMobile && typeof navigator !== 'undefined' && !!navigator.bluetooth) {
+  if (isMobile && typeof navigator !== 'undefined' && !!getWebBluetooth()) {
     return 'web-bluetooth';
   }
 
@@ -822,5 +833,5 @@ export function detectAvailableMode(): G2ConnectionMode {
 
 /** Check if Web Bluetooth API is available in the current browser. */
 export function isWebBluetoothSupported(): boolean {
-  return typeof navigator !== 'undefined' && !!navigator.bluetooth;
+  return typeof navigator !== 'undefined' && !!getWebBluetooth();
 }

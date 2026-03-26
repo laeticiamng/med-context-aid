@@ -20,8 +20,9 @@ export class G2OfflineCache {
   constructor(options?: Partial<HUDFormatterOptions>) {
     this.formatOptions = {
       language: options?.language ?? 'fr',
-      maxLines: options?.maxLines ?? 5,
+      maxLinesPerScreen: options?.maxLinesPerScreen ?? 5,
       maxCharsPerLine: options?.maxCharsPerLine ?? 28,
+      stripEmoji: options?.stripEmoji ?? true,
     };
   }
 

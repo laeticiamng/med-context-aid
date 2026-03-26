@@ -22,7 +22,7 @@ function createMockCharacteristic() {
     }),
     _listeners: listeners,
     _simulateNotification(data: Uint8Array) {
-      const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+      const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
       listeners.forEach(l => l({ target: { value: { buffer } } }));
     },
   };
@@ -94,7 +94,7 @@ function makeScreen(overrides?: Partial<HUDScreen>): HUDScreen {
 
 describe('EvenG2Bridge', () => {
   beforeEach(() => {
-    delete (navigator as Record<string, unknown>).bluetooth;
+    delete (navigator as unknown as Record<string, unknown>).bluetooth;
   });
 
   describe('isWebBluetoothSupported', () => {
