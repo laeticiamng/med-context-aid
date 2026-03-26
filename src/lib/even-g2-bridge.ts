@@ -6,6 +6,17 @@
 
 import type { HUDScreen } from './hud-formatter';
 
+// ─── Web Bluetooth type shims (not in default lib.dom.d.ts) ─────
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type BLEDevice = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type BLECharacteristic = any;
+
+/** Helper to access navigator.bluetooth which is not in standard TS types. */
+function getWebBluetooth(): any {
+  return (navigator as any).bluetooth;
+}
+
 // ─── Types ─────────────────
 
 /** Connection mode for the G2 bridge. */
