@@ -833,5 +833,5 @@ export function detectAvailableMode(): G2ConnectionMode {
 
 /** Check if Web Bluetooth API is available in the current browser. */
 export function isWebBluetoothSupported(): boolean {
-  return typeof navigator !== 'undefined' && !!navigator.bluetooth;
+  return typeof navigator !== 'undefined' && !!getWebBluetooth();
 }
