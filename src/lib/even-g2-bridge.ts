@@ -732,7 +732,7 @@ export class EvenG2Bridge {
 
       const onNotification = (event: Event) => {
         if (resolved) return;
-        const target = event.target as BluetoothRemoteGATTCharacteristic;
+        const target = event.target as any;
         const value = target.value;
         if (value) {
           const data = new Uint8Array(value.buffer);
