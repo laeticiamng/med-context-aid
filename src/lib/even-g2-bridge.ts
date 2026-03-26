@@ -223,12 +223,12 @@ export class EvenG2Bridge {
   private touchBarListeners: Array<(event: TouchBarEvent) => void> = [];
 
   // Web Bluetooth mode
-  private leftDevice: BluetoothDevice | null = null;
-  private rightDevice: BluetoothDevice | null = null;
-  private leftRxChar: BluetoothRemoteGATTCharacteristic | null = null;
-  private rightRxChar: BluetoothRemoteGATTCharacteristic | null = null;
-  private leftTxChar: BluetoothRemoteGATTCharacteristic | null = null;
-  private rightTxChar: BluetoothRemoteGATTCharacteristic | null = null;
+  private leftDevice: BLEDevice = null;
+  private rightDevice: BLEDevice = null;
+  private leftRxChar: BLECharacteristic = null;
+  private rightRxChar: BLECharacteristic = null;
+  private leftTxChar: BLECharacteristic = null;
+  private rightTxChar: BLECharacteristic = null;
 
   // Even Hub SDK / Mentra SDK mode
   private externalSession: {
