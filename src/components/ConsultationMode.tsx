@@ -129,7 +129,7 @@ export function ConsultationMode({ language = 'fr' }: ConsultationModeProps) {
     if (text.length < 5) return;
 
     // Add as sentence when it seems complete
-    if (speech.isFinal) {
+    if (speech.transcript) {
       sentencesRef.current.push(text);
       addEvent({ type: 'speech-segment', data: { speechText: text } });
 
