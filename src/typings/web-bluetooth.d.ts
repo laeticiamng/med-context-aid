@@ -3,7 +3,7 @@
  * These types are not included in lib.dom.d.ts by default.
  */
 
-interface BluetoothRemoteGATTCharacteristic extends EventTarget {
+declare interface BluetoothRemoteGATTCharacteristic extends EventTarget {
   readonly service: BluetoothRemoteGATTService;
   readonly uuid: string;
   readonly value: DataView | undefined;
@@ -15,7 +15,7 @@ interface BluetoothRemoteGATTCharacteristic extends EventTarget {
   stopNotifications(): Promise<BluetoothRemoteGATTCharacteristic>;
 }
 
-interface BluetoothRemoteGATTService extends EventTarget {
+declare interface BluetoothRemoteGATTService extends EventTarget {
   readonly device: BluetoothDevice;
   readonly uuid: string;
   readonly isPrimary: boolean;
@@ -23,7 +23,7 @@ interface BluetoothRemoteGATTService extends EventTarget {
   getCharacteristics(characteristic?: string): Promise<BluetoothRemoteGATTCharacteristic[]>;
 }
 
-interface BluetoothRemoteGATTServer {
+declare interface BluetoothRemoteGATTServer {
   readonly device: BluetoothDevice;
   readonly connected: boolean;
   connect(): Promise<BluetoothRemoteGATTServer>;
@@ -32,13 +32,13 @@ interface BluetoothRemoteGATTServer {
   getPrimaryServices(service?: string): Promise<BluetoothRemoteGATTService[]>;
 }
 
-interface BluetoothDevice extends EventTarget {
+declare interface BluetoothDevice extends EventTarget {
   readonly id: string;
   readonly name?: string;
   readonly gatt?: BluetoothRemoteGATTServer;
 }
 
-interface Bluetooth extends EventTarget {
+declare interface Bluetooth extends EventTarget {
   getAvailability(): Promise<boolean>;
   requestDevice(options?: {
     filters?: Array<{ services?: string[]; name?: string; namePrefix?: string }>;
@@ -47,6 +47,6 @@ interface Bluetooth extends EventTarget {
   }): Promise<BluetoothDevice>;
 }
 
-interface Navigator {
+declare interface Navigator {
   readonly bluetooth: Bluetooth;
 }
