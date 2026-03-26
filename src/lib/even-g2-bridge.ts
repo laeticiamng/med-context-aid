@@ -439,7 +439,7 @@ export class EvenG2Bridge {
     }
 
     // Request left glasses
-    const leftDevice = await navigator.bluetooth.requestDevice({
+    const leftDevice = await getWebBluetooth().requestDevice({
       filters: [{ services: [G2_SERVICE_UUID] }],
       optionalServices: [G2_SERVICE_UUID],
     });
