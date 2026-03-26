@@ -142,7 +142,7 @@ export function ConsultationMode({ language = 'fr' }: ConsultationModeProps) {
       if (matchTimerRef.current) clearTimeout(matchTimerRef.current);
       matchTimerRef.current = setTimeout(runMatch, 500);
     }
-  }, [speech.transcript, speech.isFinal, isRunning, runMatch]);
+  }, [speech.transcript, isRunning, runMatch]);
 
   // ─── Session controls ─────────────────
 

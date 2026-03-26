@@ -94,7 +94,7 @@ function makeScreen(overrides?: Partial<HUDScreen>): HUDScreen {
 
 describe('EvenG2Bridge', () => {
   beforeEach(() => {
-    delete (navigator as Record<string, unknown>).bluetooth;
+    delete (navigator as unknown as Record<string, unknown>).bluetooth;
   });
 
   describe('isWebBluetoothSupported', () => {
