@@ -86,9 +86,7 @@ export function ConsultationMode({ language = 'fr' }: ConsultationModeProps) {
   // Speech
   const langCode = language === 'fr' ? 'fr-FR' : language === 'de' ? 'de-DE' : 'en-US';
   const speech = useSpeechRecognition({
-    language: langCode,
-    continuous: true,
-    interimResults: true,
+    lang: langCode,
   });
 
   // ─── Matching logic (5-sentence buffer) ─────────────────
