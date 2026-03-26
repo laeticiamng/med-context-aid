@@ -820,7 +820,7 @@ export function detectAvailableMode(): G2ConnectionMode {
   const isMobile = typeof navigator !== 'undefined'
     && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-  if (isMobile && typeof navigator !== 'undefined' && !!navigator.bluetooth) {
+  if (isMobile && typeof navigator !== 'undefined' && !!getWebBluetooth()) {
     return 'web-bluetooth';
   }
 
