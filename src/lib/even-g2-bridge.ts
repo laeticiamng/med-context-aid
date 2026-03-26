@@ -473,7 +473,7 @@ export class EvenG2Bridge {
 
     await this.rightTxChar.startNotifications();
     this.rightTxChar.addEventListener('characteristicvaluechanged', (event: Event) => {
-      const target = event.target as BluetoothRemoteGATTCharacteristic;
+      const target = event.target as any;
       const value = target.value;
       if (value) {
         this.handleNotification(new Uint8Array(value.buffer), 'right');
